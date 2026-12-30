@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v8 — Sensus, Karu Ready, Laporan Cetak & SDM</title>
+<title>Desk Karu Ready v10 — Rekap Shift, Suara Logout & Kontrol STR/SIPP Tamu</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -347,6 +347,103 @@
     .menu-toggle { display: inline-flex; }
   }
 
+
+  /* INPUT DATA 2-COLUMN SPLIT + HIGH CONTRAST SHIFT REPORT */
+  .input-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.95fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1120px) {
+    .input-split { grid-template-columns: 1fr; }
+  }
+  .shift-report-card {
+    background: linear-gradient(165deg, #241906 0%, #161d2e 55%, #0d1626 100%);
+    border: 2px solid #f59e0b;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25), 0 12px 32px rgba(0, 0, 0, 0.5);
+    margin-bottom: 16px;
+  }
+  .shift-report-banner {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    color: #111;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 9px 13px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    letter-spacing: .3px;
+  }
+  .shift-mini-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .shift-report-card label {
+    color: #fde68a;
+    font-size: 11.5px;
+  }
+  .shift-report-card input, .shift-report-card select, .shift-report-card textarea {
+    background: #090e18;
+    border-color: #475569;
+    color: #fff;
+    padding: 7px 9px;
+    font-size: 12.5px;
+  }
+  .shift-preview-box {
+    background: #060911;
+    color: #fef3c7;
+    border: 1.5px solid #38bdf8;
+    border-radius: 8px;
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.2px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 10px 0 12px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .btn-copy-bright {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    color: #111;
+    border: none;
+    font-weight: 800;
+  }
+  .btn-copy-bright:hover { background: #fcd34d; color: #000; }
+  .btn-print-bright {
+    background: linear-gradient(90deg, #06b6d4, #22d3ee);
+    color: #082f49;
+    border: none;
+    font-weight: 800;
+  }
+  .btn-print-bright:hover { background: #67e8f9; color: #000; }
+
+  #shiftPrintSheet { display: none; }
+  @media print {
+    body.printing-shift #appShell,
+    body.printing-shift #lockScreen,
+    body.printing-shift .modal-backdrop,
+    body.printing-shift .toast { display: none !important; }
+    body.printing-shift #shiftPrintSheet {
+      display: block !important;
+      background: #fff;
+      color: #000;
+      padding: 20px;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  }
+
   @media print {
     body { background: #fff; color: #000; }
     #lockScreen, aside.sidebar, .sb-overlay, header.topbar, .no-print, .modal-backdrop { display: none !important; }
@@ -470,12 +567,28 @@
             </div>
           </div>
           <div id="guestTeamSummary" class="team-summary-grid"></div>
+
+          <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <h3 style="margin:0; color:#fde68a; font-size:14px;">🪪 Kontrol Masa Berlaku STR & SIPP — Ruang <span id="guestStrRoomName">-</span></h3>
+              <small style="color:var(--muted);">Gunakan dropdown "Lihat Ruangan Lain" di atas untuk mengecek STR & SIPP ruangan lain.</small>
+            </div>
+            <div class="table-wrap" style="max-height:260px; overflow-y:auto;">
+              <table>
+                <thead>
+                  <tr><th>No</th><th>Nama & Jabatan</th><th>No. STR & Masa Berlaku</th><th>No. SIPP & Masa Berlaku</th><th>Status Kontrol</th></tr>
+                </thead>
+                <tbody id="guestStrSippTbody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
         <!-- ==================== TAB 1: INPUT DATA ==================== -->
         <section id="tab-input" class="tab-panel active">
           <div class="grid-4" id="kpiBar"></div>
 
+          <div class="input-split">
           <div id="inputAreaWrap" class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
               <h2 style="margin:0;">Input Data Sensus & Mutu</h2>
@@ -635,6 +748,78 @@
               <div class="grid-2" id="formatGrid"></div>
             </div>
           </div>
+
+          <!-- PANEL KANAN: REKAP LAPORAN SHIFT (KONTRAS & MENCOLOK) -->
+          <div id="shiftReportCard" class="shift-report-card">
+            <div class="shift-report-banner">
+              <span>⚡ REKAP LAPORAN SHIFT</span>
+              <span id="srShiftBadge" style="background:#111;color:#fbbf24;padding:2px 8px;border-radius:999px;font-size:11px;">SHIFT SORE</span>
+            </div>
+
+            <div class="shift-mini-grid">
+              <div>
+                <label>Tanggal Laporan</label>
+                <input type="date" id="srTgl" onchange="renderShiftReport()">
+              </div>
+              <div>
+                <label>Pilih Shift</label>
+                <select id="srShift" onchange="renderShiftReport()">
+                  <option value="Pagi">Shift Pagi</option>
+                  <option value="Sore">Shift Sore</option>
+                  <option value="Malam">Shift Malam</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="shift-mini-grid">
+              <div>
+                <label>TT Kosong Pria</label>
+                <input type="number" id="srKosongPria" min="0" value="0" oninput="renderShiftReport()">
+              </div>
+              <div>
+                <label>TT Kosong Wanita</label>
+                <input type="number" id="srKosongWanita" min="0" value="0" oninput="renderShiftReport()">
+              </div>
+            </div>
+
+            <div class="shift-mini-grid">
+              <div>
+                <label>Kapasitas Kelas 1 (TT)</label>
+                <input type="number" id="srCapKls1" min="0" value="9" oninput="saveShiftCapAndRender()">
+              </div>
+              <div>
+                <label>Kapasitas Kelas 2 (TT)</label>
+                <input type="number" id="srCapKls2" min="0" value="12" oninput="saveShiftCapAndRender()">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>Rencana Pulang (Prakiraan Manual)</label>
+              <input id="srRencanaPulang" placeholder="Contoh: 2 pasien / Nihil" oninput="renderShiftReport()">
+            </div>
+
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>Keterangan Lain (Manual)</label>
+              <textarea id="srKetLain" style="min-height:54px;" placeholder="Catatan tambahan shift (opsional)..." oninput="renderShiftReport()"></textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom:6px;">
+              <label>Yang Berjaga Saat Shift Ini</label>
+              <div style="display:flex; gap:6px; margin-bottom:6px;">
+                <select id="srStaffPick" style="flex:1;"></select>
+                <button class="btn btn-sm btn-gold" type="button" onclick="addShiftGuard()">+ Tambah</button>
+              </div>
+              <input id="srPetugasJaga" placeholder="Nama petugas jaga shift (pisahkan koma)..." oninput="renderShiftReport()">
+            </div>
+
+            <div id="srPreview" class="shift-preview-box"></div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-copy-bright" style="flex:1; justify-content:center;" onclick="copyShiftReport()">📋 Copy Laporan</button>
+              <button class="btn btn-print-bright" id="btnPrintShift" style="flex:1; justify-content:center;" onclick="printShiftReport()">🖨️ Print Laporan</button>
+            </div>
+          </div>
+          </div>
         </section>
 
         <!-- ==================== TAB 2: PETA BED & SENSUS ==================== -->
@@ -642,7 +827,7 @@
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
               <h2 style="margin:0;">Peta Status Bed Real-Time (<span id="bedMapRoomTitle">MANGGIS 3</span>)</h2>
-              <small style="color:var(--muted);">Admin & Superadmin dapat <b>Edit</b> data pasien atau <b>Pindah Bed</b> langsung dari kartu bed.</small>
+              <small style="color:var(--muted);">User, Admin & Superadmin dapat <b>Edit</b> data pasien atau <b>Pindah Bed</b> langsung dari kartu bed.</small>
             </div>
             <div class="bed-grid" id="bedGrid"></div>
           </div>
@@ -929,7 +1114,7 @@
               <div><label>Password</label><input id="newUserPass" placeholder="Password login"></div>
               <div><label>Hak Akses Sistem</label>
                 <select id="newUserRole">
-                  <option value="user">User / Staf (Input Tanpa Edit)</option>
+                  <option value="user">User / Staf (Input, Edit Data & Pindah Bed)</option>
                   <option value="admin">Admin / Karu (Karu Ready, Edit & Pindah Bed)</option>
                   <option value="superadmin" id="optRoleSuperadmin">Superadmin (Akses Semua Cluster)</option>
                 </select>
@@ -1085,6 +1270,7 @@
   <option value="IGD"><option value="ICU"><option value="HCU"><option value="MANGGIS 1"><option value="MANGGIS 2"><option value="MANGGIS 3"><option value="ALPUKAT">
 </datalist>
 
+<div id="shiftPrintSheet"></div>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -1161,15 +1347,11 @@ function nowTimeStr() {
   return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 }
 
-// SUARA SAPAAN OTOMATIS SAAT LOGIN (SESUAI JAM & NAMA USER)
-function speakGreeting(fullName, roomName) {
+// SUARA SAPAAN OTOMATIS SAAT LOGIN (SESUAI JAM & NAMA USER; TAMU TANPA NAMA RUANGAN)
+function speakTextID(msgText) {
   try {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const h = new Date().getHours();
-    const waktu = (h >= 4 && h < 11) ? 'pagi' : (h >= 11 && h < 15) ? 'siang' : (h >= 15 && h < 18) ? 'sore' : 'malam';
-    const cleanName = String(fullName || '').split(',')[0].trim();
-    const msgText = `Selamat ${waktu}, ${cleanName}. Selamat datang di Desk Karu Ready, Ruang ${roomName}.`;
     const utter = new SpeechSynthesisUtterance(msgText);
     utter.lang = 'id-ID';
     utter.rate = 0.96;
@@ -1179,6 +1361,24 @@ function speakGreeting(fullName, roomName) {
     if (idVoice) utter.voice = idVoice;
     window.speechSynthesis.speak(utter);
   } catch {}
+}
+
+function speakGreeting(fullName, roomName, role) {
+  const h = new Date().getHours();
+  const waktu = (h >= 4 && h < 11) ? 'pagi' : (h >= 11 && h < 15) ? 'siang' : (h >= 15 && h < 18) ? 'sore' : 'malam';
+  const cleanName = String(fullName || '').split(',')[0].trim();
+  if (role === 'tamu') {
+    speakTextID(`Selamat ${waktu}, Tamu Supervisi. Selamat datang di Desk Karu Ready.`);
+  } else {
+    speakTextID(`Selamat ${waktu}, ${cleanName}. Selamat datang di Desk Karu Ready, Ruang ${roomName}.`);
+  }
+}
+
+function speakFarewell(fullName) {
+  const cleanName = String(fullName || 'User').split(',')[0].trim();
+  const msgText = `Terima kasih ${cleanName} telah mengisi aplikasi Desk Karu, jazakallahu khoir.`;
+  speakTextID(msgText);
+  return `Terima kasih ${cleanName} telah mengisi aplikasi DeskKaru, jazakallahu khoir.`;
 }
 
 // DAFTAR BED PER RUANGAN (MANGGIS 3 PAKAI FORMAT KAMAR 1 ISOLASI - KAMAR 11 BED B)
@@ -1297,7 +1497,7 @@ function getRoomStaffNames() {
 function canInput() { return currentRole === 'superadmin' || currentRole === 'admin' || currentRole === 'user'; }
 function canKaruEdit() { return currentRole === 'superadmin' || currentRole === 'admin'; }
 function canKaruView() { return currentRole === 'superadmin' || currentRole === 'admin' || currentRole === 'tamu'; }
-function canEditBed() { return currentRole === 'superadmin' || (currentRole === 'admin' && settings.rbac.adminPerms.bedEdit); }
+function canEditBed() { return currentRole === 'superadmin' || currentRole === 'user' || (currentRole === 'admin' && settings.rbac.adminPerms.bedEdit); }
 function canDelete() { return currentRole === 'superadmin' || (currentRole === 'admin' && settings.rbac.adminPerms.deleteData); }
 function canSettings() { return currentRole === 'superadmin' || (currentRole === 'admin' && settings.rbac.adminPerms.settings); }
 function canPrint() {
@@ -1417,8 +1617,8 @@ function enterSession(roomId, userName, role, roomSettings, serverPayload, onlin
   applyRoleUI();
   initAppUI();
   setSyncPill(onlineOk ? 'ok' : '', onlineOk ? '🟢 Data Terbaru' : '⚪ Mode Lokal');
-  speakGreeting(currentUser, settings.ruangan);
-  toast(`Selamat datang, ${currentUser}`);
+  speakGreeting(currentUser, settings.ruangan, currentRole);
+  toast(currentRole === 'tamu' ? 'Selamat datang di Desk Karu Ready' : `Selamat datang, ${currentUser}`);
 }
 
 async function switchGuestRoom(newRoomId) {
@@ -1479,6 +1679,37 @@ function renderGuestTeamSummary() {
         ${(!adminStaf.length && !pramubakti.length) ? '<li style="color:var(--muted)">Belum terdata</li>' : ''}
       </ul>
     </div>`;
+
+  // Render tabel kontrol masa berlaku STR & SIPP ruangan terpilih
+  const rnEl = document.getElementById('guestStrRoomName');
+  if (rnEl) rnEl.textContent = settings.ruangan || currentRoom;
+  const tbody = document.getElementById('guestStrSippTbody');
+  if (tbody) {
+    const curYear = new Date().getFullYear();
+    const evalStatus = (strVal, sippVal) => {
+      const s1 = String(strVal || '').trim();
+      const s2 = String(sippVal || '').trim();
+      const combined = (s1 + ' ' + s2).toLowerCase();
+      if ((!s1 || s1 === '-') && (!s2 || s2 === '-')) return '<span class="badge b-warn">⚠️ Belum Terisi</span>';
+      if (combined.includes('expired') || combined.includes('habis')) return '<span class="badge b-err">🔴 Expired</span>';
+      const years = combined.match(/20\d{2}/g);
+      if (years && years.length) {
+        const minYr = Math.min(...years.map(Number));
+        if (minYr < curYear) return '<span class="badge b-err">🔴 Lewat Masa Berlaku</span>';
+        if (minYr === curYear) return '<span class="badge b-warn">🟡 Berakhir Tahun Ini</span>';
+      }
+      if (!s1 || s1 === '-' || !s2 || s2 === '-') return '<span class="badge b-info">ℹ️ Sebagian Terisi</span>';
+      return '<span class="badge b-ok">🟢 Aktif / Terdata</span>';
+    };
+    tbody.innerHTML = bio.length ? bio.map((b, i) => `
+      <tr>
+        <td style="text-align:center">${i + 1}</td>
+        <td><b>${b.name}</b><br><small style="color:var(--gold)">${b.jabatan || '-'}</small></td>
+        <td>${b.str && b.str !== '-' ? b.str : '<span style="color:var(--muted)">-</span>'}</td>
+        <td>${b.sipp && b.sipp !== '-' ? b.sipp : '<span style="color:var(--muted)">-</span>'}</td>
+        <td>${evalStatus(b.str, b.sipp)}</td>
+      </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Belum ada data biodata STR/SIPP di ruangan ini.</td></tr>';
+  }
 }
 
 function applyRoleUI() {
@@ -1495,6 +1726,7 @@ function applyRoleUI() {
   document.getElementById('btnRestoreTop').style.display = canSettings() ? 'inline-flex' : 'none';
   document.getElementById('btnCsvSensus').style.display = isTamu ? 'none' : 'inline-flex';
   document.getElementById('printReportWrap').style.display = canPrint() ? 'block' : 'none';
+  const btnPS = document.getElementById('btnPrintShift'); if (btnPS) btnPS.style.display = canPrint() ? 'inline-flex' : 'none';
 
   document.getElementById('nav-karu').style.display = canKaruView() ? 'flex' : 'none';
   ['karuBiodataFormWrap','karuDisiplinFormWrap','karuMutuFormWrap','karuRisikoFormWrap'].forEach(id => {
@@ -1509,13 +1741,15 @@ function applyRoleUI() {
 }
 
 function doLogout() {
+  const prevUser = currentUser || 'User';
+  const byeMsg = speakFarewell(prevUser);
   currentRoom = null; currentUser = null; currentRole = 'tamu';
   db = normalizeDB({});
   document.getElementById('appShell').style.display = 'none';
   document.getElementById('lockScreen').style.display = 'flex';
   switchTab('input', document.getElementById('nav-input'));
   populateLoginUsers();
-  toast('Sesi dikunci.');
+  toast(byeMsg);
 }
 
 function saveLocalRoomData() {
@@ -1843,7 +2077,7 @@ function populateMasterDropdowns() {
   document.getElementById('dlDpjp').innerHTML = settings.master.dpjp.map(d => `<option value="${d}">`).join('');
 
   const staffOpts = getRoomStaffNames().map(p => `<option value="${p}">${p}</option>`).join('');
-  ['fiPetugas','kdPetugas','krPic'].forEach(id => document.getElementById(id).innerHTML = staffOpts);
+  ['fiPetugas','kdPetugas','krPic','srStaffPick'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = staffOpts; });
 
   const active = getActivePatients();
   const bedList = getRoomBedList();
@@ -2052,7 +2286,11 @@ function switchTab(id, btn) {
 
 function initAppUI() {
   const t = todayStr(), tm = nowTimeStr();
-  ['fmTgl','fkTgl','fjTgl','fiTgl','faTgl','kdTgl','krTgl','reportDate'].forEach(id => document.getElementById(id).value = t);
+  ['fmTgl','fkTgl','fjTgl','fiTgl','faTgl','kdTgl','krTgl','reportDate','srTgl'].forEach(id => { const el = document.getElementById(id); if (el) el.value = t; });
+  const hrNow = new Date().getHours();
+  document.getElementById('srShift').value = (hrNow >= 7 && hrNow < 14) ? 'Pagi' : (hrNow >= 14 && hrNow < 21) ? 'Sore' : 'Malam';
+  document.getElementById('srCapKls1').value = (settings.capKls1 != null) ? settings.capKls1 : Math.floor((Number(settings.tt) || 21) * 0.43);
+  document.getElementById('srCapKls2').value = (settings.capKls2 != null) ? settings.capKls2 : ((Number(settings.tt) || 21) - Math.floor((Number(settings.tt) || 21) * 0.43));
   ['fmJam','fkJam'].forEach(id => document.getElementById(id).value = tm);
   document.getElementById('reportMonth').value = t.slice(0, 7);
   document.getElementById('kmBulan').value = t.slice(0, 7);
@@ -2103,6 +2341,7 @@ function renderAll() {
   renderKaruTables();
   renderUserTable();
   if (currentRole === 'tamu') renderGuestTeamSummary();
+  renderShiftReport();
   if (currentRole === 'superadmin') renderSuperadminCluster();
 }
 
@@ -2141,7 +2380,7 @@ function formatStatusText(r) {
 
 function renderSensusTable() {
   const q = (document.getElementById('filterSearch').value||'').toLowerCase(), ft = document.getElementById('filterTag').value, fk = document.getElementById('filterKls').value, fb = document.getElementById('filterBayar').value;
-  const allowDel = canDelete();
+  const allowDel = canDelete(), allowEdit = canEditBed();
   const rows = db.sensus.filter(r => (!ft||r.tag===ft) && (!fk||String(r.kls).toLowerCase()===fk.toLowerCase()) && (!fb||r.bayar===fb) && (!q||(r.nama+r.rm+r.dx).toLowerCase().includes(q))).sort((a,b)=>(b.tgl+b.jam).localeCompare(a.tgl+a.jam));
   document.getElementById('sensusTbody').innerHTML = rows.map(r => `
     <tr>
@@ -2150,7 +2389,11 @@ function renderSensusTable() {
       <td>Kls ${r.kls}<br><small>${r.bed}</small></td><td>${maskText(r.rm,true)}</td><td>${maskText(r.nama)}</td>
       <td>${r.umur} th / ${r.jk}</td><td>${r.bayar}</td><td>${formatStatusText(r)}</td><td>${r.dx}</td>
       <td>${r.risikoJatuh?'<span class="badge b-warn">Berisiko</span>':'-'}</td>
-      <td>${allowDel?`<button class="btn btn-xs btn-danger" onclick="delItem('sensus',${r.id})">✕</button>`:'-'}</td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap;">
+        ${allowEdit?`<button class="btn btn-xs" onclick="openBedModal(${r.id},'edit')" title="Edit Data / Bed">✏️</button>`:''}
+        ${allowDel?`<button class="btn btn-xs btn-danger" onclick="delItem('sensus',${r.id})" title="Hapus">✕</button>`:''}
+        ${(!allowEdit && !allowDel)?'-':''}
+      </div></td>
     </tr>`).join('') || '<tr><td colspan="11" style="text-align:center;color:var(--muted)">Belum ada data sensus.</td></tr>';
 }
 
@@ -2424,6 +2667,135 @@ function exportCSV() {
 }
 function loadSampleData() { document.getElementById('waInput').value = getWaTemplates().map(t => t.text).join('\n\n'); toast('Contoh 6 format WA dimuat.'); }
 function clearAllData() { if (currentRole !== 'superadmin' || !confirm(`Hapus SEMUA data ruang ${settings.ruangan}?`)) return; db = normalizeDB({}); renderAll(); triggerAutoPush(); toast('Data ruangan direset.'); }
+
+
+// ==================== REKAP LAPORAN SHIFT (PAGI / SORE / MALAM) ====================
+function formatTanggalIndo(isoDate) {
+  if (!isoDate) return '-';
+  const d = new Date(isoDate + 'T00:00:00');
+  if (isNaN(d)) return isoDate;
+  const hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const bln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  return `${hari[d.getDay()]}, ${d.getDate()} ${bln[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function saveShiftCapAndRender() {
+  if (!settings) return;
+  settings.capKls1 = parseInt(document.getElementById('srCapKls1').value, 10) || 0;
+  settings.capKls2 = parseInt(document.getElementById('srCapKls2').value, 10) || 0;
+  saveLocalRoomData();
+  renderShiftReport();
+}
+
+function addShiftGuard() {
+  const sel = document.getElementById('srStaffPick');
+  if (!sel || !sel.value) return;
+  const inp = document.getElementById('srPetugasJaga');
+  const cur = inp.value.trim();
+  const shortName = sel.value.split(',')[0].trim();
+  if (!cur) inp.value = shortName;
+  else if (!cur.toLowerCase().includes(shortName.toLowerCase())) inp.value = cur + ', ' + shortName;
+  renderShiftReport();
+}
+
+function buildShiftReportText() {
+  const tgl = (document.getElementById('srTgl') && document.getElementById('srTgl').value) || todayStr();
+  const shift = (document.getElementById('srShift') && document.getElementById('srShift').value) || 'Sore';
+  const tt = Number(settings.tt) || 21;
+  const active = getActivePatients();
+  const terisi = active.length;
+  const kosongTotal = Math.max(0, tt - terisi);
+
+  const kpInput = document.getElementById('srKosongPria');
+  const kwInput = document.getElementById('srKosongWanita');
+  const kosongPria = parseInt(kpInput ? kpInput.value : 0, 10) || 0;
+  const kosongWanita = parseInt(kwInput ? kwInput.value : 0, 10) || 0;
+
+  const rencanaPulang = (document.getElementById('srRencanaPulang') && document.getElementById('srRencanaPulang').value.trim()) || '-';
+  const ketLain = (document.getElementById('srKetLain') && document.getElementById('srKetLain').value.trim()) || '-';
+  const petugasJaga = (document.getElementById('srPetugasJaga') && document.getElementById('srPetugasJaga').value.trim()) || (currentUser || '-');
+
+  // Hitung pasien > 5 hari rawat
+  const refDate = new Date(tgl + 'T00:00:00');
+  const over5 = active.filter(p => {
+    const mDate = new Date((p.tglMasuk || p.tgl) + 'T00:00:00');
+    const diffDays = Math.floor((refDate - mDate) / 86400000);
+    return !isNaN(diffDays) && diffDays > 5;
+  });
+  const over5Text = over5.length
+    ? `${over5.length} pasien (${over5.map(p => `${maskText(p.nama)} - ${p.bed}`).join(', ')})`
+    : '0 pasien';
+
+  // Hitung pasien meninggal pada tanggal laporan
+  const shiftCode = shift === 'Pagi' ? 'P' : shift === 'Sore' ? 'S' : 'M';
+  const wafatHari = db.sensus.filter(x => x.tag === 'WAFAT' && x.tgl === tgl);
+  const wafatShift = wafatHari.filter(x => x.shift === shiftCode);
+  const wafatText = wafatShift.length
+    ? `${wafatShift.length} pasien (Total hari ini: ${wafatHari.length})`
+    : `${wafatHari.length} pasien`;
+
+  // Hitung Kelas 1 & Kelas 2
+  const cap1 = parseInt(document.getElementById('srCapKls1') ? document.getElementById('srCapKls1').value : 9, 10) || 0;
+  const cap2 = parseInt(document.getElementById('srCapKls2') ? document.getElementById('srCapKls2').value : 12, 10) || 0;
+  const kls1Terisi = active.filter(p => String(p.kls).trim() === '1').length;
+  const kls2Terisi = active.filter(p => String(p.kls).trim() === '2').length;
+  const kls1Kosong = Math.max(0, cap1 - kls1Terisi);
+  const kls2Kosong = Math.max(0, cap2 - kls2Terisi);
+
+  const badge = document.getElementById('srShiftBadge');
+  if (badge) badge.textContent = `SHIFT ${shift.toUpperCase()}`;
+
+  return [
+    `Tanggal Laporan : ${formatTanggalIndo(tgl)}`,
+    `Laporan ${shift} — Ruang ${settings.ruangan}`,
+    `Kapasitas : ${tt} TT`,
+    `Tempat tidur terisi : ${terisi} TT`,
+    `TT kosong : ${kosongTotal} TT (Pria: ${kosongPria} TT, Wanita: ${kosongWanita} TT)`,
+    `Rencana pulang : ${rencanaPulang}`,
+    `Pasien lebih dari 5 hari rawat : ${over5Text}`,
+    `Pasien meninggal : ${wafatText}`,
+    `Kelas 1 : Terisi ${kls1Terisi} TT, Kosong ${kls1Kosong} TT`,
+    `Kelas 2 : Terisi ${kls2Terisi} TT, Kosong ${kls2Kosong} TT`,
+    `Keterangan lain : ${ketLain}`,
+    ``,
+    ``,
+    `${petugasJaga}`
+  ].join('\n');
+}
+
+function renderShiftReport() {
+  const prev = document.getElementById('srPreview');
+  if (!prev || !settings) return;
+  prev.textContent = buildShiftReportText();
+}
+
+function copyShiftReport() {
+  const txt = buildShiftReportText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => toast('Laporan shift disalin ke clipboard!'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    toast('Laporan shift disalin!');
+  }
+}
+
+function printShiftReport() {
+  if (!canPrint()) return toast('Mode Tamu tidak diizinkan mencetak.');
+  const txt = buildShiftReportText();
+  const sheet = document.getElementById('shiftPrintSheet');
+  sheet.innerHTML = `
+    <div style="border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:14px; text-align:center;">
+      <h2 style="margin:0; font-size:16px;">${settings.rs}</h2>
+      <div style="font-size:12px;">REKAP LAPORAN SHIFT — RUANG ${settings.ruangan}</div>
+    </div>
+    <pre style="font-family:'Times New Roman', Times, serif; font-size:13.5px; line-height:1.7; white-space:pre-wrap; margin:0;">${txt.replace(/</g,'&lt;')}</pre>
+  `;
+  document.body.classList.add('printing-shift');
+  window.print();
+  document.body.classList.remove('printing-shift');
+}
 
 // Preload voices for Web Speech API
 if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); }
