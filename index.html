@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIM-Sensus WA Paperless v3 — Multi-Ruangan & Auto-Sync</title>
+<style>
+  :root {
+    --bg: #0b0d11;
+    --surface: #131720;
+    --surface2: #1a202c;
+    --border: #2a3142;
+    --gold: #d4af37;
+    --gold-soft: rgba(212, 175, 55, 0.14);
+    --gold-hover: #e8c658;
+    --text: #eef1f6;
+    --muted: #9aa4b8;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --info: #38bdf8;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* LOGIN / LOCK SCREEN */
+  #lockScreen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at top, #171e2e 0%, #0b0d11 65%);
+  }
+  .lock-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.55);
+  }
+  .lock-logo {
+    width: 54px; height: 54px; border-radius: 12px;
+    background: var(--gold-soft); border: 1px solid var(--gold);
+    color: var(--gold); display: grid; place-items: center;
+    font-weight: 800; font-size: 22px; margin: 0 auto 12px;
+  }
+  .lock-card h1 { margin: 0; text-align: center; font-size: 19px; color: var(--gold); }
+  .lock-card p.sub { margin: 4px 0 18px; text-align: center; font-size: 12.5px; color: var(--muted); }
+  .form-group { margin-bottom: 13px; }
+
+  #appShell { display: none; }
+
+  header {
+    background: linear-gradient(135deg, #0f131b, #171d29);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--gold-soft); border: 1px solid var(--gold);
+    color: var(--gold); display: grid; place-items: center;
+    font-weight: 800; font-size: 17px;
+  }
+  .brand h1 { margin: 0; font-size: 16.5px; color: var(--gold); letter-spacing: .3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand small { color: var(--muted); font-size: 12px; display: block; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+  .sync-pill {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface2); color: var(--muted);
+  }
+  .sync-ok { background: rgba(34,197,94,.14); color: #4ade80; border-color: rgba(34,197,94,.4); }
+  .sync-busy { background: rgba(245,158,11,.14); color: #fbbf24; border-color: rgba(245,158,11,.4); }
+  .sync-err { background: rgba(239,68,68,.14); color: #f87171; border-color: rgba(239,68,68,.4); }
+
+  .btn {
+    background: var(--surface2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-gold { background: var(--gold); color: #111; border-color: var(--gold); }
+  .btn-gold:hover { background: var(--gold-hover); color: #000; }
+  .btn-success { background: rgba(34,197,94,.15); color: #4ade80; border-color: rgba(34,197,94,.4); }
+  .btn-danger { background: rgba(239,68,68,.15); color: #f87171; border-color: rgba(239,68,68,.4); }
+  .btn-info { background: rgba(56,189,248,.15); color: #7dd3fc; border-color: rgba(56,189,248,.4); }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+  .btn-full { width: 100%; justify-content: center; padding: 10px 14px; }
+
+  nav.tabs {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    padding: 11px 20px; background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    background: transparent; color: var(--muted);
+    border: 1px solid transparent; border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--surface2); }
+  .tab-btn.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
+
+  main { max-width: 1360px; margin: 0 auto; padding: 20px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
+  }
+  .card h2, .card h3 { margin: 0 0 12px 0; color: var(--gold); font-size: 15px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+
+  .kpi {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+  }
+  .kpi .label { font-size: 12px; color: var(--muted); }
+  .kpi .val { font-size: 24px; font-weight: 800; color: var(--gold); margin-top: 4px; }
+  .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  textarea, input, select {
+    width: 100%; background: #0d1017; color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 11px; font-size: 13px; font-family: inherit;
+  }
+  textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 140px; resize: vertical; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+  .format-box {
+    background: #0d1017; border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .format-box pre {
+    margin: 0; font-size: 11.5px; color: #cbd5e1; white-space: pre-wrap; word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .format-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tag-pill {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(212,175,55,.4);
+  }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+  th { background: var(--surface2); color: var(--gold); font-weight: 700; }
+  tr:nth-child(even) td { background: rgba(255,255,255,.015); }
+
+  .bed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .bed-card {
+    border: 1px solid var(--border); border-radius: 9px; padding: 10px; background: var(--surface2);
+  }
+  .bed-card.occupied { border-color: var(--gold); background: rgba(212,175,55,.07); }
+  .bed-card.risk { box-shadow: inset 0 0 0 1px var(--warn); }
+  .bed-num { font-weight: 800; color: var(--gold); font-size: 13px; display: flex; justify-content: space-between; }
+  .badge { display: inline-block; padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; }
+  .b-ok { background: rgba(34,197,94,.2); color: #4ade80; }
+  .b-warn { background: rgba(245,158,11,.2); color: #fbbf24; }
+  .b-err { background: rgba(239,68,68,.2); color: #f87171; }
+  .b-info { background: rgba(56,189,248,.2); color: #7dd3fc; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+  .toolbar > div { min-width: 140px; }
+
+  .status-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+    background: #0d1017; border: 1px solid var(--border); font-size: 12.5px; color: var(--muted);
+  }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: #182030; color: var(--text);
+    border: 1px solid var(--gold); padding: 10px 16px; border-radius: 8px;
+    font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.5); display: none; z-index: 999;
+  }
+
+  .report-sheet {
+    background: #fff; color: #111; padding: 24px; border-radius: 8px;
+    font-family: 'Times New Roman', Times, serif; font-size: 12px;
+  }
+  .report-sheet h2, .report-sheet h3 { color: #000; text-align: center; margin: 2px 0; }
+  .report-sheet table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
+  .report-sheet th, .report-sheet td { border: 1px solid #222; padding: 4px 6px; color: #000; background: #fff !important; }
+  .report-sheet th { background: #f1f5f9 !important; text-align: center; font-weight: 700; }
+  .sign-block { margin-top: 24px; display: flex; justify-content: flex-end; }
+  .sign-box { text-align: center; min-width: 240px; }
+  .sign-space { height: 56px; }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    #lockScreen, header, nav.tabs, .no-print { display: none !important; }
+    #appShell { display: block !important; }
+    main { padding: 0; max-width: 100%; }
+    .tab-panel { display: none !important; }
+    .tab-panel.print-active { display: block !important; }
+    .card { border: none; padding: 0; background: #fff; }
+    .report-sheet { padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOCK / LOGIN SCREEN ==================== -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-logo">🔒</div>
+    <h1>SIM-Sensus WA Paperless</h1>
+    <p class="sub">Sistem Sensus Multi-Ruangan • Kunci Privasi per Unit & Auto-Sync</p>
+
+    <div class="form-group">
+      <label>Pilih Ruangan</label>
+      <select id="loginRoom" onchange="onRoomSelectChange()">
+        <option value="MANGGIS3">Ruang Manggis 3</option>
+        <option value="MANGGIS1">Ruang Manggis 1</option>
+        <option value="MANGGIS2">Ruang Manggis 2</option>
+        <option value="ALPUKAT">Ruang Alpukat</option>
+        <option value="__CUSTOM__">+ Ruangan Lainnya (Ketik Kode)...</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="customRoomWrap" style="display:none;">
+      <label>Kode Ruangan Baru (Huruf/Angka tanpa spasi, misal: MELATI1)</label>
+      <input id="loginCustomRoom" placeholder="Contoh: MELATI1">
+    </div>
+
+    <div class="form-group">
+      <label>PIN Akses Ruangan</label>
+      <input type="password" id="loginPin" placeholder="Masukkan PIN ruangan..." onkeydown="if(event.key==='Enter') doLogin()">
+    </div>
+
+    <button class="btn btn-gold btn-full" onclick="doLogin()">🔓 Buka Data Ruangan</button>
+
+    <div id="loginStatus" class="status-box" style="display:none;"></div>
+
+    <div style="margin-top:14px; text-align:center;">
+      <button class="btn btn-sm" onclick="toggleUrlBox()">⚙️ Atur URL Google Sheets</button>
+    </div>
+
+    <div id="loginUrlBox" style="display:none; margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
+      <label>URL Web App Google Apps Script</label>
+      <input id="loginSheetsUrl" placeholder="https://script.google.com/macros/s/.../exec">
+      <button class="btn btn-sm btn-info" style="margin-top:8px; width:100%; justify-content:center;" onclick="saveGlobalUrl()">💾 Simpan URL Server</button>
+    </div>
+
+    <p style="font-size:11px; color:var(--muted); text-align:center; margin:14px 0 0;">
+      PIN Bawaan: Manggis 3 (<code>3333</code>) • Manggis 1 (<code>1111</code>) • Manggis 2 (<code>2222</code>) • Alpukat (<code>4444</code>).<br>
+      Karu dapat mengubah PIN kapan saja di menu Pengaturan.
+    </p>
+  </div>
+</div>
+
+<!-- ==================== MAIN APPLICATION ==================== -->
+<div id="appShell">
+  <header class="no-print">
+    <div class="brand">
+      <div class="brand-badge">WA</div>
+      <div>
+        <h1>
+          <span id="hdrTitle">SIM-Sensus WA Paperless</span>
+          <span id="syncPill" class="sync-pill">⚪ Lokal</span>
+        </h1>
+        <small id="hdrSub">Ruang Manggis 3 • RSUD Sayang Cianjur • 21 TT</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-sm" id="btnPrivacy" onclick="togglePrivacy()">👁️ Privasi: OFF</button>
+      <button class="btn btn-sm btn-info" onclick="pullFromSheets(false)" title="Tarik data terbaru dari Google Sheets">⬇️ Pull</button>
+      <button class="btn btn-sm btn-info" onclick="syncToSheets(false)" title="Kirim data ke Google Sheets">☁️ Push</button>
+      <button class="btn btn-sm btn-success" onclick="exportJSON()">💾 JSON</button>
+      <label class="btn btn-sm" style="margin:0; cursor:pointer;">📂 Restore<input type="file" accept=".json" style="display:none" onchange="importJSON(event)"></label>
+      <button class="btn btn-sm btn-danger" onclick="doLogout()" title="Kunci & Ganti Ruangan">🔒 Keluar</button>
+    </div>
+  </header>
+
+  <nav class="tabs no-print">
+    <button class="tab-btn active" onclick="switchTab('input', this)">📥 Input WA & Panduan</button>
+    <button class="tab-btn" onclick="switchTab('bedboard', this)">🛏️ Peta Bed & Sensus</button>
+    <button class="tab-btn" onclick="switchTab('alat', this)">🔧 Alat & Penyakit</button>
+    <button class="tab-btn" onclick="switchTab('laporan', this)">🖨️ 4 Laporan Resmi</button>
+    <button class="tab-btn" onclick="switchTab('settings', this)">⚙️ Pengaturan & Kunci PIN</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: INPUT WA -->
+    <section id="tab-input" class="tab-panel active">
+      <div class="grid-4" id="kpiBar"></div>
+
+      <div class="card">
+        <h2>Tempel Pesan WA (Otomatis Auto-Push ke Google Sheets)</h2>
+        <textarea id="waInput" placeholder="Tempel satu atau banyak pesan WA di sini (#MASUK, #KELUAR, #WAFAT, #JATUH, #IDPASIEN, #ALAT)..."></textarea>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <button class="btn btn-gold" onclick="parseWA()">⚡ Proses & Simpan Otomatis</button>
+          <button class="btn" onclick="loadSampleData()">🧪 Muat Contoh Data</button>
+          <button class="btn" onclick="document.getElementById('waInput').value=''">🧹 Bersihkan Kotak</button>
+          <button class="btn btn-danger" onclick="clearAllData()" style="margin-left:auto;">🗑️ Reset Data Ruangan Ini</button>
+        </div>
+        <div id="parseLog" class="status-box" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Panduan Format WA Baku (Klik Salin atau Isi ke Input)</h2>
+        <div class="grid-2" id="formatGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BED BOARD & SENSUS -->
+    <section id="tab-bedboard" class="tab-panel">
+      <div class="card">
+        <h2>Peta Status Bed Real-Time</h2>
+        <div class="bed-grid" id="bedGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Log Sensus Harian (#MASUK, #KELUAR, #WAFAT)</h2>
+        <div class="toolbar">
+          <div><label>Cari (Nama/RM/DX)</label><input id="filterSearch" oninput="renderSensusTable()" placeholder="Ketik kata kunci..."></div>
+          <div><label>Jenis Tag</label>
+            <select id="filterTag" onchange="renderSensusTable()">
+              <option value="">Semua</option>
+              <option value="MASUK">#MASUK</option>
+              <option value="KELUAR">#KELUAR</option>
+              <option value="WAFAT">#WAFAT</option>
+            </select>
+          </div>
+          <div><label>Penjamin</label>
+            <select id="filterBayar" onchange="renderSensusTable()">
+              <option value="">Semua</option>
+              <option value="BPJS">BPJS</option>
+              <option value="UMUM">UMUM</option>
+              <option value="ASURANSI">ASURANSI</option>
+              <option value="LAIN">LAIN</option>
+            </select>
+          </div>
+          <div><button class="btn btn-success" onclick="exportCSV()">📊 Ekspor CSV</button></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tgl/Jam</th><th>Tag</th><th>Kls/Bed</th><th>RM</th><th>Nama</th><th>Umur/JK</th><th>Bayar</th><th>Status/Asal</th><th>Diagnosa</th><th>Risiko Jatuh</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="sensusTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ALAT & 10 BESAR PENYAKIT -->
+    <section id="tab-alat" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>10 Besar Penyakit</h2>
+          <div class="table-wrap">
+            <table><thead><tr><th>No</th><th>Diagnosa</th><th>Jumlah</th></tr></thead><tbody id="topDxTbody"></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Rekap Penjamin</h2>
+          <div class="table-wrap">
+            <table><thead><tr><th>Penjamin</th><th>Jumlah Pasien Masuk</th><th>Persentase</th></tr></thead><tbody id="penjaminTbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tiket Kerusakan Alat & Fasilitas (#ALAT → Masuk Bab V Laporan Bulanan)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tgl</th><th>Jenis</th><th>Nama Alat/Fasilitas</th><th>Lokasi/Bed</th><th>Gejala & Penyebab</th><th>RTL / Tujuan</th><th>Urgensi</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="alatTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 4 LAPORAN RESMI -->
+    <section id="tab-laporan" class="tab-panel">
+      <div class="card no-print">
+        <div class="toolbar">
+          <div>
+            <label>Pilih Formulir Resmi</label>
+            <select id="reportType" onchange="renderReport()">
+              <option value="sensus">1. Sensus Harian Pasien Rawat Inap (Form Bp 1a)</option>
+              <option value="bulanan">2. Laporan Bulanan Pelayanan Ruang Perawatan</option>
+              <option value="jatuh">3. Monitoring & Evaluasi Risiko Pasien Jatuh</option>
+              <option value="idpasien">4. Formulir Kepatuhan Identifikasi Pasien</option>
+            </select>
+          </div>
+          <div>
+            <label>Bulan (Laporan Bulanan/Jatuh/ID)</label>
+            <input type="month" id="reportMonth" onchange="renderReport()">
+          </div>
+          <div>
+            <label>Tanggal (Khusus Sensus Harian)</label>
+            <input type="date" id="reportDate" onchange="renderReport()">
+          </div>
+          <div>
+            <button class="btn btn-gold" onclick="printReport()">🖨️ Cetak / Simpan PDF</button>
+          </div>
+        </div>
+      </div>
+      <div id="reportContainer" class="report-sheet"></div>
+    </section>
+
+    <!-- TAB 5: PENGATURAN & KUNCI PIN -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Identitas Ruangan & Pejabat (<span id="setRoomBadge">MANGGIS3</span>)</h2>
+          <div class="grid-2">
+            <div><label>Nama Rumah Sakit</label><input id="setRS"></div>
+            <div><label>Nama Ruangan</label><input id="setRuangan"></div>
+            <div><label>Kelas Perawatan</label><input id="setKelas"></div>
+            <div><label>Jumlah Tempat Tidur (TT)</label><input type="number" id="setTT" min="1"></div>
+            <div><label>Jumlah Pasien Awal Bulan</label><input type="number" id="setAwal" min="0"></div>
+            <div><label>Kota (untuk TTD)</label><input id="setKota"></div>
+            <div><label>Nama Kepala Ruangan</label><input id="setKaru"></div>
+            <div><label>NIP Kepala Ruangan</label><input id="setNIP"></div>
+            <div><label>Nomor SIPP Kepala Ruangan</label><input id="setSIPP"></div>
+          </div>
+          <div style="margin-top:12px;">
+            <label>Daftar Nama Petugas (1 baris = 1 nama, untuk Form Identifikasi Pasien)</label>
+            <textarea id="setPetugas" style="min-height:130px;"></textarea>
+          </div>
+          <div style="margin-top:12px;">
+            <label>Rencana Diklat (Format: Jenis Diklat | Keterangan, 1 per baris)</label>
+            <textarea id="setDiklat" style="min-height:65px;"></textarea>
+          </div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-gold" onclick="saveSettings()">💾 Simpan Pengaturan Ruangan</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Auto-Sync Google Sheets & Keamanan PIN</h2>
+          <label>Google Apps Script Web App URL</label>
+          <input id="setSheetsUrl" placeholder="https://script.google.com/macros/s/...../exec">
+          <div style="margin-top:10px; display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="setAutoSync" style="width:auto;" checked onchange="saveSettings()">
+            <label for="setAutoSync" style="margin:0; color:var(--text);">Aktifkan Auto-Push & Auto-Pull Otomatis</label>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button class="btn btn-gold" onclick="saveSettings()">💾 Simpan URL</button>
+            <button class="btn btn-info" onclick="syncToSheets(false)">☁️ Push Sekarang</button>
+            <button class="btn btn-info" onclick="pullFromSheets(false)">⬇️ Pull Sekarang</button>
+          </div>
+          <div id="sheetsStatus" class="status-box">Status: Auto-Sync aktif.</div>
+
+          <hr style="border-color:var(--border); margin:16px 0;">
+          <h3>🔑 Ubah PIN Rahasia Ruangan Ini</h3>
+          <p style="font-size:12px; color:var(--muted); margin-top:0;">
+            PIN ini hanya berlaku untuk ruangan yang sedang aktif. Staff ruangan lain tidak dapat membuka data ruangan ini tanpa PIN ini.
+          </p>
+          <div class="grid-2">
+            <div><label>PIN Baru</label><input type="password" id="newPin1" placeholder="Minimal 4 karakter"></div>
+            <div><label>Ulangi PIN Baru</label><input type="password" id="newPin2" placeholder="Ketik ulang PIN baru"></div>
+          </div>
+          <button class="btn btn-success" style="margin-top:10px;" onclick="changeRoomPin()">🔐 Simpan PIN Baru</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const GLOBAL_URL_KEY = 'sim_sensus_global_sheets_url';
+const DEFAULT_PINS = { MANGGIS3: '3333', MANGGIS1: '1111', MANGGIS2: '2222', ALPUKAT: '4444' };
+
+let currentRoom = null;
+let currentPin = null;
+let settings = null;
+let db = { sensus: [], jatuh: [], idpasien: [], alat: [] };
+let privacyMode = false;
+let autoPushTimer = null;
+
+function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+
+function getGlobalSheetsUrl() {
+  const saved = safeGet(GLOBAL_URL_KEY);
+  if (saved) return saved;
+  // Cek warisan v2 jika sudah pernah disimpan sebelumnya
+  try {
+    const v2 = JSON.parse(safeGet('sim_sensus_wa_v2_settings') || '{}');
+    if (v2.sheetsUrl) return v2.sheetsUrl;
+  } catch {}
+  return '';
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function getDefaultSettingsForRoom(roomId) {
+  if (roomId === 'MANGGIS3') {
+    return {
+      rs: 'RSUD SAYANG KABUPATEN CIANJUR',
+      ruangan: 'MANGGIS 3',
+      kelas: 'I dan II',
+      tt: 21,
+      pasienAwal: 11,
+      kota: 'Cianjur',
+      karu: 'INDRA PERMADI SASTRANEGARA, S.Kep., Ners',
+      nip: '19771204 200701 1 007',
+      sipp: '503/630/SIPP/DPMPTSP/2022',
+      autoSync: true,
+      petugas: [
+        'LILIS ROHANAH, S.Kep., Ners', 'NENENG NURAENI, S.Kep., Ners', 'NENG SUSI TRI, Amd.Kep',
+        'TANTI RAHMAWATI, S.Kep., Ners', 'M. RIZAL, S.Kep', 'MARISEU DINIATI, S.Kep',
+        'SIGIT DWIANTORO, A.Md.Kep', 'ISMI APRILIANI, S.Kep., Ners', 'RIMA PHITRIANI, S.Kep., Ners',
+        'M. ABDUL AZIS HERMAWAN T, S.Kep', 'SILVIA ANDRIANI, Amd.Kep', 'NANDA INTAN, S.Kep., Ners',
+        'TINA RAHAYU, S.Kep., Ners', 'ENENG AJENG DHEA, A.Md.Kep'
+      ],
+      diklat: ['BTCLS | Sudah ada yang expired dan belum memiliki pelatihan tersebut']
+    };
+  }
+  return {
+    rs: 'RSUD SAYANG KABUPATEN CIANJUR',
+    ruangan: roomId.replace(/(\D)(\d)/, '$1 $2'),
+    kelas: 'I, II, III',
+    tt: 20,
+    pasienAwal: 0,
+    kota: 'Cianjur',
+    karu: 'Kepala Ruangan ' + roomId,
+    nip: '-',
+    sipp: '-',
+    autoSync: true,
+    petugas: ['Perawat 1', 'Perawat 2', 'Perawat 3'],
+    diklat: ['BTCLS | Rencana diklat ruangan']
+  };
+}
+
+function getWaTemplates() {
+  return [
+    { tag: '#MASUK', desc: 'Pasien Baru / Pindahan (Umur >=60 otomatis Risiko Jatuh)', text: `#MASUK\nTGL: ${todayStr()} | JAM: 10:15 | SHIFT: P | KLS: 1 | BED: 03 | RM: 00050835 | NAMA: Adella Ananta | UMUR: 64 | JK: P | BAYAR: BPJS | ASAL: IGD | DARI: - | DX: Diabetes Melitus Tipe 2 | DPJP: dr. R. Pratama | RJ: AUTO` },
+    { tag: '#KELUAR', desc: 'Pulang / APS / Melarikan Diri / Dipindahkan', text: `#KELUAR\nTGL: ${todayStr()} | JAM: 14:00 | SHIFT: S | KLS: 1 | BED: 03 | RM: 00050835 | NAMA: Adella Ananta | UMUR: 64 | JK: P | BAYAR: BPJS | TGL_MASUK: ${todayStr()} | STATUS: PULANG | KE: - | DX: Diabetes Melitus Tipe 2` },
+    { tag: '#WAFAT', desc: 'Pasien Meninggal (<48 atau >=48 jam)', text: `#WAFAT\nTGL: ${todayStr()} | JAM: 22:30 | SHIFT: M | KLS: 2 | BED: 07 | RM: 654321 | NAMA: Siti Aminah | UMUR: 68 | JK: P | BAYAR: UMUM | TGL_MASUK: ${todayStr()} | KET: <48 | DX: Sepsis` },
+    { tag: '#JATUH', desc: 'Laporan Harian Pencegahan & Insiden Jatuh', text: `#JATUH\nTGL: ${todayStr()} | CEGAH: AUTO | JATUH: 0 | KET: -` },
+    { tag: '#IDPASIEN', desc: 'Kepatuhan Identifikasi Pasien (P=Patuh, T=Tidak, -=N/A)', text: `#IDPASIEN\nTGL: ${todayStr()} | PETUGAS: M. RIZAL, S.Kep | OBAT: P | TINDAKAN: P | DIAGNOSIS: - | KONDISI: P | GELANG: P` },
+    { tag: '#ALAT', desc: 'Kerusakan Alat / Fasilitas (Masuk Bab V Laporan Bulanan)', text: `#ALAT\nTGL: ${todayStr()} | SHIFT: P | JENIS: FASILITAS | NAMA: Pipa Kamar 9 | BED: Kmr 9 | GEJALA: Air menggenang saat hujan | PENYEBAB: Sambungan paralon tidak ter-seal rapi | URGENSI: TINGGI | TUJUAN: IPSRS | RTL: Lapor lisan & tertulis ke IPSRS, Ka Instalasi, Bidkep` }
+  ];
+}
+
+// ==================== LOGIN & ISOLASI RUANGAN ====================
+function onRoomSelectChange() {
+  const val = document.getElementById('loginRoom').value;
+  document.getElementById('customRoomWrap').style.display = val === '__CUSTOM__' ? 'block' : 'none';
+}
+
+function toggleUrlBox() {
+  const box = document.getElementById('loginUrlBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  document.getElementById('loginSheetsUrl').value = getGlobalSheetsUrl();
+}
+
+function saveGlobalUrl() {
+  const u = document.getElementById('loginSheetsUrl').value.trim();
+  safeSet(GLOBAL_URL_KEY, u);
+  toast('URL Google Sheets disimpan!');
+}
+
+function setLoginStatus(msg) {
+  const el = document.getElementById('loginStatus');
+  el.style.display = 'block';
+  el.innerHTML = msg;
+}
+
+function setSyncPill(state, text) {
+  const p = document.getElementById('syncPill');
+  p.className = 'sync-pill ' + (state === 'ok' ? 'sync-ok' : state === 'busy' ? 'sync-busy' : state === 'err' ? 'sync-err' : '');
+  p.textContent = text;
+}
+
+async function doLogin() {
+  let roomId = document.getElementById('loginRoom').value;
+  if (roomId === '__CUSTOM__') {
+    roomId = (document.getElementById('loginCustomRoom').value || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
+  }
+  const pin = (document.getElementById('loginPin').value || '').trim();
+  if (!roomId) return setLoginStatus('❌ Pilih atau ketik kode ruangan terlebih dahulu.');
+  if (!pin) return setLoginStatus('❌ Masukkan PIN akses ruangan.');
+
+  const url = getGlobalSheetsUrl();
+  if (url) {
+    setLoginStatus('⏳ Memverifikasi PIN & menarik data ruangan dari Google Sheets...');
+    try {
+      const res = await fetch(`${url}?action=pull&roomId=${encodeURIComponent(roomId)}&pin=${encodeURIComponent(pin)}`, { method: 'GET', redirect: 'follow' });
+      const text = await res.text();
+      let json = null;
+      try { json = JSON.parse(text); } catch {}
+      if (json && json.status === 'unauthorized') {
+        return setLoginStatus('❌ <b>Akses Ditolak:</b> ' + (json.message || 'PIN ruangan salah!'));
+      }
+      // Login server berhasil (baik ada data maupun empty)
+      enterRoom(roomId, pin, json && json.db ? json : null, true);
+      return;
+    } catch (e) {
+      // Fallback ke verifikasi lokal jika sedang offline
+      setLoginStatus('⚠️ Tidak dapat menghubungi server (mode offline). Memeriksa kunci lokal...');
+    }
+  }
+
+  // Verifikasi lokal
+  const localPin = safeGet(`sim_sensus_pin_${roomId}`) || DEFAULT_PINS[roomId];
+  if (localPin && pin !== localPin) {
+    return setLoginStatus('❌ <b>PIN Salah!</b> Anda tidak memiliki akses ke ruangan ini.');
+  }
+  if (!localPin) safeSet(`sim_sensus_pin_${roomId}`, pin);
+  enterRoom(roomId, pin, null, false);
+}
+
+function enterRoom(roomId, pin, serverPayload, onlineOk) {
+  currentRoom = roomId;
+  currentPin = pin;
+  safeSet(`sim_sensus_pin_${roomId}`, pin);
+
+  // Muat data lokal ruangan ini
+  const defSet = getDefaultSettingsForRoom(roomId);
+  try {
+    settings = Object.assign({}, defSet, JSON.parse(safeGet(`sim_sensus_set_${roomId}`) || '{}'));
+  } catch { settings = { ...defSet }; }
+
+  try {
+    const d = JSON.parse(safeGet(`sim_sensus_db_${roomId}`) || '{}');
+    db = { sensus: d.sensus || [], jatuh: d.jatuh || [], idpasien: d.idpasien || [], alat: d.alat || [] };
+  } catch { db = { sensus: [], jatuh: [], idpasien: [], alat: [] }; }
+
+  // Jika server punya data, timpa dengan data terbaru server (Auto-Pull)
+  if (serverPayload && serverPayload.db) {
+    db = {
+      sensus: serverPayload.db.sensus || [],
+      jatuh: serverPayload.db.jatuh || [],
+      idpasien: serverPayload.db.idpasien || [],
+      alat: serverPayload.db.alat || []
+    };
+    if (serverPayload.settings) {
+      settings = Object.assign({}, defSet, serverPayload.settings);
+    }
+    saveLocalRoomData();
+  }
+
+  document.getElementById('lockScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  document.getElementById('loginPin').value = '';
+  document.getElementById('loginStatus').style.display = 'none';
+
+  initAppUI();
+  if (onlineOk) {
+    setSyncPill('ok', '🟢 Tersinkron');
+    toast(`Selamat datang di Ruang ${settings.ruangan} (Auto-Pull OK)`);
+  } else {
+    setSyncPill('', '⚪ Mode Lokal');
+    toast(`Masuk Ruang ${settings.ruangan} (Mode Lokal)`);
+  }
+}
+
+function doLogout() {
+  currentRoom = null;
+  currentPin = null;
+  db = { sensus: [], jatuh: [], idpasien: [], alat: [] };
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('lockScreen').style.display = 'flex';
+  toast('Ruangan dikunci. Silakan pilih ruangan & masukkan PIN.');
+}
+
+function saveLocalRoomData() {
+  if (!currentRoom) return;
+  safeSet(`sim_sensus_db_${currentRoom}`, JSON.stringify(db));
+  safeSet(`sim_sensus_set_${currentRoom}`, JSON.stringify(settings));
+}
+
+function triggerAutoPush() {
+  saveLocalRoomData();
+  if (settings && settings.autoSync && getGlobalSheetsUrl()) {
+    setSyncPill('busy', '🟡 Menyimpan...');
+    clearTimeout(autoPushTimer);
+    autoPushTimer = setTimeout(() => syncToSheets(true), 800);
+  }
+}
+
+// ==================== UI & RENDER ====================
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(window._t); window._t = setTimeout(() => el.style.display = 'none', 3200);
+}
+
+function maskText(str, isRM = false) {
+  if (!privacyMode || !str) return str || '-';
+  if (isRM) return String(str).slice(0, 2) + '****';
+  return String(str).split(' ').map(w => (w[0] || '') + '***').join(' ');
+}
+
+function togglePrivacy() {
+  privacyMode = !privacyMode;
+  document.getElementById('btnPrivacy').textContent = `👁️ Privasi: ${privacyMode ? 'ON' : 'OFF'}`;
+  renderAll();
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'laporan') renderReport();
+}
+
+function initAppUI() {
+  document.getElementById('reportMonth').value = todayStr().slice(0, 7);
+  document.getElementById('reportDate').value = todayStr();
+  const tpl = getWaTemplates();
+  document.getElementById('formatGrid').innerHTML = tpl.map((t, i) => `
+    <div class="format-box">
+      <div class="format-head">
+        <span class="tag-pill">${t.tag}</span>
+        <small style="color:var(--muted)">${t.desc}</small>
+      </div>
+      <pre>${t.text}</pre>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm" onclick="copyTemplate(${i})">📋 Salin</button>
+        <button class="btn btn-sm btn-gold" onclick="fillTemplate(${i})">➕ Isi ke Input</button>
+      </div>
+    </div>
+  `).join('');
+  fillSettingsForm();
+  renderAll();
+}
+
+function copyTemplate(i) {
+  const txt = getWaTemplates()[i].text;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => toast('Format WA disalin!'));
+  } else { fillTemplate(i); }
+}
+
+function fillTemplate(i) {
+  const ta = document.getElementById('waInput');
+  ta.value = (ta.value.trim() ? ta.value.trim() + '\n\n' : '') + getWaTemplates()[i].text;
+  ta.focus();
+}
+
+// PARSER WA
+function parseWA() {
+  const raw = document.getElementById('waInput').value.trim();
+  if (!raw) return toast('Kotak input WA masih kosong.');
+  const cleaned = raw.replace(/\[\d{1,2}[\/.-]\d{1,2}[^\]]*\]\s*[^:\n]+:/g, '');
+  const blocks = cleaned.split(/(?=#(?:MASUK|KELUAR|WAFAT|JATUH|IDPASIEN|ALAT)\b)/gi).map(b => b.trim()).filter(b => b.startsWith('#'));
+  let added = 0, dup = 0, err = 0;
+
+  blocks.forEach(block => {
+    const m = block.match(/^#(MASUK|KELUAR|WAFAT|JATUH|IDPASIEN|ALAT)\b([\s\S]*)/i);
+    if (!m) { err++; return; }
+    const tag = m[1].toUpperCase();
+    const body = m[2].replace(/\r?\n/g, ' | ');
+    const kv = {};
+    body.split('|').forEach(part => {
+      const idx = part.indexOf(':');
+      if (idx > -1) {
+        const k = part.slice(0, idx).trim().toUpperCase().replace(/\s+/g, '_');
+        const v = part.slice(idx + 1).trim();
+        if (k) kv[k] = v;
+      }
+    });
+    const tgl = kv.TGL || todayStr();
+
+    if (['MASUK', 'KELUAR', 'WAFAT'].includes(tag)) {
+      const umur = parseInt(kv.UMUR, 10) || 0;
+      const rjRaw = (kv.RJ || 'AUTO').toUpperCase();
+      const isRJ = rjRaw === 'YA' || (umur >= 60 && rjRaw !== 'TIDAK');
+      const sig = `${tag}_${kv.RM || ''}_${tgl}_${kv.JAM || ''}`;
+      if (db.sensus.some(x => x.sig === sig)) { dup++; return; }
+      const bedVal = kv.BED ? (/^\d+$/.test(kv.BED) ? kv.BED.padStart(2, '0') : kv.BED) : '-';
+      db.sensus.push({
+        id: Date.now() + Math.floor(Math.random() * 100000), sig, tag, tgl,
+        jam: kv.JAM || '00:00', shift: kv.SHIFT || 'P', kls: kv.KLS || '1',
+        bed: bedVal, rm: kv.RM || '-', nama: kv.NAMA || '-',
+        umur, jk: kv.JK || '-', bayar: (kv.BAYAR || 'BPJS').toUpperCase(),
+        asal: (kv.ASAL || 'IGD').toUpperCase(), dari: kv.DARI || '-',
+        tglMasuk: kv.TGL_MASUK || tgl, status: (kv.STATUS || (tag === 'WAFAT' ? 'WAFAT' : 'PULANG')).toUpperCase(),
+        ke: kv.KE || '-', ket: kv.KET || '-', dx: kv.DX || '-', dpjp: kv.DPJP || '-',
+        risikoJatuh: isRJ
+      });
+      added++;
+    } else if (tag === 'JATUH') {
+      const idx = db.jatuh.findIndex(x => x.tgl === tgl);
+      const item = { id: Date.now() + Math.floor(Math.random() * 100000), tgl, cegah: kv.CEGAH || 'AUTO', jatuh: parseInt(kv.JATUH, 10) || 0, ket: kv.KET || '-' };
+      if (idx > -1) db.jatuh[idx] = item; else db.jatuh.push(item);
+      added++;
+    } else if (tag === 'IDPASIEN') {
+      const sig = `${tgl}_${(kv.PETUGAS || '').toUpperCase()}`;
+      const idx = db.idpasien.findIndex(x => x.sig === sig);
+      const item = {
+        id: Date.now() + Math.floor(Math.random() * 100000), sig, tgl, petugas: kv.PETUGAS || '-',
+        obat: (kv.OBAT || '-').toUpperCase(), tindakan: (kv.TINDAKAN || '-').toUpperCase(),
+        diagnosis: (kv.DIAGNOSIS || '-').toUpperCase(), kondisi: (kv.KONDISI || '-').toUpperCase(),
+        gelang: (kv.GELANG || '-').toUpperCase()
+      };
+      if (idx > -1) db.idpasien[idx] = item; else db.idpasien.push(item);
+      added++;
+    } else if (tag === 'ALAT') {
+      const sig = `${tgl}_${kv.NAMA || ''}_${kv.BED || ''}`;
+      if (db.alat.some(x => x.sig === sig)) { dup++; return; }
+      db.alat.push({
+        id: Date.now() + Math.floor(Math.random() * 100000), sig, tgl, shift: kv.SHIFT || 'P',
+        jenis: kv.JENIS || 'MEDIS', nama: kv.NAMA || '-', bed: kv.BED || '-',
+        gejala: kv.GEJALA || '-', penyebab: kv.PENYEBAB || '-',
+        urgensi: (kv.URGENSI || 'SEDANG').toUpperCase(), tujuan: kv.TUJUAN || 'IPSRS',
+        rtl: kv.RTL || '-', status: 'BELUM'
+      });
+      added++;
+    }
+  });
+
+  renderAll();
+  triggerAutoPush();
+  const logEl = document.getElementById('parseLog');
+  logEl.style.display = 'block';
+  logEl.innerHTML = `✅ Berhasil diproses: <b>${added}</b> data | Duplikat dilewati: <b>${dup}</b> | Tidak terbaca: <b>${err}</b>`;
+  toast(`Disimpan: ${added} data baru`);
+}
+
+function getActivePatients() {
+  const map = new Map();
+  [...db.sensus].sort((a, b) => (a.tgl + a.jam).localeCompare(b.tgl + b.jam)).forEach(r => {
+    if (r.tag === 'MASUK') map.set(r.rm, r);
+    else if (r.tag === 'KELUAR' || r.tag === 'WAFAT') map.delete(r.rm);
+  });
+  return Array.from(map.values());
+}
+
+function calcMetrics(monthStr) {
+  const list = monthStr ? db.sensus.filter(x => x.tgl.startsWith(monthStr)) : db.sensus;
+  const masuk = list.filter(x => x.tag === 'MASUK').length;
+  const keluarHidup = list.filter(x => x.tag === 'KELUAR').length;
+  const wafat = list.filter(x => x.tag === 'WAFAT').length;
+  const wafat48 = list.filter(x => x.tag === 'WAFAT' && (String(x.ket).includes('>=48') || String(x.ket).includes('>48'))).length;
+  const totalKeluar = keluarHidup + wafat;
+  let totalLOS = 0;
+  list.filter(x => x.tag === 'KELUAR' || x.tag === 'WAFAT').forEach(x => {
+    const diff = Math.max(1, Math.round((new Date(x.tgl) - new Date(x.tglMasuk)) / 86400000));
+    totalLOS += isNaN(diff) ? 1 : diff;
+  });
+  const active = getActivePatients().length;
+  const days = monthStr ? new Date(Number(monthStr.split('-')[0]), Number(monthStr.split('-')[1]), 0).getDate() : 30;
+  const hariPerawatan = Math.max(totalLOS, active);
+  const tt = Number(settings.tt) || 21;
+  return {
+    masuk, keluarHidup, wafat, wafat48, totalKeluar, hariPerawatan, active, days,
+    bor: tt > 0 ? (hariPerawatan / (tt * days)) * 100 : 0,
+    alos: totalKeluar > 0 ? totalLOS / totalKeluar : 0,
+    toi: totalKeluar > 0 ? ((tt * days) - hariPerawatan) / totalKeluar : 0,
+    bto: tt > 0 ? totalKeluar / tt : 0,
+    gdr: totalKeluar > 0 ? (wafat / totalKeluar) * 1000 : 0,
+    ndr: totalKeluar > 0 ? (wafat48 / totalKeluar) * 1000 : 0
+  };
+}
+
+function renderAll() {
+  document.getElementById('hdrTitle').textContent = `SIM-Sensus • ${settings.ruangan}`;
+  document.getElementById('hdrSub').textContent = `${settings.rs} • ${settings.tt} TT • Karu: ${settings.karu}`;
+  document.getElementById('setRoomBadge').textContent = currentRoom;
+  const m = calcMetrics(todayStr().slice(0, 7));
+  document.getElementById('kpiBar').innerHTML = `
+    <div class="kpi"><div class="label">Pasien Dirawat Aktif</div><div class="val">${m.active} / ${settings.tt}</div><div class="sub">Bed terisi saat ini</div></div>
+    <div class="kpi"><div class="label">BOR Bulan Ini</div><div class="val">${m.bor.toFixed(1)}%</div><div class="sub">Hari Perawatan: ${m.hariPerawatan}</div></div>
+    <div class="kpi"><div class="label">ALOS / TOI</div><div class="val">${m.alos.toFixed(1)} / ${m.toi.toFixed(1)}</div><div class="sub">Hari | BTO: ${m.bto.toFixed(1)}x</div></div>
+    <div class="kpi"><div class="label">Masuk / Keluar / Wafat</div><div class="val">${m.masuk} / ${m.keluarHidup} / ${m.wafat}</div><div class="sub">GDR: ${m.gdr.toFixed(1)}‰ | NDR: ${m.ndr.toFixed(1)}‰</div></div>
+  `;
+  renderBedBoard();
+  renderSensusTable();
+  renderAlatAndStats();
+}
+
+function renderBedBoard() {
+  const active = getActivePatients();
+  const tt = Number(settings.tt) || 21;
+  let html = '';
+  for (let i = 1; i <= tt; i++) {
+    const num = String(i).padStart(2, '0');
+    const p = active.find(x => x.bed === num || x.bed === String(i));
+    const hasAlat = db.alat.some(a => a.status !== 'SELESAI' && (String(a.bed).includes(num) || String(a.bed) === String(i)));
+    html += `<div class="bed-card ${p ? 'occupied' : ''} ${p && p.risikoJatuh ? 'risk' : ''}">
+      <div class="bed-num"><span>BED ${num}</span> ${hasAlat ? '<span class="badge b-err">🔧 Alat</span>' : ''}</div>
+      ${p ? `<div style="font-size:12.5px; font-weight:700; margin-top:4px;">${maskText(p.nama)}</div>
+             <div style="font-size:11px; color:var(--muted)">RM: ${maskText(p.rm, true)} • ${p.umur}th (${p.jk})</div>
+             <div style="font-size:11px; color:var(--muted)">${p.dx}</div>
+             <div style="margin-top:4px; display:flex; gap:4px; flex-wrap:wrap;">
+               <span class="badge b-info">${p.bayar}</span>
+               ${p.risikoJatuh ? '<span class="badge b-warn">⚠️ Risiko Jatuh</span>' : ''}
+             </div>`
+          : `<div style="font-size:12px; color:var(--muted); margin-top:8px;">Kosong / Siap Pakai</div>`}
+    </div>`;
+  }
+  document.getElementById('bedGrid').innerHTML = html;
+}
+
+function renderSensusTable() {
+  const q = (document.getElementById('filterSearch').value || '').toLowerCase();
+  const ft = document.getElementById('filterTag').value;
+  const fb = document.getElementById('filterBayar').value;
+  const rows = db.sensus.filter(r => {
+    if (ft && r.tag !== ft) return false;
+    if (fb && r.bayar !== fb) return false;
+    if (q && !(r.nama + r.rm + r.dx).toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => (b.tgl + b.jam).localeCompare(a.tgl + a.jam));
+
+  document.getElementById('sensusTbody').innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.tgl}<br><small style="color:var(--muted)">${r.jam} (${r.shift})</small></td>
+      <td><span class="badge ${r.tag==='MASUK'?'b-ok':r.tag==='WAFAT'?'b-err':'b-info'}">#${r.tag}</span></td>
+      <td>Kls ${r.kls} / ${r.bed}</td>
+      <td>${maskText(r.rm, true)}</td>
+      <td>${maskText(r.nama)}</td>
+      <td>${r.umur} th / ${r.jk}</td>
+      <td>${r.bayar}</td>
+      <td>${r.tag==='MASUK' ? r.asal + (r.dari!=='-'?' ('+r.dari+')':'') : r.status + (r.ke!=='-'?' → '+r.ke:'')}</td>
+      <td>${r.dx}</td>
+      <td>${r.risikoJatuh ? '<span class="badge b-warn">Berisiko</span>' : '-'}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="delItem('sensus', ${r.id})">✕</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="11" style="text-align:center;color:var(--muted)">Belum ada data sensus ruangan ini.</td></tr>';
+}
+
+function renderAlatAndStats() {
+  const dxMap = {};
+  db.sensus.filter(x => x.tag === 'MASUK' && x.dx && x.dx !== '-').forEach(x => { dxMap[x.dx] = (dxMap[x.dx] || 0) + 1; });
+  const topDx = Object.entries(dxMap).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  document.getElementById('topDxTbody').innerHTML = topDx.map((d, i) => `<tr><td>${i+1}</td><td>${d[0]}</td><td><b>${d[1]}</b></td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted)">Belum ada data.</td></tr>';
+
+  const payMap = {};
+  const masukList = db.sensus.filter(x => x.tag === 'MASUK');
+  masukList.forEach(x => { payMap[x.bayar] = (payMap[x.bayar] || 0) + 1; });
+  document.getElementById('penjaminTbody').innerHTML = Object.entries(payMap).map(([k, v]) => `
+    <tr><td>${k}</td><td><b>${v}</b></td><td>${masukList.length ? ((v/masukList.length)*100).toFixed(1) : 0}%</td></tr>
+  `).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted)">Belum ada data.</td></tr>';
+
+  document.getElementById('alatTbody').innerHTML = db.alat.map(a => `
+    <tr>
+      <td>${a.tgl}</td><td>${a.jenis}</td><td><b>${a.nama}</b></td><td>${a.bed}</td>
+      <td>${a.gejala}<br><small style="color:var(--muted)">Penyebab: ${a.penyebab}</small></td>
+      <td>${a.rtl}<br><small style="color:var(--muted)">Tujuan: ${a.tujuan}</small></td>
+      <td><span class="badge ${a.urgensi==='TINGGI'?'b-err':a.urgensi==='SEDANG'?'b-warn':'b-ok'}">${a.urgensi}</span></td>
+      <td>
+        <select onchange="updateAlatStatus(${a.id}, this.value)" style="width:auto;padding:4px 6px;font-size:11.5px;">
+          <option value="BELUM" ${a.status==='BELUM'?'selected':''}>BELUM</option>
+          <option value="PROSES" ${a.status==='PROSES'?'selected':''}>PROSES</option>
+          <option value="SELESAI" ${a.status==='SELESAI'?'selected':''}>SELESAI</option>
+        </select>
+      </td>
+      <td><button class="btn btn-sm btn-danger" onclick="delItem('alat', ${a.id})">✕</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted)">Belum ada laporan kerusakan alat.</td></tr>';
+}
+
+function updateAlatStatus(id, st) {
+  const item = db.alat.find(x => x.id === id);
+  if (item) { item.status = st; renderBedBoard(); triggerAutoPush(); toast('Status alat diperbarui'); }
+}
+
+function delItem(col, id) {
+  if (!confirm('Hapus data ini?')) return;
+  db[col] = db[col].filter(x => x.id !== id);
+  renderAll(); triggerAutoPush();
+}
+
+// ==================== 4 LAPORAN RESMI ====================
+function renderReport() {
+  const type = document.getElementById('reportType').value;
+  const month = document.getElementById('reportMonth').value || todayStr().slice(0, 7);
+  const date = document.getElementById('reportDate').value || todayStr();
+  const [yr, mo] = month.split('-');
+  const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const moName = monthNames[parseInt(mo, 10) - 1] || mo;
+  const box = document.getElementById('reportContainer');
+
+  if (type === 'sensus') {
+    const mHari = db.sensus.filter(x => x.tgl === date && x.tag === 'MASUK');
+    const kHari = db.sensus.filter(x => x.tgl === date && (x.tag === 'KELUAR' || x.tag === 'WAFAT'));
+    const masukSO = mHari.filter(x => x.asal !== 'PINDAH');
+    const masukPindah = mHari.filter(x => x.asal === 'PINDAH');
+    const keluarPindah = kHari.filter(x => x.status === 'PINDAH');
+    const keluarPulang = kHari.filter(x => x.status === 'PULANG');
+    const keluarAPS = kHari.filter(x => x.status === 'APS');
+    const keluarLari = kHari.filter(x => x.status === 'LARI');
+    const matiK48 = kHari.filter(x => x.tag === 'WAFAT' && String(x.ket).includes('<48'));
+    const matiL48 = kHari.filter(x => x.tag === 'WAFAT' && !String(x.ket).includes('<48'));
+    const totalHidup = keluarPulang.length + keluarAPS.length + keluarLari.length;
+    const totalKeluar = totalHidup + keluarPindah.length + matiK48.length + matiL48.length;
+    const pasienAwal = Number(settings.pasienAwal) || 0;
+    const totalDirawat = pasienAwal + masukSO.length + masukPindah.length;
+    const masihDirawat = Math.max(0, totalDirawat - totalKeluar);
+
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; font-size:11px;">
+        <div><b>${settings.rs}</b><br>Tanggal: ${date} (s/d jam 24.00)</div>
+        <div style="text-align:right;">Formulir Bp 1a<br>Ruang: <b>${settings.ruangan}</b> | Kls: ${settings.kelas} | TT: <b>${settings.tt}</b></div>
+      </div>
+      <h2>SENSUS HARIAN PASIEN RAWAT INAP</h2>
+      <table>
+        <thead>
+          <tr><th colspan="4">MASUK DARI IGD/POLI (SO)</th><th colspan="3">PINDAHAN MASUK</th></tr>
+          <tr><th>No</th><th>Nama Pasien</th><th>Kls</th><th>No. RM</th><th>Nama Pasien</th><th>Dari Ruang</th><th>No. RM</th></tr>
+        </thead>
+        <tbody>
+          ${Array.from({length: Math.max(3, masukSO.length, masukPindah.length)}, (_, i) => `
+            <tr>
+              <td style="text-align:center">${i+1}</td>
+              <td>${masukSO[i] ? maskText(masukSO[i].nama) : ''}</td>
+              <td style="text-align:center">${masukSO[i] ? masukSO[i].kls : ''}</td>
+              <td>${masukSO[i] ? maskText(masukSO[i].rm, true) : ''}</td>
+              <td>${masukPindah[i] ? maskText(masukPindah[i].nama) : ''}</td>
+              <td>${masukPindah[i] ? masukPindah[i].dari : ''}</td>
+              <td>${masukPindah[i] ? maskText(masukPindah[i].rm, true) : ''}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+      <table>
+        <thead>
+          <tr><th colspan="8">PASIEN KELUAR / DIPINDAHKAN / MENINGGAL</th></tr>
+          <tr><th>No</th><th>Nama Pasien</th><th>No. RM</th><th>Umur</th><th>Kls</th><th>Tgl Masuk</th><th>Status / Tujuan</th><th>Diagnosa</th></tr>
+        </thead>
+        <tbody>
+          ${kHari.length ? kHari.map((k, i) => `
+            <tr>
+              <td style="text-align:center">${i+1}</td>
+              <td>${maskText(k.nama)}</td><td>${maskText(k.rm, true)}</td><td style="text-align:center">${k.umur}</td>
+              <td style="text-align:center">${k.kls}</td><td>${k.tglMasuk}</td>
+              <td>${k.tag==='WAFAT' ? 'Meninggal ('+k.ket+')' : k.status + (k.ke!=='-'?' ke '+k.ke:'')}</td>
+              <td>${k.dx}</td>
+            </tr>`).join('') : '<tr><td colspan="8" style="text-align:center">Tidak ada pasien keluar pada tanggal ini.</td></tr>'}
+        </tbody>
+      </table>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:12px; font-size:11px;">
+        <div>
+          <b>Kesimpulan:</b><br>
+          1. Pasien awal: <b>${pasienAwal}</b><br>2. Pasien masuk (SO): <b>${masukSO.length}</b><br>
+          3. Pasien pindahan: <b>${masukPindah.length}</b><br>4. Total pasien dirawat: <b>${totalDirawat}</b><br>
+          5. Pasien keluar pulang: <b>${keluarPulang.length}</b><br>6. Pasien pulang paksa (APS): <b>${keluarAPS.length}</b><br>
+          7. Pasien melarikan diri: <b>${keluarLari.length}</b><br>8. Total pasien keluar hidup: <b>${totalHidup}</b>
+        </div>
+        <div><br>
+          9. Pasien dipindahkan: <b>${keluarPindah.length}</b><br>10. Meninggal &lt; 48 jam: <b>${matiK48.length}</b><br>
+          11. Meninggal &ge; 48 jam: <b>${matiL48.length}</b><br>12. Total pasien keluar: <b>${totalKeluar}</b><br>
+          13. Banyak pasien masih dirawat: <b>${masihDirawat}</b><br>
+          14. Masuk & keluar mati hari yang sama: <b>${kHari.filter(x=>x.tag==='WAFAT' && x.tglMasuk===date).length}</b>
+        </div>
+      </div>
+      <div class="sign-block"><div class="sign-box">
+        ${settings.kota}, ${date}<br>Kepala Ruangan ${settings.ruangan}
+        <div class="sign-space"></div>
+        <b><u>${settings.karu}</u></b><br>SIP. ${settings.sipp}
+      </div></div>`;
+  } else if (type === 'bulanan') {
+    const m = calcMetrics(month);
+    const alatBulan = db.alat.filter(x => x.tgl.startsWith(month));
+    const diklatRows = (settings.diklat || []).map((d, i) => {
+      const [j, k] = d.split('|');
+      return `<tr><td style="text-align:center">${i+1}</td><td>${(j||'').trim()}</td><td>${(k||'').trim()}</td></tr>`;
+    }).join('');
+    box.innerHTML = `
+      <h2>LAPORAN BULANAN PELAYANAN RUANG PERAWATAN</h2>
+      <p style="text-align:center; margin:4px 0 12px;">Nama Ruangan: <b>Ruang ${settings.ruangan}</b> | Periode: <b>${moName} ${yr}</b> | Pelapor: <b>${settings.karu}</b></p>
+      <b>I. Data Umum</b>
+      <table>
+        <thead><tr><th>No</th><th>Uraian</th><th>Jumlah</th><th>Keterangan</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:center">1</td><td>Jumlah Tempat Tidur (TT)</td><td>${settings.tt} TT</td><td>-</td></tr>
+          <tr><td style="text-align:center">2</td><td>Jumlah Pasien Awal Bulan</td><td>${settings.pasienAwal} org</td><td>-</td></tr>
+          <tr><td style="text-align:center">3</td><td>Jumlah Pasien Masuk</td><td>${m.masuk} org</td><td>-</td></tr>
+          <tr><td style="text-align:center">4</td><td>Jumlah Pasien Keluar Hidup</td><td>${m.keluarHidup} org</td><td>-</td></tr>
+          <tr><td style="text-align:center">5</td><td>Jumlah Pasien Meninggal</td><td>${m.wafat} org</td><td>-</td></tr>
+          <tr><td style="text-align:center">6</td><td>Jumlah Hari Perawatan</td><td>${m.hariPerawatan} hr</td><td>-</td></tr>
+          <tr><td style="text-align:center">7</td><td>BOR (Bed Occupancy Rate)</td><td>${m.bor.toFixed(1)} %</td><td>Jml hari Prwt / (TT x ${m.days}) x 100</td></tr>
+          <tr><td style="text-align:center">8</td><td>ALOS (Average Length of Stay)</td><td>${m.alos.toFixed(2)} hr</td><td>Jml hari Prwt / pasien keluar</td></tr>
+          <tr><td style="text-align:center">9</td><td>TOI (Turn Over Interval)</td><td>${m.toi.toFixed(2)} hr</td><td>(TT x ${m.days} - Hr Prwt) / px keluar</td></tr>
+        </tbody>
+      </table>
+      <br><b>II. Rencana Pengembangan & Pendidikan</b>
+      <table><thead><tr><th>No</th><th>Jenis Diklat</th><th>Keterangan</th></tr></thead><tbody>${diklatRows || '<tr><td colspan="3">-</td></tr>'}</tbody></table>
+      <br><b>III. Permasalahan Pelayanan yang Ditemui (Otomatis dari #ALAT)</b>
+      <table>
+        <thead><tr><th>No</th><th>Permasalahan</th><th>Penyebab</th><th>RTL</th></tr></thead>
+        <tbody>${alatBulan.length ? alatBulan.map((a, i) => `<tr><td style="text-align:center">${i+1}</td><td>${a.nama} (${a.bed}): ${a.gejala}</td><td>${a.penyebab}</td><td>${a.rtl}</td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center">Tidak ada permasalahan tercatat bulan ini.</td></tr>'}</tbody>
+      </table>
+      <p style="margin-top:14px;">Demikian laporan kegiatan bulanan ruang perawatan ${settings.ruangan} di bulan ${moName} ${yr}, sebagai bahan evaluasi dan peningkatan mutu pelayanan keperawatan di ruang rawat inap.</p>
+      <div class="sign-block"><div class="sign-box">
+        Mengetahui,<br>Kepala Ruang ${settings.ruangan}
+        <div class="sign-space"></div>
+        <b><u>${settings.karu}</u></b><br>NIP: ${settings.nip}
+      </div></div>`;
+  } else if (type === 'jatuh') {
+    const days = new Date(Number(yr), Number(mo), 0).getDate();
+    let totBaru = 0, totAsses = 0, totRisiko = 0, totCegah = 0, totJatuh = 0, rows = '';
+    for (let d = 1; d <= days; d++) {
+      const ds = `${month}-${String(d).padStart(2, '0')}`;
+      const baru = db.sensus.filter(x => x.tgl === ds && x.tag === 'MASUK').length;
+      const dirawat = db.sensus.filter(x => x.tag === 'MASUK' && x.tgl <= ds).filter(m => !db.sensus.find(k => (k.tag === 'KELUAR' || k.tag === 'WAFAT') && k.rm === m.rm && k.tgl < ds));
+      const asses = dirawat.length, risiko = dirawat.filter(x => x.risikoJatuh).length;
+      const logJ = db.jatuh.find(x => x.tgl === ds);
+      const cegah = logJ ? (logJ.cegah === 'AUTO' ? risiko : (parseInt(logJ.cegah, 10) || 0)) : risiko;
+      const jatuh = logJ ? logJ.jatuh : 0;
+      const ket = logJ && logJ.ket !== '-' ? logJ.ket : '';
+      totBaru += baru; totAsses += asses; totRisiko += risiko; totCegah += cegah; totJatuh += jatuh;
+      rows += `<tr><td style="text-align:center">${d}</td><td style="text-align:center">${baru||''}</td><td style="text-align:center">${asses||''}</td><td style="text-align:center">${risiko||''}</td><td style="text-align:center">${cegah||''}</td><td style="text-align:center">${jatuh||''}</td><td>${ket}</td></tr>`;
+    }
+    box.innerHTML = `
+      <h2>MONITORING DAN EVALUASI RISIKO PASIEN JATUH</h2>
+      <h3>${settings.rs}</h3>
+      <p style="text-align:center; margin:4px 0;">RUANG: <b>${settings.ruangan}</b> | Bulan: <b>${moName} ${yr}</b></p>
+      <table>
+        <thead><tr><th>Tgl</th><th>Jml Pasien Baru</th><th>Jml Di-Asesmen (Baru+Lama)</th><th>Jml Berisiko Jatuh (≥60th / Berat)</th><th>Jml Dilakukan Pencegahan</th><th>Jml Pasien Jatuh</th><th>Keterangan (KTD/KNC/Sentinel)</th></tr></thead>
+        <tbody>${rows}<tr style="font-weight:700; background:#f1f5f9;"><td style="text-align:center">Jumlah</td><td style="text-align:center">${totBaru}</td><td style="text-align:center">${totAsses}</td><td style="text-align:center">${totRisiko}</td><td style="text-align:center">${totCegah}</td><td style="text-align:center">${totJatuh}</td><td></td></tr></tbody>
+      </table>
+      <div class="sign-block"><div class="sign-box">
+        ${settings.kota}, ${days}/${mo}/${yr}<br>Kepala Ruangan ${settings.ruangan}
+        <div class="sign-space"></div>
+        <b><u>${settings.karu}</u></b><br>SIP. ${settings.sipp}
+      </div></div>`;
+  } else if (type === 'idpasien') {
+    const logs = db.idpasien.filter(x => x.tgl.startsWith(month));
+    const rows = (settings.petugas || []).map((nama, idx) => {
+      const pLogs = logs.filter(l => l.petugas.toUpperCase().includes(nama.split(',')[0].toUpperCase()));
+      const tgls = pLogs.map(l => parseInt(l.tgl.slice(8, 10), 10)).sort((a,b)=>a-b).join(', ');
+      const check = (field, val) => pLogs.some(l => l[field] === val) ? '✓' : '';
+      return `<tr>
+        <td style="text-align:center">${idx+1}</td><td>${tgls || '-'}</td><td>${nama}</td>
+        <td style="text-align:center">${check('obat','P')}</td><td style="text-align:center">${check('obat','T')}</td>
+        <td style="text-align:center">${check('tindakan','P')}</td><td style="text-align:center">${check('tindakan','T')}</td>
+        <td style="text-align:center">${check('diagnosis','P')}</td><td style="text-align:center">${check('diagnosis','T')}</td>
+        <td style="text-align:center">${check('kondisi','P')}</td><td style="text-align:center">${check('kondisi','T')}</td>
+        <td style="text-align:center">${check('gelang','P')}</td><td style="text-align:center">${check('gelang','T')}</td>
+      </tr>`;
+    }).join('');
+    box.innerHTML = `
+      <h2>FORMULIR KEPATUHAN IDENTIFIKASI PASIEN</h2>
+      <p style="margin:6px 0;">Nama Ruangan: <b>${settings.ruangan}</b> &nbsp;|&nbsp; Bulan: <b>${moName} / ${yr}</b></p>
+      <table>
+        <thead>
+          <tr><th rowspan="2">No</th><th rowspan="2">Tanggal</th><th rowspan="2">Nama Petugas</th><th colspan="2">Pemberi Pengobatan</th><th colspan="2">Prosedur Tindakan</th><th colspan="2">Prosedur Diagnosis</th><th colspan="2">Kondisi Tertentu</th><th colspan="2">Gelang Identifikasi</th></tr>
+          <tr><th>Patuh</th><th>Tidak</th><th>Patuh</th><th>Tidak</th><th>Patuh</th><th>Tidak</th><th>Patuh</th><th>Tidak</th><th>Patuh</th><th>Tidak</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="sign-block"><div class="sign-box">
+        ${settings.kota}, 01 ${moName} ${yr}<br>KEPALA RUANGAN ${settings.ruangan}
+        <div class="sign-space"></div>
+        <b><u>${settings.karu}</u></b>
+      </div></div>`;
+  }
+}
+
+function printReport() {
+  renderReport();
+  document.getElementById('tab-laporan').classList.add('print-active');
+  window.print();
+  document.getElementById('tab-laporan').classList.remove('print-active');
+}
+
+// ==================== SETTINGS & PIN ====================
+function fillSettingsForm() {
+  document.getElementById('setRS').value = settings.rs;
+  document.getElementById('setRuangan').value = settings.ruangan;
+  document.getElementById('setKelas').value = settings.kelas;
+  document.getElementById('setTT').value = settings.tt;
+  document.getElementById('setAwal').value = settings.pasienAwal;
+  document.getElementById('setKota').value = settings.kota;
+  document.getElementById('setKaru').value = settings.karu;
+  document.getElementById('setNIP').value = settings.nip;
+  document.getElementById('setSIPP').value = settings.sipp;
+  document.getElementById('setSheetsUrl').value = getGlobalSheetsUrl();
+  document.getElementById('setAutoSync').checked = settings.autoSync !== false;
+  document.getElementById('setPetugas').value = (settings.petugas || []).join('\n');
+  document.getElementById('setDiklat').value = (settings.diklat || []).join('\n');
+}
+
+function saveSettings() {
+  const newUrl = document.getElementById('setSheetsUrl').value.trim();
+  safeSet(GLOBAL_URL_KEY, newUrl);
+  settings = {
+    rs: document.getElementById('setRS').value.trim(),
+    ruangan: document.getElementById('setRuangan').value.trim(),
+    kelas: document.getElementById('setKelas').value.trim(),
+    tt: parseInt(document.getElementById('setTT').value, 10) || 21,
+    pasienAwal: parseInt(document.getElementById('setAwal').value, 10) || 0,
+    kota: document.getElementById('setKota').value.trim(),
+    karu: document.getElementById('setKaru').value.trim(),
+    nip: document.getElementById('setNIP').value.trim(),
+    sipp: document.getElementById('setSIPP').value.trim(),
+    autoSync: document.getElementById('setAutoSync').checked,
+    petugas: document.getElementById('setPetugas').value.split('\n').map(s => s.trim()).filter(Boolean),
+    diklat: document.getElementById('setDiklat').value.split('\n').map(s => s.trim()).filter(Boolean)
+  };
+  renderAll();
+  triggerAutoPush();
+  toast('Pengaturan ruangan disimpan!');
+}
+
+async function changeRoomPin() {
+  const p1 = document.getElementById('newPin1').value.trim();
+  const p2 = document.getElementById('newPin2').value.trim();
+  if (p1.length < 4) return toast('PIN minimal 4 karakter.');
+  if (p1 !== p2) return toast('Konfirmasi PIN tidak cocok.');
+  const url = getGlobalSheetsUrl();
+  if (url) {
+    setSyncPill('busy', '🟡 Ubah PIN...');
+    try {
+      const res = await fetch(url, {
+        method: 'POST', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'changePin', roomId: currentRoom, pin: currentPin, newPin: p1, roomName: settings.ruangan })
+      });
+      const json = JSON.parse(await res.text());
+      if (json.status !== 'ok') throw new Error(json.message || 'Gagal ubah PIN di server');
+    } catch (e) {
+      setSyncPill('err', '🔴 Gagal PIN');
+      return toast('Gagal update PIN di Sheets: ' + e.message);
+    }
+  }
+  currentPin = p1;
+  safeSet(`sim_sensus_pin_${currentRoom}`, p1);
+  document.getElementById('newPin1').value = '';
+  document.getElementById('newPin2').value = '';
+  setSyncPill('ok', '🟢 Tersinkron');
+  toast('PIN ruangan berhasil diperbarui!');
+}
+
+// ==================== GOOGLE SHEETS SYNC ====================
+function setSheetsStatus(msg) {
+  const el = document.getElementById('sheetsStatus');
+  if (el) el.innerHTML = msg;
+}
+
+async function syncToSheets(silent = false) {
+  const url = getGlobalSheetsUrl();
+  if (!url) { if (!silent) toast('URL Google Sheets belum diisi.'); return; }
+  setSyncPill('busy', '🟡 Push...');
+  if (!silent) setSheetsStatus('⏳ Mengirim data ruangan ' + currentRoom + ' ke Google Sheets...');
+  try {
+    const res = await fetch(url, {
+      method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'sync', roomId: currentRoom, pin: currentPin, settings, db })
+    });
+    const text = await res.text();
+    let json = {};
+    try { json = JSON.parse(text); } catch {}
+    if (json.status === 'ok') {
+      setSyncPill('ok', '🟢 Tersinkron');
+      setSheetsStatus(`✅ Tersinkron (${currentRoom}) pada ${new Date().toLocaleTimeString()}`);
+      if (!silent) toast('Push ke Google Sheets berhasil!');
+    } else {
+      throw new Error(json.message || 'Respons server tidak valid');
+    }
+  } catch (e) {
+    setSyncPill('err', '🔴 Gagal Sync');
+    setSheetsStatus('❌ Gagal Push: ' + e.message);
+    if (!silent) toast('Gagal Push: ' + e.message);
+  }
+}
+
+async function pullFromSheets(silent = false) {
+  const url = getGlobalSheetsUrl();
+  if (!url) { if (!silent) toast('URL Google Sheets belum diisi.'); return; }
+  setSyncPill('busy', '🟡 Pull...');
+  if (!silent) setSheetsStatus('⏳ Menarik data ruangan ' + currentRoom + ' dari Google Sheets...');
+  try {
+    const res = await fetch(`${url}?action=pull&roomId=${encodeURIComponent(currentRoom)}&pin=${encodeURIComponent(currentPin)}`, { method: 'GET', redirect: 'follow' });
+    const json = JSON.parse(await res.text());
+    if (json.status === 'unauthorized') throw new Error(json.message || 'PIN tidak cocok');
+    if (json.status === 'empty') {
+      setSyncPill('ok', '🟢 Tersinkron');
+      setSheetsStatus(`ℹ️ Sheet untuk ${currentRoom} masih kosong. Data baru akan otomatis tersimpan saat diinput.`);
+      if (!silent) toast('Data ruangan ini di Sheets masih kosong');
+      return;
+    }
+    if (json.db) {
+      db = { sensus: json.db.sensus || [], jatuh: json.db.jatuh || [], idpasien: json.db.idpasien || [], alat: json.db.alat || [] };
+      if (json.settings) settings = Object.assign({}, getDefaultSettingsForRoom(currentRoom), json.settings);
+      saveLocalRoomData();
+      fillSettingsForm();
+      renderAll();
+      setSyncPill('ok', '🟢 Tersinkron');
+      setSheetsStatus(`✅ Data terbaru (${currentRoom}) ditarik pada ${new Date().toLocaleTimeString()}`);
+      if (!silent) toast('Pull dari Google Sheets berhasil!');
+    }
+  } catch (e) {
+    setSyncPill('err', '🔴 Gagal Pull');
+    setSheetsStatus('❌ Gagal Pull: ' + e.message);
+    if (!silent) toast('Gagal Pull: ' + e.message);
+  }
+}
+
+// ==================== BACKUP JSON & CSV ====================
+function exportJSON() {
+  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), roomId: currentRoom, settings, db }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup_${currentRoom}_${todayStr()}.json`;
+  a.click();
+  toast('Backup JSON ruangan diunduh!');
+}
+
+function importJSON(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (parsed.db) db = { sensus: parsed.db.sensus || [], jatuh: parsed.db.jatuh || [], idpasien: parsed.db.idpasien || [], alat: parsed.db.alat || [] };
+      if (parsed.settings) settings = Object.assign({}, getDefaultSettingsForRoom(currentRoom), parsed.settings);
+      fillSettingsForm();
+      renderAll();
+      triggerAutoPush();
+      toast('Restore JSON berhasil & otomatis disinkronkan!');
+    } catch { toast('File JSON tidak valid.'); }
+  };
+  reader.readAsText(file);
+}
+
+function exportCSV() {
+  const header = ['TGL','JAM','SHIFT','TAG','KLS','BED','RM','NAMA','UMUR','JK','BAYAR','ASAL','DARI','STATUS','KE','DX','RISIKO_JATUH'];
+  const rows = db.sensus.map(r => [r.tgl,r.jam,r.shift,r.tag,r.kls,r.bed,r.rm,r.nama,r.umur,r.jk,r.bayar,r.asal,r.dari,r.status,r.ke,r.dx,r.risikoJatuh?'YA':'TIDAK'].map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(','));
+  const blob = new Blob(['\uFEFF' + [header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `sensus_${currentRoom}_${todayStr()}.csv`;
+  a.click();
+}
+
+function loadSampleData() {
+  document.getElementById('waInput').value = getWaTemplates().map(t => t.text).join('\n\n');
+  toast('Contoh 6 format WA dimuat. Klik "Proses & Simpan Otomatis".');
+}
+
+function clearAllData() {
+  if (!confirm(`Hapus SEMUA data untuk ruang ${settings.ruangan}?`)) return;
+  db = { sensus: [], jatuh: [], idpasien: [], alat: [] };
+  renderAll();
+  triggerAutoPush();
+  toast('Data ruangan ini telah direset.');
+}
+</script>
+</body>
+</html>
