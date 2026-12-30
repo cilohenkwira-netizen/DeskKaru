@@ -1088,7 +1088,7 @@ function getGlobalSheetsUrl() {
   const saved = safeGet(GLOBAL_URL_KEY);
   if (saved) return saved;
   try { const v2 = JSON.parse(safeGet('sim_sensus_wa_v2_settings') || '{}'); if (v2.sheetsUrl) return v2.sheetsUrl; } catch {}
-  return '';
+  return 'https://script.google.com/macros/s/AKfycbwHS6tMqG8r_9xklUTTTZcuyvjwLSHuBqmwzbpZD03noDyVWd0dzprglj4J3T4Jg3Q0/exec';
 }
 
 function getKnownRooms() {
