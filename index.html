@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v13 — DRH 1x Password, Popup Foto SDM & Filter Laporan User</title>
+<title>Desk Karu Ready v14 — DRH Per-Kolom, Template Dropdown & Persentase Kelengkapan</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -349,6 +349,26 @@
 
 
 
+
+
+  /* DRH TABULAR BUILDER & PERCENTAGE BADGES */
+  .drh-dyn-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 12px; }
+  .drh-dyn-table th, .drh-dyn-table td { border: 1px solid var(--border); padding: 4px; background: #0d1017; }
+  .drh-dyn-table th { background: var(--surface2); color: var(--gold); font-size: 11px; text-align: center; }
+  .drh-dyn-table input, .drh-dyn-table select { padding: 5px 6px; font-size: 12px; border-radius: 5px; }
+  .drh-sec-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin: 14px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
+  }
+  .drh-sec-bar h3 { margin: 0; font-size: 13.5px; color: var(--gold); }
+  .pct-pill {
+    display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    white-space: nowrap;
+  }
+  .pct-green { background: rgba(34,197,94,.22); color: #4ade80; border: 1px solid rgba(34,197,94,.5); }
+  .pct-yellow { background: rgba(234,179,8,.22); color: #facc15; border: 1px solid rgba(234,179,8,.5); }
+  .pct-blue { background: rgba(56,189,248,.22); color: #38bdf8; border: 1px solid rgba(56,189,248,.5); }
+  .pct-red { background: rgba(239,68,68,.22); color: #f87171; border: 1px solid rgba(239,68,68,.5); }
 
   /* CLICKABLE SMALL STAFF PHOTO & QUICK BIO POPUP */
   .staff-thumb {
@@ -1027,7 +1047,7 @@
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>No</th><th>Nama & Jabatan</th><th>KTP / STR / SIPP</th><th>Pelatihan</th><th>Track Record Mutasi (Ruangan & Tahun)</th><th>Aksi</th></tr>
+                    <tr><th>No</th><th>Nama & Jabatan</th><th>KTP / STR / SIPP</th><th>Pelatihan</th><th>Track Record Mutasi</th><th>Kelengkapan</th><th>Aksi</th></tr>
                   </thead>
                   <tbody id="biodataTbody"></tbody>
                 </table>
@@ -1397,6 +1417,13 @@
   <option value="Cluster Bedah & Intensif">
   <option value="Cluster Rawat Inap Umum">
 </datalist>
+<datalist id="dlKota"><option value="Cianjur"><option value="Bandung"><option value="Sukabumi"><option value="Bogor"><option value="Jakarta"><option value="Garut"><option value="Tasikmalaya"></datalist>
+<datalist id="dlJurusan"><option value="Keperawatan"><option value="Profesi Ners"><option value="Kebidanan"><option value="IPA"><option value="IPS"><option value="Kesehatan Masyarakat"><option value="Manajemen"><option value="Administrasi"></datalist>
+<datalist id="dlPelatihan"><option value="BTCLS"><option value="BHD"><option value="PPI"><option value="Manajemen Bangsal"><option value="Patient Safety"><option value="K3RS"><option value="Komunikasi Efektif"><option value="Keperawatan ICU"><option value="Triage IGD"></datalist>
+<datalist id="dlPenyelenggara"><option value="RSUD Sayang Cianjur"><option value="AGD 118"><option value="PPNI"><option value="Kemenkes RI"><option value="Dinkes Cianjur"><option value="HIPGABI"></datalist>
+<datalist id="dlPekerjaan"><option value="PNS"><option value="PPPK"><option value="Wiraswasta"><option value="Karyawan Swasta"><option value="Ibu Rumah Tangga (IRT)"><option value="Perawat"><option value="Bidan"><option value="Dokter"><option value="Guru"><option value="TNI / Polri"><option value="Pensiunan PNS"><option value="Pelajar / Mahasiswa"></datalist>
+<datalist id="dlInstansiStr"><option value="KKI / KTKI"><option value="Kemenkes RI"><option value="DPMPTSP Cianjur"><option value="Dinkes Cianjur"></datalist>
+<datalist id="dlJabatanDrh"><option value="Kepala Ruangan (Karu)"><option value="Katim 1"><option value="Katim 2"><option value="Perawat Pelaksana"><option value="Admin Ruangan"><option value="Pramubakti"></datalist>
 <datalist id="dlRuang">
   <option value="IGD"><option value="ICU"><option value="HCU"><option value="MANGGIS 1"><option value="MANGGIS 2"><option value="MANGGIS 3"><option value="ALPUKAT">
 </datalist>
@@ -1479,79 +1506,188 @@
           <img id="drhPhotoPrev" class="drh-photo-preview" alt="Foto Pegawai">
           <label class="btn btn-xs btn-gold" style="margin-top:6px; width:105px; justify-content:center; cursor:pointer;">📷 Upload Foto<input type="file" accept="image/*" style="display:none" onchange="onDrhPhotoUpload(event)"></label>
         </div>
-        <div style="flex:1; min-width:240px;">
+        <div style="flex:1; min-width:250px;">
           <div class="grid-2">
-            <div><label>Status Pegawai (Judul DRH)</label>
+            <div><label>Status Pegawai</label>
               <select id="drhStatusPeg">
-                <option value="PEGAWAI NON PEGAWAI NEGERI SIPIL">PEGAWAI NON PEGAWAI NEGERI SIPIL</option>
-                <option value="PEGAWAI NEGERI SIPIL (PNS)">PEGAWAI NEGERI SIPIL (PNS)</option>
-                <option value="PPPK">PPPK</option>
+                <option value="PEGAWAI NEGERI SIPIL (PNS)">PNS (Pegawai Negeri Sipil)</option>
+                <option value="P3K PENUH WAKTU">P3K Penuh Waktu</option>
+                <option value="P3K PARUH WAKTU">P3K Paruh Waktu</option>
+                <option value="KONTRAK">Kontrak</option>
+                <option value="PEGAWAI NON PEGAWAI NEGERI SIPIL">Pegawai Non PNS</option>
               </select>
             </div>
             <div><label>1. Nama Lengkap dan Gelar</label><input id="drhNama"></div>
             <div><label>2. NIK / NIP</label><input id="drhNik"></div>
             <div><label>3. No. Kartu Berobat</label><input id="drhKartuBerobat"></div>
-            <div><label>4. Tempat, Tgl. Lahir</label><input id="drhTtl" placeholder="CIANJUR, 6 JULI 1979"></div>
-            <div><label>5. Jenis Kelamin</label><select id="drhJk"><option value="Wanita">Wanita</option><option value="Pria">Pria</option></select></div>
-            <div><label>6. Agama</label><input id="drhAgama" value="ISLAM"></div>
-            <div><label>7. Status Perkawinan</label><select id="drhKawin"><option value="Kawin">Kawin</option><option value="Belum Kawin">Belum Kawin</option><option value="Cerai">Cerai</option></select></div>
+            <div><label>4a. Tempat Lahir</label><input id="drhTmpLahir" list="dlKota" placeholder="Contoh: Cianjur"></div>
+            <div><label>4b. Tanggal Lahir (Kalender)</label><input type="date" id="drhTglLahir"></div>
+            <div><label>5. Jenis Kelamin</label>
+              <select id="drhJk" onchange="updateSpouseLabels()">
+                <option value="Wanita">Wanita</option>
+                <option value="Pria">Pria</option>
+              </select>
+            </div>
+            <div><label>6. Agama (Diakui Pemerintah)</label>
+              <select id="drhAgama">
+                <option value="Islam">Islam</option>
+                <option value="Kristen Protestan">Kristen Protestan</option>
+                <option value="Katolik">Katolik</option>
+                <option value="Hindu">Hindu</option>
+                <option value="Buddha">Buddha</option>
+                <option value="Khonghucu">Khonghucu</option>
+              </select>
+            </div>
+            <div><label>7. Status Perkawinan</label>
+              <select id="drhKawin">
+                <option value="Kawin">Kawin</option>
+                <option value="Belum Kawin">Belum Kawin</option>
+                <option value="Cerai Hidup">Cerai Hidup</option>
+                <option value="Cerai Mati">Cerai Mati</option>
+              </select>
+            </div>
+            <div><label>No. Telp / HP Pegawai</label><input id="drhHp" placeholder="08xxxxxxxxxx"></div>
           </div>
         </div>
       </div>
 
-      <h3 style="margin:8px 0;">I. Alamat, Keterangan Badan & Hobby</h3>
+      <div class="drh-sec-bar"><h3>I. Alamat Rumah, Keterangan Badan & Kegemaran</h3></div>
       <div class="grid-3">
-        <div><label>a. Jalan / Perumahan</label><input id="drhJalan"></div>
-        <div><label>b. Kelurahan / Desa</label><input id="drhDesa"></div>
-        <div><label>c. Kecamatan</label><input id="drhKec"></div>
-        <div><label>d. Kabupaten / Kota</label><input id="drhKab" value="CIANJUR"></div>
-        <div><label>e. Kode Pos & Provinsi</label><input id="drhProv" value="43281, JAWA BARAT"></div>
-        <div><label>f. No. Telp / HP</label><input id="drhHp"></div>
-        <div><label>g. Email</label><input id="drhEmail"></div>
-        <div><label>Tinggi (cm) / Berat (kg)</label><input id="drhTinggiBerat" placeholder="165 cm / 70 kg"></div>
-        <div><label>Rambut / Bentuk Muka / Kulit</label><input id="drhFisik" placeholder="Hitam Lurus / Oval / Kuning Langsat"></div>
-        <div><label>Ciri Khas / Cacat Tubuh</label><input id="drhCiri" placeholder="Tahi lalat / -"></div>
-        <div style="grid-column: span 2;"><label>10. Kegemaran (Hobby)</label><input id="drhHobby" placeholder="Olahraga, Membaca, dll."></div>
+        <div><label>a. Jalan / Perumahan (Manual)</label><input id="drhJalan" placeholder="Alamat jalan / perumahan"></div>
+        <div><label>b. Kelurahan / Desa</label><input id="drhDesa" placeholder="Kelurahan / Desa"></div>
+        <div><label>c. Kecamatan</label><input id="drhKec" placeholder="Kecamatan"></div>
+        <div><label>d. Kabupaten / Kota</label><input id="drhKab" list="dlKota" value="Cianjur"></div>
+        <div><label>e. Kode Pos & Provinsi</label><input id="drhProv" value="43281, Jawa Barat"></div>
+        <div><label>g. Email</label><input id="drhEmail" placeholder="nama@gmail.com"></div>
+
+        <div><label>9a. Tinggi Badan (cm)</label><input type="number" id="drhTinggi" min="100" max="230" placeholder="165"></div>
+        <div><label>9b. Berat Badan (kg)</label><input type="number" id="drhBerat" min="25" max="200" placeholder="60"></div>
+        <div><label>9c. Rambut</label><select id="drhRambut" onchange="handleTemplateAdd(this,'rambut')"></select></div>
+        <div><label>9d. Bentuk Muka</label><select id="drhMuka" onchange="handleTemplateAdd(this,'muka')"></select></div>
+        <div><label>9e. Warna Kulit</label><select id="drhKulit" onchange="handleTemplateAdd(this,'kulit')"></select></div>
+        <div><label>9f. Ciri-ciri Khas</label><select id="drhCiri" onchange="handleTemplateAdd(this,'ciri')"></select></div>
+        <div><label>9g. Cacat Tubuh</label><select id="drhCacat" onchange="handleTemplateAdd(this,'cacat')"></select></div>
+        <div style="grid-column: span 2;"><label>10. Kegemaran (Hobby)</label><select id="drhHobby" onchange="handleTemplateAdd(this,'hobby')"></select></div>
       </div>
 
-      <h3 style="margin:12px 0 6px;">II. Pendidikan (1 baris = 1 data, pisahkan kolom dengan tanda | )</h3>
-      <div class="grid-2">
-        <div>
-          <label>1. Pendidikan Formal (Tingkat | Nama Sekolah | Jurusan | No. Ijazah | Tempat | Kepsek/Dekan)</label>
-          <textarea id="drhPendFormal" style="min-height:85px;" placeholder="SD | SDN Ibu Jenab I | - | 991102 | Cianjur | Alim Chan&#10;D-III | Akper Pemda | Keperawatan | 030/2001 | Cianjur | Ridwan"></textarea>
-        </div>
-        <div>
-          <label>2. Pelatihan / Kursus (Nama | Lamanya/Tgl | No. Sertifikat | Penyelenggara | Ket)</label>
-          <textarea id="drhPendLatih" style="min-height:85px;" placeholder="BTCLS | 40 Jam (2024) | 123/BTCLS | AGD 118 | Aktif"></textarea>
-        </div>
+      <!-- II.1 PENDIDIKAN FORMAL -->
+      <div class="drh-sec-bar">
+        <h3>II.1 Pendidikan Formal</h3>
+        <button type="button" class="btn btn-xs btn-gold" onclick="addDrhRow('pendFormal')">+ Tambah Pendidikan</button>
+      </div>
+      <div class="table-wrap">
+        <table class="drh-dyn-table">
+          <thead><tr><th style="width:95px">Tingkat</th><th>Nama Sekolah / Kampus</th><th>Jurusan</th><th>No. Ijazah & Tgl</th><th>Tempat</th><th>Kepsek / Dekan</th><th style="width:34px">✕</th></tr></thead>
+          <tbody id="tbDrhPendFormal"></tbody>
+        </table>
       </div>
 
-      <h3 style="margin:12px 0 6px;">III. Riwayat Penugasan, IV. Penghargaan & V. STR/SIPP</h3>
-      <div class="grid-2">
-        <div>
-          <label>III. Riwayat Penugasan di RSUD (Jabatan | Sub Unit | TMT | Gaji | Pejabat & No. SK | Tgl)</label>
-          <textarea id="drhRiwayatKerja" style="min-height:75px;" placeholder="Perawat | R. Apel | 01-06-2009 | - | Direktur / 813/334 | 2009"></textarea>
-        </div>
-        <div>
-          <label>IV. Tanda Jasa / Penghargaan (Nama | No. SK | Tgl | Instansi)</label>
-          <textarea id="drhPenghargaan" style="min-height:75px;" placeholder="Pegawai Teladan | - | 2024 | RSUD Sayang"></textarea>
-        </div>
+      <!-- II.2 PELATIHAN / KURSUS -->
+      <div class="drh-sec-bar">
+        <h3>II.2 Pendidikan & Pelatihan / Kursus</h3>
+        <button type="button" class="btn btn-xs btn-gold" onclick="addDrhRow('pendLatih')">+ Tambah Pelatihan</button>
       </div>
-      <div style="margin-top:8px;">
-        <label>V. STR & SIPP (Nama/Profesi | Nomor | Masa Berlaku | Lokasi | Instansi Penerbit | Ket)</label>
-        <textarea id="drhStrSipp" style="min-height:65px;" placeholder="STR Perawat | 130152114 | Seumur Hidup | RSUD Sayang | KKI | Aktif&#10;SIPP Perawat | 503/xxx | s/d 2028 | RSUD Sayang | DPMPTSP | Aktif"></textarea>
+      <div class="table-wrap">
+        <table class="drh-dyn-table">
+          <thead><tr><th>Nama Pelatihan</th><th>Lamanya / Tgl</th><th>No. Sertifikat</th><th>Penyelenggara / Tempat</th><th>Ket</th><th style="width:34px">✕</th></tr></thead>
+          <tbody id="tbDrhPendLatih"></tbody>
+        </table>
       </div>
 
-      <h3 style="margin:12px 0 6px;">VI. Keterangan Keluarga (1 baris = 1 orang, pisahkan dengan | )</h3>
-      <div class="grid-2">
-        <div><label>1. Isteri / Suami (Nama | Tmp Lahir | Tgl Lahir | Tgl Nikah | Pekerjaan | No. HP)</label><textarea id="drhKelPasangan" style="min-height:55px;" placeholder="Nama Pasangan | Cianjur | 05-01-1979 | 21-10-2000 | Wiraswasta | 0812xxxx"></textarea><input id="drhHpPasangan" style="margin-top:5px;" placeholder="No. HP Suami / Istri (opsional, untuk biodata singkat)"></div>
-        <div><label>2. Anak (Nama | L/P | Tmp Lahir | Tgl Lahir | Sekolah/Pekerjaan | Ket)</label><textarea id="drhKelAnak" style="min-height:55px;"></textarea></div>
-        <div><label>3. Bapak & Ibu Kandung (Nama | Tmp, Tgl Lahir | Pekerjaan | Ket)</label><textarea id="drhKelOrtu" style="min-height:55px;"></textarea></div>
-        <div><label>4. Bapak & Ibu Mertua (Nama | Tmp, Tgl Lahir | Pekerjaan | Ket)</label><textarea id="drhKelMertua" style="min-height:55px;"></textarea></div>
+      <!-- III. RIWAYAT PENUGASAN -->
+      <div class="drh-sec-bar">
+        <h3>III. Riwayat Penugasan / Pekerjaan di RSUD</h3>
+        <button type="button" class="btn btn-xs btn-gold" onclick="addDrhRow('riwayatKerja')">+ Tambah Riwayat</button>
       </div>
-      <div style="margin-top:8px;">
-        <label>5. Saudara Kandung (Nama | L/P | Tmp, Tgl Lahir | Pekerjaan | Ket)</label>
-        <textarea id="drhKelSaudara" style="min-height:55px;"></textarea>
+      <div class="table-wrap">
+        <table class="drh-dyn-table">
+          <thead><tr><th>Jabatan</th><th>Sub Unit / Ruangan</th><th>TMT</th><th>Gaji & Tunjangan</th><th>Pejabat & No. SK</th><th>Tgl SK</th><th style="width:34px">✕</th></tr></thead>
+          <tbody id="tbDrhRiwayatKerja"></tbody>
+        </table>
+      </div>
+
+      <!-- IV. PENGHARGAAN -->
+      <div class="drh-sec-bar">
+        <h3>IV. Tanda Jasa / Penghargaan</h3>
+        <button type="button" class="btn btn-xs btn-gold" onclick="addDrhRow('penghargaan')">+ Tambah Penghargaan</button>
+      </div>
+      <div class="table-wrap">
+        <table class="drh-dyn-table">
+          <thead><tr><th>Nama Penghargaan</th><th>No. SK / Keputusan</th><th>Tanggal</th><th>Instansi Pemberi</th><th style="width:34px">✕</th></tr></thead>
+          <tbody id="tbDrhPenghargaan"></tbody>
+        </table>
+      </div>
+
+      <!-- V. STR & SIPP -->
+      <div class="drh-sec-bar">
+        <h3>V. Surat Tanda Registrasi (STR) & SIPP</h3>
+        <button type="button" class="btn btn-xs btn-gold" onclick="addDrhRow('strSipp')">+ Tambah STR/SIPP</button>
+      </div>
+      <div class="table-wrap">
+        <table class="drh-dyn-table">
+          <thead><tr><th style="width:85px">Jenis</th><th>Profesi</th><th>Nomor</th><th>Masa Berlaku</th><th>Lokasi</th><th>Instansi Penerbit</th><th>Ket</th><th style="width:34px">✕</th></tr></thead>
+          <tbody id="tbDrhStrSipp"></tbody>
+        </table>
+      </div>
+
+      <!-- VI.1 PASANGAN (ISTRI / SUAMI DINAMIS) -->
+      <div class="drh-sec-bar">
+        <h3>VI.1 Keterangan Keluarga — <span id="drhSpouseSecLabel">Suami</span></h3>
+        <button type="button" class="btn btn-xs btn-gold" onclick="addDrhRow('kelPasangan')">+ Tambah <span id="drhSpouseBtnLabel">Suami</span></button>
+      </div>
+      <div class="table-wrap">
+        <table class="drh-dyn-table">
+          <thead><tr><th>Nama <span id="drhSpouseColLabel">Suami</span></th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Tgl Nikah</th><th>Pekerjaan</th><th>No. HP</th><th>Ket</th><th style="width:34px">✕</th></tr></thead>
+          <tbody id="tbDrhKelPasangan"></tbody>
+        </table>
+      </div>
+
+      <!-- VI.2 ANAK -->
+      <div class="drh-sec-bar">
+        <h3>VI.2 Anak</h3>
+        <button type="button" class="btn btn-xs btn-gold" onclick="addDrhRow('kelAnak')">+ Tambah Anak</button>
+      </div>
+      <div class="table-wrap">
+        <table class="drh-dyn-table">
+          <thead><tr><th>Nama Anak</th><th style="width:65px">L/P</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Sekolah / Pekerjaan</th><th>Ket</th><th style="width:34px">✕</th></tr></thead>
+          <tbody id="tbDrhKelAnak"></tbody>
+        </table>
+      </div>
+
+      <!-- VI.3 BAPAK & IBU KANDUNG -->
+      <div class="drh-sec-bar">
+        <h3>VI.3 Bapak & Ibu Kandung</h3>
+        <button type="button" class="btn btn-xs btn-gold" onclick="addDrhRow('kelOrtu')">+ Tambah Ortu</button>
+      </div>
+      <div class="table-wrap">
+        <table class="drh-dyn-table">
+          <thead><tr><th>Hubungan</th><th>Nama</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Pekerjaan</th><th>Ket</th><th style="width:34px">✕</th></tr></thead>
+          <tbody id="tbDrhKelOrtu"></tbody>
+        </table>
+      </div>
+
+      <!-- VI.4 BAPAK & IBU MERTUA -->
+      <div class="drh-sec-bar">
+        <h3>VI.4 Bapak & Ibu Mertua</h3>
+        <button type="button" class="btn btn-xs btn-gold" onclick="addDrhRow('kelMertua')">+ Tambah Mertua</button>
+      </div>
+      <div class="table-wrap">
+        <table class="drh-dyn-table">
+          <thead><tr><th>Hubungan</th><th>Nama</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Pekerjaan</th><th>Ket</th><th style="width:34px">✕</th></tr></thead>
+          <tbody id="tbDrhKelMertua"></tbody>
+        </table>
+      </div>
+
+      <!-- VI.5 SAUDARA KANDUNG -->
+      <div class="drh-sec-bar">
+        <h3>VI.5 Saudara Kandung</h3>
+        <button type="button" class="btn btn-xs btn-gold" onclick="addDrhRow('kelSaudara')">+ Tambah Saudara</button>
+      </div>
+      <div class="table-wrap">
+        <table class="drh-dyn-table">
+          <thead><tr><th>Nama</th><th style="width:65px">L/P</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Pekerjaan</th><th>Ket</th><th style="width:34px">✕</th></tr></thead>
+          <tbody id="tbDrhKelSaudara"></tbody>
+        </table>
       </div>
 
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
@@ -2139,6 +2275,7 @@ function renderBiodataTable() {
       <td><small><b>KTP:</b> ${b.ktp||'-'}<br><b>STR:</b> ${b.str||'-'}<br><b>SIPP:</b> ${b.sipp||'-'}</small></td>
       <td>${b.pelatihan || '-'}</td>
       <td>${b.mutasi || '-'}</td>
+      <td>${renderPctBadge(calcDrhCompleteness(b))}</td>
       <td><div style="display:flex;gap:4px;flex-wrap:wrap;">
         <button class="btn btn-xs ${(!isTamu || guestDrhUnlocked) ? 'btn-gold' : 'btn-info'}" onclick="openEmployeeDrh(${idx})">${(!isTamu || guestDrhUnlocked) ? '📄 DRH' : '🔒 DRH'}</button>
         ${allowEdit ? `<button class="btn btn-xs" onclick="openBioModal(${idx})">✏️</button>` : ''}
@@ -2163,7 +2300,7 @@ function renderBiodataTable() {
         <td>${b.jabatan || 'Perawat Pelaksana'}</td>
         <td>${d.nik || b.ktp || '-'}</td>
         <td>${d.hp || '-'}</td>
-        <td><span class="badge ${filled ? 'b-ok' : 'b-warn'}">${filled ? '🟢 DRH Terisi' : '⚪ Belum Lengkap'}</span></td>
+        <td>${renderPctBadge(calcDrhCompleteness(b))}</td>
         <td><button class="btn btn-xs ${(!isTamu || guestDrhUnlocked) ? 'btn-gold' : 'btn-info'}" onclick="openEmployeeDrh(${idx})">${(!isTamu || guestDrhUnlocked) ? '📄 Buka DRH' : '🔒 Buka DRH'}</button></td>
       </tr>`;
     }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">Belum ada data pegawai.</td></tr>';
@@ -3210,6 +3347,7 @@ function openVoiceConfirm(cfg) {
   document.getElementById('cvmTitle').textContent = '🔊 ' + (cfg.title || 'Cross-Check Konfirmasi');
   document.getElementById('cvmPrompt').textContent = cfg.prompt || 'Anda yakin mau disimpan, dihapus, atau dibatalkan?';
   document.getElementById('cvmSummary').textContent = cfg.summary || '-';
+  document.getElementById('cvmBtnSave').textContent = cfg.yesLabel || '✅ Ya, Simpan';
   document.getElementById('cvmBtnSave').style.display = cfg.mode === 'delete' ? 'none' : 'inline-flex';
   document.getElementById('cvmBtnDelete').textContent = cfg.mode === 'delete' ? '🗑️ Ya, Hapus Data' : '🗑️ Hapus / Kosongkan Form';
   document.getElementById('cvmBtnDelete').style.display = (cfg.onDelete || cfg.onReset) ? 'inline-flex' : 'none';
@@ -3299,9 +3437,276 @@ function submitFormAlat() {
   });
 }
 
-// ==================== DRH (DAFTAR RIWAYAT HIDUP) + FOTO + AKSES TAMU ====================
+// ==================== DRH (DAFTAR RIWAYAT HIDUP) v14 — TEMPLATE DROPDOWN, PER-KOLOM & PERSENTASE ====================
 let _drhTempPhoto = '';
 let _drhReadOnly = false;
+
+const DRH_DEFAULT_TEMPLATES = {
+  rambut: ['Hitam Lurus', 'Hitam Ikal', 'Hitam Bergelombang', 'Hitam Keriting', 'Cokelat', 'Beruban'],
+  muka: ['Oval', 'Bulat', 'Persegi', 'Lonjong', 'Hati'],
+  kulit: ['Sawo Matang', 'Kuning Langsat', 'Putih', 'Cokelat', 'Gelap'],
+  ciri: ['Tidak Ada', 'Tahi Lalat', 'Lesung Pipi', 'Bekas Luka', 'Berkacamata'],
+  cacat: ['Tidak Ada', 'Minus Mata / Berkacamata'],
+  hobby: ['Olahraga', 'Membaca', 'Memasak', 'Traveling', 'Musik', 'Bulu Tangkis', 'Fotografi', 'Berkebun', 'Menulis']
+};
+
+function getDrhTemplates() {
+  if (!settings.drhTemplates) settings.drhTemplates = JSON.parse(JSON.stringify(DRH_DEFAULT_TEMPLATES));
+  Object.keys(DRH_DEFAULT_TEMPLATES).forEach(k => {
+    if (!Array.isArray(settings.drhTemplates[k])) settings.drhTemplates[k] = [...DRH_DEFAULT_TEMPLATES[k]];
+  });
+  return settings.drhTemplates;
+}
+
+function populateDrhTemplateSelect(selectId, key, currentVal) {
+  const el = document.getElementById(selectId); if (!el) return;
+  const list = getDrhTemplates()[key] || [];
+  if (currentVal && currentVal !== '-' && !list.includes(currentVal)) list.push(currentVal);
+  el.innerHTML = `<option value="">-- Pilih --</option>` +
+    list.map(v => `<option value="${v.replace(/"/g,'&quot;')}">${v}</option>`).join('') +
+    `<option value="__ADD__">+ Tambah Opsi Baru...</option>`;
+  el.value = (currentVal && currentVal !== '-') ? currentVal : '';
+}
+
+function handleTemplateAdd(selEl, key) {
+  if (selEl.value !== '__ADD__') return;
+  const val = prompt('Masukkan opsi baru:');
+  if (val && val.trim()) {
+    const clean = val.trim();
+    const list = getDrhTemplates()[key];
+    if (!list.includes(clean)) list.push(clean);
+    populateDrhTemplateSelect(selEl.id, key, clean);
+    saveLocalRoomData();
+  } else {
+    selEl.value = '';
+  }
+}
+
+function getSpouseTerm(jk) {
+  return String(jk || '').toLowerCase() === 'pria' ? 'Istri' : 'Suami';
+}
+
+function updateSpouseLabels() {
+  const jk = (document.getElementById('drhJk') && document.getElementById('drhJk').value) || 'Wanita';
+  const term = getSpouseTerm(jk);
+  ['drhSpouseSecLabel','drhSpouseBtnLabel','drhSpouseColLabel'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.textContent = term;
+  });
+}
+
+// Konversi data lama (string dipisah |) ke array of arrays agar kompatibel 100%
+function normalizeDrhRows(val, cols) {
+  if (Array.isArray(val)) return val.map(r => Array.isArray(r) ? r : []);
+  if (typeof val === 'string' && val.trim()) {
+    return val.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+      const p = l.split('|').map(s => s.trim());
+      while (p.length < cols) p.push('');
+      return p;
+    });
+  }
+  return [];
+}
+
+const DRH_TABLE_SCHEMAS = {
+  pendFormal: {
+    tbody: 'tbDrhPendFormal',
+    cols: [
+      { type: 'select', opts: ['SD','SLTP','SLTA','D-I','D-II','D-III','D-IV','S-1','S-2','S-3','Profesi Ners','Spesialis I','Spesialis II'] },
+      { type: 'text', ph: 'Nama Sekolah/Kampus' },
+      { type: 'text', list: 'dlJurusan', ph: 'Jurusan' },
+      { type: 'text', ph: 'No. Ijazah / Tgl' },
+      { type: 'text', list: 'dlKota', ph: 'Tempat' },
+      { type: 'text', ph: 'Kepsek / Dekan' }
+    ]
+  },
+  pendLatih: {
+    tbody: 'tbDrhPendLatih',
+    cols: [
+      { type: 'text', list: 'dlPelatihan', ph: 'Nama Pelatihan' },
+      { type: 'text', ph: 'Lamanya / Tgl' },
+      { type: 'text', ph: 'No. Sertifikat' },
+      { type: 'text', list: 'dlPenyelenggara', ph: 'Penyelenggara' },
+      { type: 'select', opts: ['Aktif','Selesai','Expired'] }
+    ]
+  },
+  riwayatKerja: {
+    tbody: 'tbDrhRiwayatKerja',
+    cols: [
+      { type: 'text', list: 'dlJabatanDrh', ph: 'Jabatan' },
+      { type: 'text', list: 'dlRuang', ph: 'Sub Unit / Ruang' },
+      { type: 'date' },
+      { type: 'text', ph: 'Gaji / Tunjangan' },
+      { type: 'text', ph: 'Pejabat & No. SK' },
+      { type: 'date' }
+    ]
+  },
+  penghargaan: {
+    tbody: 'tbDrhPenghargaan',
+    cols: [
+      { type: 'text', ph: 'Nama Penghargaan' },
+      { type: 'text', ph: 'No. SK' },
+      { type: 'date' },
+      { type: 'text', list: 'dlPenyelenggara', ph: 'Instansi Pemberi' }
+    ]
+  },
+  strSipp: {
+    tbody: 'tbDrhStrSipp',
+    cols: [
+      { type: 'select', opts: ['STR','SIPP'] },
+      { type: 'text', list: 'dlJurusan', ph: 'Perawat / Bidan' },
+      { type: 'text', ph: 'Nomor' },
+      { type: 'text', ph: 'Seumur Hidup / Tgl' },
+      { type: 'text', list: 'dlPenyelenggara', ph: 'Lokasi' },
+      { type: 'text', list: 'dlInstansiStr', ph: 'Instansi Penerbit' },
+      { type: 'select', opts: ['Aktif','Proses','Expired'] }
+    ]
+  },
+  kelPasangan: {
+    tbody: 'tbDrhKelPasangan',
+    cols: [
+      { type: 'text', ph: 'Nama Pasangan' },
+      { type: 'text', list: 'dlKota', ph: 'Tmp Lahir' },
+      { type: 'date' },
+      { type: 'date' },
+      { type: 'text', list: 'dlPekerjaan', ph: 'Pekerjaan' },
+      { type: 'text', ph: '08xxxxxxxxxx' },
+      { type: 'select', opts: ['Hidup','Meninggal'] }
+    ]
+  },
+  kelAnak: {
+    tbody: 'tbDrhKelAnak',
+    cols: [
+      { type: 'text', ph: 'Nama Anak' },
+      { type: 'select', opts: ['L','P'] },
+      { type: 'text', list: 'dlKota', ph: 'Tmp Lahir' },
+      { type: 'date' },
+      { type: 'text', list: 'dlPekerjaan', ph: 'Sekolah / Pekerjaan' },
+      { type: 'select', opts: ['Kandung','Tiri','Angkat'] }
+    ]
+  },
+  kelOrtu: {
+    tbody: 'tbDrhKelOrtu',
+    cols: [
+      { type: 'select', opts: ['Bapak Kandung','Ibu Kandung'] },
+      { type: 'text', ph: 'Nama' },
+      { type: 'text', list: 'dlKota', ph: 'Tmp Lahir' },
+      { type: 'date' },
+      { type: 'text', list: 'dlPekerjaan', ph: 'Pekerjaan' },
+      { type: 'select', opts: ['Hidup','Meninggal'] }
+    ]
+  },
+  kelMertua: {
+    tbody: 'tbDrhKelMertua',
+    cols: [
+      { type: 'select', opts: ['Bapak Mertua','Ibu Mertua'] },
+      { type: 'text', ph: 'Nama' },
+      { type: 'text', list: 'dlKota', ph: 'Tmp Lahir' },
+      { type: 'date' },
+      { type: 'text', list: 'dlPekerjaan', ph: 'Pekerjaan' },
+      { type: 'select', opts: ['Hidup','Meninggal'] }
+    ]
+  },
+  kelSaudara: {
+    tbody: 'tbDrhKelSaudara',
+    cols: [
+      { type: 'text', ph: 'Nama Saudara' },
+      { type: 'select', opts: ['L','P'] },
+      { type: 'text', list: 'dlKota', ph: 'Tmp Lahir' },
+      { type: 'date' },
+      { type: 'text', list: 'dlPekerjaan', ph: 'Pekerjaan' },
+      { type: 'select', opts: ['Hidup','Meninggal'] }
+    ]
+  }
+};
+
+function addDrhRow(key, values = []) {
+  const schema = DRH_TABLE_SCHEMAS[key]; if (!schema) return;
+  const tb = document.getElementById(schema.tbody); if (!tb) return;
+  const tr = document.createElement('tr');
+  schema.cols.forEach((col, i) => {
+    const td = document.createElement('td');
+    const val = values[i] || '';
+    if (col.type === 'select') {
+      const sel = document.createElement('select');
+      sel.innerHTML = `<option value="">-</option>` + col.opts.map(o => `<option value="${o}">${o}</option>`).join('');
+      if (val && !col.opts.includes(val)) {
+        const opt = document.createElement('option'); opt.value = val; opt.textContent = val; sel.appendChild(opt);
+      }
+      sel.value = val;
+      td.appendChild(sel);
+    } else {
+      const inp = document.createElement('input');
+      inp.type = col.type === 'date' ? 'date' : 'text';
+      if (col.ph) inp.placeholder = col.ph;
+      if (col.list) inp.setAttribute('list', col.list);
+      inp.value = val;
+      td.appendChild(inp);
+    }
+    tr.appendChild(td);
+  });
+  const tdAct = document.createElement('td');
+  tdAct.style.textAlign = 'center';
+  tdAct.innerHTML = `<button type="button" class="btn btn-xs btn-danger" onclick="this.closest('tr').remove()">✕</button>`;
+  tr.appendChild(tdAct);
+  tb.appendChild(tr);
+}
+
+function loadDrhTable(key, data) {
+  const schema = DRH_TABLE_SCHEMAS[key]; if (!schema) return;
+  const tb = document.getElementById(schema.tbody); if (!tb) return;
+  tb.innerHTML = '';
+  const rows = normalizeDrhRows(data, schema.cols.length);
+  if (rows.length) rows.forEach(r => addDrhRow(key, r));
+  else addDrhRow(key, []);
+}
+
+function readDrhTable(key) {
+  const schema = DRH_TABLE_SCHEMAS[key]; if (!schema) return [];
+  const tb = document.getElementById(schema.tbody); if (!tb) return [];
+  const out = [];
+  Array.from(tb.querySelectorAll('tr')).forEach(tr => {
+    const vals = Array.from(tr.querySelectorAll('input, select')).map(el => el.value.trim());
+    if (vals.some(v => v !== '')) out.push(vals);
+  });
+  return out;
+}
+
+// HITUNG PERSENTASE KELENGKAPAN BIODATA / DRH (0 - 100%)
+function calcDrhCompleteness(b) {
+  if (!b) return 0;
+  const d = b.drh || {};
+  const checks = [
+    !!(d.foto),
+    !!(d.statusPeg),
+    !!(d.nama || b.name),
+    !!(d.nik || (b.ktp && b.ktp !== '-')),
+    !!(d.tmpLahir || d.ttl),
+    !!(d.tglLahir || d.ttl),
+    !!(d.jk),
+    !!(d.agama),
+    !!(d.kawin),
+    !!(d.hp),
+    !!(d.jalan),
+    !!(d.desa && d.kec),
+    !!(d.tinggi || d.tinggiBerat),
+    !!(d.berat || d.tinggiBerat),
+    !!(d.rambut && d.muka && d.kulit),
+    !!(d.hobby),
+    normalizeDrhRows(d.pendFormal, 6).length > 0,
+    normalizeDrhRows(d.riwayatKerja, 6).length > 0,
+    normalizeDrhRows(d.strSipp, 7).length > 0 || (b.str && b.str !== '-' && b.sipp && b.sipp !== '-'),
+    normalizeDrhRows(d.kelOrtu, 6).length > 0 || normalizeDrhRows(d.kelPasangan, 7).length > 0
+  ];
+  const filled = checks.filter(Boolean).length;
+  return Math.round((filled / checks.length) * 100);
+}
+
+function renderPctBadge(pct) {
+  if (pct >= 100) return `<span class="pct-pill pct-green">100% Beres</span>`;
+  if (pct > 80) return `<span class="pct-pill pct-yellow">${pct}%</span>`;
+  if (pct > 50) return `<span class="pct-pill pct-blue">${pct}%</span>`;
+  return `<span class="pct-pill pct-red">${pct}% Belum Beres</span>`;
+}
 
 function saveDrhPassword() {
   if (!canKaruEdit()) return;
@@ -3318,9 +3723,8 @@ function onDrhPhotoUpload(e) {
     img.onload = () => {
       const c = document.createElement('canvas');
       const maxW = 220, maxH = 280;
-      let w = img.width, h = img.height;
-      const ratio = Math.min(maxW / w, maxH / h, 1);
-      c.width = Math.round(w * ratio); c.height = Math.round(h * ratio);
+      const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+      c.width = Math.round(img.width * ratio); c.height = Math.round(img.height * ratio);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       _drhTempPhoto = c.toDataURL('image/jpeg', 0.72);
       document.getElementById('drhPhotoPrev').src = _drhTempPhoto;
@@ -3338,38 +3742,49 @@ function openDrhModal(idx, readOnly = false) {
   document.getElementById('drhIdx').value = idx;
   document.getElementById('drhModalTitle').textContent = `📄 DRH — ${b.name}`;
   _drhTempPhoto = d.foto || '';
-  document.getElementById('drhPhotoPrev').src = _drhTempPhoto || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="105" height="135"><rect width="100%" height="100%" fill="%23131720"/><text x="50%" y="50%" fill="%239aa4b8" font-size="11" text-anchor="middle" dy=".3em">Belum Ada Foto</text></svg>';
+  document.getElementById('drhPhotoPrev').src = _drhTempPhoto || DEFAULT_AVATAR_SVG;
 
   document.getElementById('drhStatusPeg').value = d.statusPeg || 'PEGAWAI NON PEGAWAI NEGERI SIPIL';
   document.getElementById('drhNama').value = d.nama || b.name || '';
   document.getElementById('drhNik').value = d.nik || (b.ktp !== '-' ? b.ktp : '') || '';
   document.getElementById('drhKartuBerobat').value = d.kartuBerobat || '';
-  document.getElementById('drhTtl').value = d.ttl || '';
+  document.getElementById('drhTmpLahir').value = d.tmpLahir || (d.ttl ? d.ttl.split(',')[0].trim() : '');
+  document.getElementById('drhTglLahir').value = d.tglLahir || '';
   document.getElementById('drhJk').value = d.jk || 'Wanita';
-  document.getElementById('drhAgama').value = d.agama || 'ISLAM';
+  document.getElementById('drhAgama').value = d.agama || 'Islam';
   document.getElementById('drhKawin').value = d.kawin || 'Kawin';
   document.getElementById('drhJalan').value = d.jalan || '';
   document.getElementById('drhDesa').value = d.desa || '';
   document.getElementById('drhKec').value = d.kec || '';
-  document.getElementById('drhKab').value = d.kab || 'CIANJUR';
-  document.getElementById('drhProv').value = d.prov || '43281, JAWA BARAT';
+  document.getElementById('drhKab').value = d.kab || 'Cianjur';
+  document.getElementById('drhProv').value = d.prov || '43281, Jawa Barat';
   document.getElementById('drhHp').value = d.hp || '';
   document.getElementById('drhEmail').value = d.email || '';
-  document.getElementById('drhTinggiBerat').value = d.tinggiBerat || '';
-  document.getElementById('drhFisik').value = d.fisik || '';
-  document.getElementById('drhCiri').value = d.ciri || '';
-  document.getElementById('drhHobby').value = d.hobby || '';
-  document.getElementById('drhPendFormal').value = d.pendFormal || '';
-  document.getElementById('drhPendLatih').value = d.pendLatih || (b.pelatihan && b.pelatihan !== '-' ? b.pelatihan : '');
-  document.getElementById('drhRiwayatKerja').value = d.riwayatKerja || (b.mutasi && b.mutasi !== '-' ? b.mutasi : '');
-  document.getElementById('drhPenghargaan').value = d.penghargaan || '';
-  document.getElementById('drhStrSipp').value = d.strSipp || `STR | ${b.str||'-'} | - | ${settings.rs} | KKI | -\nSIPP | ${b.sipp||'-'} | - | ${settings.rs} | DPMPTSP | -`;
-  document.getElementById('drhKelPasangan').value = d.kelPasangan || '';
-  const hpp = document.getElementById('drhHpPasangan'); if (hpp) hpp.value = d.hpPasangan || '';
-  document.getElementById('drhKelAnak').value = d.kelAnak || '';
-  document.getElementById('drhKelOrtu').value = d.kelOrtu || '';
-  document.getElementById('drhKelMertua').value = d.kelMertua || '';
-  document.getElementById('drhKelSaudara').value = d.kelSaudara || '';
+  document.getElementById('drhTinggi').value = d.tinggi || '';
+  document.getElementById('drhBerat').value = d.berat || '';
+
+  populateDrhTemplateSelect('drhRambut', 'rambut', d.rambut || '');
+  populateDrhTemplateSelect('drhMuka', 'muka', d.muka || '');
+  populateDrhTemplateSelect('drhKulit', 'kulit', d.kulit || '');
+  populateDrhTemplateSelect('drhCiri', 'ciri', d.ciri || '');
+  populateDrhTemplateSelect('drhCacat', 'cacat', d.cacat || 'Tidak Ada');
+  populateDrhTemplateSelect('drhHobby', 'hobby', d.hobby || '');
+
+  updateSpouseLabels();
+
+  loadDrhTable('pendFormal', d.pendFormal);
+  loadDrhTable('pendLatih', d.pendLatih);
+  loadDrhTable('riwayatKerja', d.riwayatKerja);
+  loadDrhTable('penghargaan', d.penghargaan);
+  loadDrhTable('strSipp', d.strSipp || [
+    ['STR', 'Perawat', b.str && b.str !== '-' ? b.str : '', '', settings.rs, 'KKI / KTKI', 'Aktif'],
+    ['SIPP', 'Perawat', b.sipp && b.sipp !== '-' ? b.sipp : '', '', settings.rs, 'DPMPTSP Cianjur', 'Aktif']
+  ]);
+  loadDrhTable('kelPasangan', d.kelPasangan);
+  loadDrhTable('kelAnak', d.kelAnak);
+  loadDrhTable('kelOrtu', d.kelOrtu);
+  loadDrhTable('kelMertua', d.kelMertua);
+  loadDrhTable('kelSaudara', d.kelSaudara);
 
   document.getElementById('btnToggleDrhView').style.display = readOnly ? 'none' : 'inline-flex';
   document.getElementById('btnPrintDrhModal').style.display = canPrint() ? 'inline-flex' : 'none';
@@ -3388,15 +3803,19 @@ function openDrhModal(idx, readOnly = false) {
 function closeDrhModal() { document.getElementById('drhModal').classList.remove('open'); }
 
 function readDrhFromForm() {
+  const tmpL = document.getElementById('drhTmpLahir').value.trim();
+  const tglL = document.getElementById('drhTglLahir').value;
   return {
     foto: _drhTempPhoto,
     statusPeg: document.getElementById('drhStatusPeg').value,
     nama: document.getElementById('drhNama').value.trim(),
     nik: document.getElementById('drhNik').value.trim(),
     kartuBerobat: document.getElementById('drhKartuBerobat').value.trim(),
-    ttl: document.getElementById('drhTtl').value.trim(),
+    tmpLahir: tmpL,
+    tglLahir: tglL,
+    ttl: [tmpL, tglL ? formatTanggalIndo(tglL).replace(/^[^,]+,\s*/, '') : ''].filter(Boolean).join(', '),
     jk: document.getElementById('drhJk').value,
-    agama: document.getElementById('drhAgama').value.trim(),
+    agama: document.getElementById('drhAgama').value,
     kawin: document.getElementById('drhKawin').value,
     jalan: document.getElementById('drhJalan').value.trim(),
     desa: document.getElementById('drhDesa').value.trim(),
@@ -3405,37 +3824,47 @@ function readDrhFromForm() {
     prov: document.getElementById('drhProv').value.trim(),
     hp: document.getElementById('drhHp').value.trim(),
     email: document.getElementById('drhEmail').value.trim(),
-    tinggiBerat: document.getElementById('drhTinggiBerat').value.trim(),
-    fisik: document.getElementById('drhFisik').value.trim(),
-    ciri: document.getElementById('drhCiri').value.trim(),
-    hobby: document.getElementById('drhHobby').value.trim(),
-    pendFormal: document.getElementById('drhPendFormal').value.trim(),
-    pendLatih: document.getElementById('drhPendLatih').value.trim(),
-    riwayatKerja: document.getElementById('drhRiwayatKerja').value.trim(),
-    penghargaan: document.getElementById('drhPenghargaan').value.trim(),
-    strSipp: document.getElementById('drhStrSipp').value.trim(),
-    kelPasangan: document.getElementById('drhKelPasangan').value.trim(),
-    hpPasangan: (document.getElementById('drhHpPasangan') ? document.getElementById('drhHpPasangan').value.trim() : ''),
-    kelAnak: document.getElementById('drhKelAnak').value.trim(),
-    kelOrtu: document.getElementById('drhKelOrtu').value.trim(),
-    kelMertua: document.getElementById('drhKelMertua').value.trim(),
-    kelSaudara: document.getElementById('drhKelSaudara').value.trim()
+    tinggi: document.getElementById('drhTinggi').value.trim(),
+    berat: document.getElementById('drhBerat').value.trim(),
+    rambut: document.getElementById('drhRambut').value,
+    muka: document.getElementById('drhMuka').value,
+    kulit: document.getElementById('drhKulit').value,
+    ciri: document.getElementById('drhCiri').value,
+    cacat: document.getElementById('drhCacat').value,
+    hobby: document.getElementById('drhHobby').value,
+    pendFormal: readDrhTable('pendFormal'),
+    pendLatih: readDrhTable('pendLatih'),
+    riwayatKerja: readDrhTable('riwayatKerja'),
+    penghargaan: readDrhTable('penghargaan'),
+    strSipp: readDrhTable('strSipp'),
+    kelPasangan: readDrhTable('kelPasangan'),
+    kelAnak: readDrhTable('kelAnak'),
+    kelOrtu: readDrhTable('kelOrtu'),
+    kelMertua: readDrhTable('kelMertua'),
+    kelSaudara: readDrhTable('kelSaudara')
   };
 }
 
+// POPUP KONFIRMASI SIMPAN DRH (YA -> SIMPAN & KEMBALI KE DATA KARYAWAN; TIDAK -> TETAP DI FORM DRH)
 function saveDrhForm() {
   const idx = Number(document.getElementById('drhIdx').value);
   const d = readDrhFromForm();
   openVoiceConfirm({
     mode: 'save',
-    title: 'Cross-Check Simpan DRH',
-    prompt: 'Anda yakin Daftar Riwayat Hidup pegawai ini mau disimpan, atau dibatalkan?',
-    speech: `Cross check simpan Daftar Riwayat Hidup atas nama ${d.nama}. Anda yakin mau disimpan, atau dibatalkan?`,
+    yesLabel: '✅ Ya, Simpan',
+    title: 'Konfirmasi Simpan DRH',
+    prompt: 'Apakah Anda yakin ingin menyimpan data DRH ini? (Pilih Ya untuk menyimpan & kembali, atau Tidak untuk tetap di form DRH)',
+    speech: `Anda yakin data Daftar Riwayat Hidup atas nama ${d.nama} mau disimpan?`,
     summary: `Pegawai: ${d.nama}\nStatus: ${d.statusPeg}\nNIK/NIP: ${d.nik || '-'}`,
     onSave: () => {
       if (settings.biodata[idx]) {
         settings.biodata[idx].drh = d;
         if (d.nik) settings.biodata[idx].ktp = d.nik;
+        // Sinkronkan STR & SIPP terbaru ke ringkasan biodata
+        const strRow = d.strSipp.find(r => String(r[0]).toUpperCase() === 'STR');
+        const sippRow = d.strSipp.find(r => String(r[0]).toUpperCase() === 'SIPP');
+        if (strRow && strRow[2]) settings.biodata[idx].str = strRow[2] + (strRow[3] ? ` (${strRow[3]})` : '');
+        if (sippRow && sippRow[2]) settings.biodata[idx].sipp = sippRow[2] + (sippRow[3] ? ` (${sippRow[3]})` : '');
         renderAll(); triggerAutoPush();
         closeDrhModal();
         toast(`DRH ${d.nama} berhasil disimpan!`);
@@ -3444,18 +3873,14 @@ function saveDrhForm() {
   });
 }
 
-function parsePipeRows(text, cols) {
-  const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
-  if (!lines.length) return `<tr><td colspan="${cols + 1}" style="text-align:center;">-</td></tr>`;
-  return lines.map((line, i) => {
-    const parts = line.split('|').map(s => s.trim());
-    let tds = `<td style="text-align:center;">${i + 1}</td>`;
-    for (let c = 0; c < cols; c++) tds += `<td>${parts[c] || ''}</td>`;
-    return `<tr>${tds}</tr>`;
-  }).join('');
+function renderDrhRowsHtml(data, cols) {
+  const rows = normalizeDrhRows(data, cols);
+  if (!rows.length) return `<tr><td colspan="${cols + 1}" style="text-align:center;">-</td></tr>`;
+  return rows.map((r, i) => `<tr><td style="text-align:center;">${i + 1}</td>${Array.from({length: cols}, (_, c) => `<td>${r[c] || ''}</td>`).join('')}</tr>`).join('');
 }
 
 function buildDrhOfficialHtml(d) {
+  const spouseLabel = getSpouseTerm(d.jk);
   return `<div class="drh-sheet">
     <div class="drh-header-flex">
       <div style="flex:1;">
@@ -3471,7 +3896,7 @@ function buildDrhOfficialHtml(d) {
       <tr><td style="width:28px;text-align:center">1</td><td style="width:210px;">Nama Lengkap dan Gelar</td><td><b>${d.nama||'-'}</b></td></tr>
       <tr><td style="text-align:center">2</td><td>NIK / NIP</td><td>${d.nik||'-'}</td></tr>
       <tr><td style="text-align:center">3</td><td>No. Kartu Berobat</td><td>${d.kartuBerobat||'-'}</td></tr>
-      <tr><td style="text-align:center">4</td><td>Tempat Lahir / Tgl. Lahir</td><td>${d.ttl||'-'}</td></tr>
+      <tr><td style="text-align:center">4</td><td>Tempat, Tanggal Lahir</td><td>${d.ttl||'-'}</td></tr>
       <tr><td style="text-align:center">5</td><td>Jenis Kelamin</td><td>${d.jk||'-'}</td></tr>
       <tr><td style="text-align:center">6</td><td>Agama</td><td>${d.agama||'-'}</td></tr>
       <tr><td style="text-align:center">7</td><td>Status Perkawinan</td><td>${d.kawin||'-'}</td></tr>
@@ -3481,8 +3906,9 @@ function buildDrhOfficialHtml(d) {
         No. Telp/HP: ${d.hp||'-'} | Email: ${d.email||'-'}
       </td></tr>
       <tr><td style="text-align:center">9</td><td>Keterangan Badan</td><td>
-        Tinggi/Berat: ${d.tinggiBerat||'-'} | Rambut/Muka/Kulit: ${d.fisik||'-'}<br>
-        Ciri Khas/Cacat Tubuh: ${d.ciri||'-'}
+        Tinggi: ${d.tinggi ? d.tinggi + ' cm' : '-'} | Berat: ${d.berat ? d.berat + ' kg' : '-'}<br>
+        Rambut: ${d.rambut||'-'} | Bentuk Muka: ${d.muka||'-'} | Warna Kulit: ${d.kulit||'-'}<br>
+        Ciri-ciri Khas: ${d.ciri||'-'} | Cacat Tubuh: ${d.cacat||'-'}
       </td></tr>
       <tr><td style="text-align:center">10</td><td>Kegemaran (Hobby)</td><td>${d.hobby||'-'}</td></tr>
     </table>
@@ -3491,43 +3917,43 @@ function buildDrhOfficialHtml(d) {
     <b>1. Pendidikan Formal</b>
     <table>
       <thead><tr><th>No</th><th>Tingkat</th><th>Nama Pendidikan</th><th>Jurusan</th><th>No. STTB/Ijazah & Tgl</th><th>Tempat</th><th>Kepala Sekolah/Dekan</th></tr></thead>
-      <tbody>${parsePipeRows(d.pendFormal, 6)}</tbody>
+      <tbody>${renderDrhRowsHtml(d.pendFormal, 6)}</tbody>
     </table>
     <b>2. Pendidikan dan Pelatihan / Kursus</b>
     <table>
-      <thead><tr><th>No</th><th>Nama Pelatihan / Kursus</th><th>Lamanya / Tgl</th><th>No. Sertifikat / Tgl</th><th>Penyelenggara / Tempat</th><th>Ket</th></tr></thead>
-      <tbody>${parsePipeRows(d.pendLatih, 5)}</tbody>
+      <thead><tr><th>No</th><th>Nama Pelatihan / Kursus</th><th>Lamanya / Tgl</th><th>No. Sertifikat</th><th>Penyelenggara / Tempat</th><th>Ket</th></tr></thead>
+      <tbody>${renderDrhRowsHtml(d.pendLatih, 5)}</tbody>
     </table>
 
     <div class="drh-sec-title">III. RIWAYAT PENUGASAN / PEKERJAAN DI ${settings.rs}</div>
     <table>
-      <thead><tr><th>No</th><th>Jabatan</th><th>Sub Unit Kerja</th><th>TMT</th><th>Gaji & Tunjangan</th><th>Pejabat & No. SK</th><th>Tanggal</th></tr></thead>
-      <tbody>${parsePipeRows(d.riwayatKerja, 6)}</tbody>
+      <thead><tr><th>No</th><th>Jabatan</th><th>Sub Unit Kerja</th><th>TMT</th><th>Gaji & Tunjangan</th><th>Pejabat & No. SK</th><th>Tanggal SK</th></tr></thead>
+      <tbody>${renderDrhRowsHtml(d.riwayatKerja, 6)}</tbody>
     </table>
 
     <div class="drh-sec-title">IV. TANDA JASA / PENGHARGAAN</div>
     <table>
       <thead><tr><th>No</th><th>Nama Penghargaan</th><th>No. SK / Keputusan</th><th>Tanggal</th><th>Instansi Pemberi</th></tr></thead>
-      <tbody>${parsePipeRows(d.penghargaan, 4)}</tbody>
+      <tbody>${renderDrhRowsHtml(d.penghargaan, 4)}</tbody>
     </table>
 
     <div class="drh-sec-title">V. SURAT TANDA REGISTRASI (STR) DAN SURAT IZIN PRAKTEK PROFESI (SIPP)</div>
     <table>
-      <thead><tr><th>No</th><th>Nama / Jenis / Profesi</th><th>Nomor</th><th>Masa Berlaku</th><th>Lokasi</th><th>Instansi Penerbit</th><th>Ket</th></tr></thead>
-      <tbody>${parsePipeRows(d.strSipp, 6)}</tbody>
+      <thead><tr><th>No</th><th>Jenis</th><th>Profesi</th><th>Nomor</th><th>Masa Berlaku</th><th>Lokasi</th><th>Instansi Penerbit</th><th>Ket</th></tr></thead>
+      <tbody>${renderDrhRowsHtml(d.strSipp, 7)}</tbody>
     </table>
 
     <div class="drh-sec-title">VI. KETERANGAN KELUARGA</div>
-    <b>1. Isteri / Suami</b>
-    <table><thead><tr><th>No</th><th>Nama</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Tgl Nikah</th><th>Pekerjaan</th><th>Ket</th></tr></thead><tbody>${parsePipeRows(d.kelPasangan, 6)}</tbody></table>
+    <b>1. ${spouseLabel}</b>
+    <table><thead><tr><th>No</th><th>Nama ${spouseLabel}</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Tgl Nikah</th><th>Pekerjaan</th><th>No. HP</th><th>Ket</th></tr></thead><tbody>${renderDrhRowsHtml(d.kelPasangan, 7)}</tbody></table>
     <b>2. Anak</b>
-    <table><thead><tr><th>No</th><th>Nama</th><th>L/P</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Sekolah/Pekerjaan</th><th>Ket</th></tr></thead><tbody>${parsePipeRows(d.kelAnak, 6)}</tbody></table>
+    <table><thead><tr><th>No</th><th>Nama</th><th>L/P</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Sekolah/Pekerjaan</th><th>Ket</th></tr></thead><tbody>${renderDrhRowsHtml(d.kelAnak, 6)}</tbody></table>
     <b>3. Bapak dan Ibu Kandung</b>
-    <table><thead><tr><th>No</th><th>Nama</th><th>Tempat, Tgl Lahir</th><th>Pekerjaan</th><th>Ket</th></tr></thead><tbody>${parsePipeRows(d.kelOrtu, 4)}</tbody></table>
+    <table><thead><tr><th>No</th><th>Hubungan</th><th>Nama</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Pekerjaan</th><th>Ket</th></tr></thead><tbody>${renderDrhRowsHtml(d.kelOrtu, 6)}</tbody></table>
     <b>4. Bapak dan Ibu Mertua</b>
-    <table><thead><tr><th>No</th><th>Nama</th><th>Tempat, Tgl Lahir</th><th>Pekerjaan</th><th>Ket</th></tr></thead><tbody>${parsePipeRows(d.kelMertua, 4)}</tbody></table>
+    <table><thead><tr><th>No</th><th>Hubungan</th><th>Nama</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Pekerjaan</th><th>Ket</th></tr></thead><tbody>${renderDrhRowsHtml(d.kelMertua, 6)}</tbody></table>
     <b>5. Saudara Kandung</b>
-    <table><thead><tr><th>No</th><th>Nama</th><th>L/P</th><th>Tempat, Tgl Lahir</th><th>Pekerjaan</th><th>Ket</th></tr></thead><tbody>${parsePipeRows(d.kelSaudara, 5)}</tbody></table>
+    <table><thead><tr><th>No</th><th>Nama</th><th>L/P</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Pekerjaan</th><th>Ket</th></tr></thead><tbody>${renderDrhRowsHtml(d.kelSaudara, 6)}</tbody></table>
 
     <p style="margin-top:12px;">Demikian Daftar Riwayat Hidup ini saya buat dengan sesungguhnya dan apabila di kemudian hari terdapat keterangan yang tidak benar saya bersedia dituntut di muka pengadilan serta bersedia menerima segala tindakan yang diambil oleh Pemerintah.</p>
     <div class="sign-block">
@@ -3622,24 +4048,17 @@ function verifyGuestDrhAccess() {
 
 // ==================== POPUP BIODATA SINGKAT (KLIK FOTO KECIL) ====================
 function extractLastEducation(pendFormal) {
-  const lines = String(pendFormal || '').split('\n').map(l => l.trim()).filter(Boolean);
-  if (!lines.length) return '-';
-  const last = lines[lines.length - 1].split('|').map(s => s.trim());
-  const tingkat = last[0] || '';
-  const sekolah = last[1] || '';
-  const jurusan = last[2] && last[2] !== '-' ? ` (${last[2]})` : '';
+  const rows = normalizeDrhRows(pendFormal, 6);
+  if (!rows.length) return '-';
+  const last = rows[rows.length - 1];
+  const tingkat = last[0] || '', sekolah = last[1] || '', jurusan = last[2] && last[2] !== '-' ? ` (${last[2]})` : '';
   return `${tingkat}${sekolah ? ' — ' + sekolah : ''}${jurusan}`.trim() || '-';
 }
 
-function extractSpouseInfo(d) {
-  const lines = String(d.kelPasangan || '').split('\n').map(l => l.trim()).filter(Boolean);
-  let nama = '-', hp = d.hpPasangan || '';
-  if (lines.length) {
-    const parts = lines[0].split('|').map(s => s.trim());
-    nama = parts[0] || '-';
-    if (!hp && parts[5] && /\d{8,}/.test(parts[5])) hp = parts[5];
-  }
-  return nama === '-' && !hp ? '-' : `${nama}${hp ? ' (HP: ' + hp + ')' : ''}`;
+function extractSpouseFields(d) {
+  const rows = normalizeDrhRows(d.kelPasangan, 7);
+  if (!rows.length) return { nama: '-', hp: d.hpPasangan || '-' };
+  return { nama: rows[0][0] || '-', hp: rows[0][5] || d.hpPasangan || '-' };
 }
 
 function buildFullAddress(d) {
@@ -3656,12 +4075,17 @@ function openQuickBioModal(idx) {
   const str = b.str && b.str !== '-' ? b.str : '-';
   const sipp = b.sipp && b.sipp !== '-' ? b.sipp : '-';
   const hp = d.hp || '-';
-  const pasangan = extractSpouseInfo(d);
+  const spouseTerm = getSpouseTerm(d.jk);
+  const sp = extractSpouseFields(d);
   const alamat = buildFullAddress(d);
+  const pct = calcDrhCompleteness(b);
 
   document.getElementById('quickBioBody').innerHTML = `
     <div class="quick-bio-flex">
-      <img src="${getStaffAvatarSrc(b)}" class="quick-bio-photo" alt="Foto ${nama}">
+      <div style="text-align:center;">
+        <img src="${getStaffAvatarSrc(b)}" class="quick-bio-photo" alt="Foto ${nama}">
+        <div style="margin-top:8px;">${renderPctBadge(pct)}</div>
+      </div>
       <div style="flex:1; min-width:240px;">
         <table class="quick-bio-table">
           <tr><td class="qb-lbl">Nama Lengkap</td><td><b>${nama}</b><br><small style="color:var(--gold)">${b.jabatan || '-'}</small></td></tr>
@@ -3670,7 +4094,8 @@ function openQuickBioModal(idx) {
           <tr><td class="qb-lbl">No. SIPP</td><td>${sipp}</td></tr>
           <tr><td class="qb-lbl">No. STR</td><td>${str}</td></tr>
           <tr><td class="qb-lbl">No. HP</td><td>${hp}</td></tr>
-          <tr><td class="qb-lbl">Suami / Istri + HP</td><td>${pasangan}</td></tr>
+          <tr><td class="qb-lbl">Nama ${spouseTerm}</td><td>${sp.nama}</td></tr>
+          <tr><td class="qb-lbl">No. HP ${spouseTerm}</td><td>${sp.hp}</td></tr>
           <tr><td class="qb-lbl">Alamat Lengkap</td><td>${alamat}</td></tr>
         </table>
       </div>
