@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v11 — Dropdown Tamu, 4 Diagnosa & Sync JSON Online</title>
+<title>Desk Karu Ready v12 — DRH Pegawai, Tab Warna & Voice Cross-Check</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -348,6 +348,46 @@
   }
 
 
+
+  /* COLORED INPUT SUB-TABS */
+  .sub-tab.st-masuk { border-color: rgba(34,197,94,.45); color: #86efac; background: rgba(34,197,94,.1); }
+  .sub-tab.st-masuk.active, .sub-tab.st-masuk:hover { background: #16a34a; color: #fff; border-color: #22c55e; }
+  .sub-tab.st-keluar { border-color: rgba(239,68,68,.45); color: #fca5a5; background: rgba(239,68,68,.1); }
+  .sub-tab.st-keluar.active, .sub-tab.st-keluar:hover { background: #dc2626; color: #fff; border-color: #ef4444; }
+  .sub-tab.st-jatuh { border-color: rgba(245,158,11,.45); color: #fde68a; background: rgba(245,158,11,.1); }
+  .sub-tab.st-jatuh.active, .sub-tab.st-jatuh:hover { background: #d97706; color: #111; border-color: #f59e0b; }
+  .sub-tab.st-idpasien { border-color: rgba(56,189,248,.45); color: #7dd3fc; background: rgba(56,189,248,.1); }
+  .sub-tab.st-idpasien.active, .sub-tab.st-idpasien:hover { background: #0284c7; color: #fff; border-color: #38bdf8; }
+  .sub-tab.st-alat { border-color: rgba(168,85,247,.45); color: #d8b4fe; background: rgba(168,85,247,.1); }
+  .sub-tab.st-alat.active, .sub-tab.st-alat:hover { background: #7c3aed; color: #fff; border-color: #a855f7; }
+
+  /* DRH MODAL & OFFICIAL PRINT SHEET */
+  .modal-box.modal-lg { max-width: 860px; }
+  .drh-photo-preview {
+    width: 105px; height: 135px; object-fit: cover; border: 2px solid var(--gold);
+    border-radius: 6px; background: #0d1017; display: block;
+  }
+  .drh-sheet {
+    background: #fff; color: #000; padding: 24px; border-radius: 8px;
+    font-family: 'Times New Roman', Times, serif; font-size: 11.5px; line-height: 1.4;
+  }
+  .drh-sheet h2, .drh-sheet h3 { color: #000; margin: 2px 0; text-align: center; }
+  .drh-sheet table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 11px; }
+  .drh-sheet th, .drh-sheet td { border: 1px solid #222; padding: 4px 6px; color: #000; background: #fff !important; }
+  .drh-sheet th { background: #f1f5f9 !important; text-align: center; font-weight: 700; }
+  .drh-header-flex { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 10px; }
+  .drh-photo-print { width: 95px; height: 125px; object-fit: cover; border: 1px solid #222; flex-shrink: 0; }
+  .drh-sec-title { font-weight: 700; margin: 10px 0 4px; font-size: 12px; border-bottom: 1px solid #000; padding-bottom: 2px; }
+
+  #drhPrintSheet { display: none; }
+  @media print {
+    body.printing-drh #appShell,
+    body.printing-drh #lockScreen,
+    body.printing-drh .modal-backdrop,
+    body.printing-drh .toast { display: none !important; }
+    body.printing-drh #drhPrintSheet { display: block !important; background: #fff; color: #000; }
+  }
+
   /* INPUT DATA 2-COLUMN SPLIT + HIGH CONTRAST SHIFT REPORT */
   .input-split {
     display: grid;
@@ -561,9 +601,12 @@
               <span style="font-weight:700; color:#7dd3fc; font-size:14px;">👁️ Mode Supervisi</span>
               <select id="guestRoomSwitcher" onchange="switchGuestRoom(this.value)" style="width:auto; min-width:210px; padding:6px 10px;"></select>
             </div>
-            <button class="btn btn-sm btn-info" id="btnToggleGuestStaff" onclick="toggleGuestStaffDropdown()">
-              👥 Pemantau Perawat, Staff & STR/SIPP ▾
-            </button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm btn-gold" onclick="openGuestDrhAuth()">📄 Buka DRH Pegawai (Password)</button>
+              <button class="btn btn-sm btn-info" id="btnToggleGuestStaff" onclick="toggleGuestStaffDropdown()">
+                👥 Pemantau Perawat, Staff & STR/SIPP ▾
+              </button>
+            </div>
           </div>
 
           <div id="guestStaffDropdownBody" style="display:none; margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
@@ -602,11 +645,11 @@
             <!-- MODE A: FORM DROPDOWN CEPAT -->
             <div id="inputModeForm">
               <div class="sub-tabs">
-                <button class="sub-tab active" onclick="switchFormType('masuk', this)">➕ Pasien Masuk</button>
-                <button class="sub-tab" onclick="switchFormType('keluar', this)">🚪 Keluar / Wafat</button>
-                <button class="sub-tab" onclick="switchFormType('jatuh', this)">⚠️ Risiko Jatuh</button>
-                <button class="sub-tab" onclick="switchFormType('idpasien', this)">🪪 Identifikasi Pasien</button>
-                <button class="sub-tab" onclick="switchFormType('alat', this)">🔧 Kerusakan Alat</button>
+                <button class="sub-tab st-masuk active" onclick="switchFormType('masuk', this)">➕ Pasien Masuk</button>
+                <button class="sub-tab st-keluar" onclick="switchFormType('keluar', this)">🚪 Keluar / Wafat</button>
+                <button class="sub-tab st-jatuh" onclick="switchFormType('jatuh', this)">⚠️ Risiko Jatuh</button>
+                <button class="sub-tab st-idpasien" onclick="switchFormType('idpasien', this)">🪪 Identifikasi Pasien</button>
+                <button class="sub-tab st-alat" onclick="switchFormType('alat', this)">🔧 Kerusakan Alat</button>
               </div>
 
               <!-- FORM MASUK -->
@@ -927,7 +970,17 @@
             <!-- SUB 1: BIODATA KARYAWAN (TERPISAH DARI USERNAME LOGIN) -->
             <div id="karu-biodata" class="karu-pane">
               <div id="karuBiodataFormWrap" style="margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid var(--border);">
-                <h3>Input Biodata Karyawan Ruangan (KTP, STR, SIPP, Pelatihan, Track Record Mutasi)</h3>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; background:#0d1017; border:1px solid var(--border); padding:10px 12px; border-radius:8px;">
+                  <div>
+                    <b style="color:var(--gold); font-size:13px;">🔐 Password Akses DRH untuk Tamu / Supervisi</b>
+                    <small style="display:block; color:var(--muted);">Berikan password ini hanya kepada tamu yang diizinkan membuka Daftar Riwayat Hidup (DRH) pegawai.</small>
+                  </div>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <input id="setDrhPassword" style="width:150px;" placeholder="Password DRH">
+                    <button class="btn btn-sm btn-gold" onclick="saveDrhPassword()">💾 Simpan</button>
+                  </div>
+                </div>
+                <h3>Input Biodata Singkat & DRH Pegawai Ruangan (Klik tombol "📄 DRH" pada tabel untuk isi DRH Lengkap + Foto)</h3>
                 <div class="grid-3">
                   <div><label>Nama Lengkap & Gelar</label><input id="bioName" placeholder="Nama lengkap karyawan"></div>
                   <div><label>Jabatan / Peran Tim</label>
@@ -1305,6 +1358,156 @@
 <datalist id="dlRuang">
   <option value="IGD"><option value="ICU"><option value="HCU"><option value="MANGGIS 1"><option value="MANGGIS 2"><option value="MANGGIS 3"><option value="ALPUKAT">
 </datalist>
+
+
+<!-- MODAL CROSS-CHECK DENGAN SUARA -->
+<div id="confirmVoiceModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:480px; border-color:#f59e0b;">
+    <div class="modal-head">
+      <h3 id="cvmTitle" style="color:#fbbf24;">🔊 Cross-Check Konfirmasi Data</h3>
+      <button class="btn btn-sm btn-danger" onclick="closeVoiceConfirm()">✕</button>
+    </div>
+    <p id="cvmPrompt" style="margin:0 0 10px; font-size:13.5px; color:var(--text); font-weight:600;"></p>
+    <div id="cvmSummary" class="status-box" style="margin:0 0 16px; color:#fef3c7; border-color:#38bdf8; white-space:pre-line;"></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+      <button class="btn" onclick="closeVoiceConfirm()">❌ Batalkan</button>
+      <button class="btn btn-danger" id="cvmBtnDelete" onclick="execVoiceConfirm('delete')">🗑️ Hapus</button>
+      <button class="btn btn-gold" id="cvmBtnSave" onclick="execVoiceConfirm('save')">✅ Ya, Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PASSWORD AKSES DRH UNTUK TAMU -->
+<div id="guestDrhAuthModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-head">
+      <h3>🔐 Akses DRH Pegawai (Tamu)</h3>
+      <button class="btn btn-sm btn-danger" onclick="closeGuestDrhAuth()">✕</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--muted); margin-top:0;">Masukkan password DRH yang diberikan oleh Kepala Ruangan untuk membuka Daftar Riwayat Hidup pegawai.</p>
+    <div class="form-group">
+      <label>Pilih Pegawai</label>
+      <select id="guestDrhPick"></select>
+    </div>
+    <div class="form-group">
+      <label>Password Akses DRH</label>
+      <input type="password" id="guestDrhPassInput" placeholder="Masukkan password DRH..." onkeydown="if(event.key==='Enter') verifyGuestDrhAccess()">
+    </div>
+    <div id="guestDrhAuthErr" style="color:#f87171; font-size:12px; margin-bottom:8px; display:none;"></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="closeGuestDrhAuth()">Batal</button>
+      <button class="btn btn-gold" onclick="verifyGuestDrhAccess()">🔓 Buka DRH</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DRH LENGKAP (SESUAI REFERENSI RSUD SAYANG CIANJUR + FOTO) -->
+<div id="drhModal" class="modal-backdrop">
+  <div class="modal-box modal-lg">
+    <div class="modal-head">
+      <h3 id="drhModalTitle">📄 Daftar Riwayat Hidup (DRH) Pegawai</h3>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn btn-sm btn-info" id="btnToggleDrhView" onclick="toggleDrhPreviewMode()">👁️ Pratinjau Resmi</button>
+        <button class="btn btn-sm btn-gold" id="btnPrintDrhModal" onclick="printCurrentDrh()">🖨️ Cetak DRH</button>
+        <button class="btn btn-sm btn-danger" onclick="closeDrhModal()">✕</button>
+      </div>
+    </div>
+    <input type="hidden" id="drhIdx">
+
+    <!-- MODE FORM EDIT DRH -->
+    <div id="drhFormArea">
+      <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; margin-bottom:14px; background:#0d1017; padding:12px; border-radius:8px; border:1px solid var(--border);">
+        <div>
+          <img id="drhPhotoPrev" class="drh-photo-preview" alt="Foto Pegawai">
+          <label class="btn btn-xs btn-gold" style="margin-top:6px; width:105px; justify-content:center; cursor:pointer;">📷 Upload Foto<input type="file" accept="image/*" style="display:none" onchange="onDrhPhotoUpload(event)"></label>
+        </div>
+        <div style="flex:1; min-width:240px;">
+          <div class="grid-2">
+            <div><label>Status Pegawai (Judul DRH)</label>
+              <select id="drhStatusPeg">
+                <option value="PEGAWAI NON PEGAWAI NEGERI SIPIL">PEGAWAI NON PEGAWAI NEGERI SIPIL</option>
+                <option value="PEGAWAI NEGERI SIPIL (PNS)">PEGAWAI NEGERI SIPIL (PNS)</option>
+                <option value="PPPK">PPPK</option>
+              </select>
+            </div>
+            <div><label>1. Nama Lengkap dan Gelar</label><input id="drhNama"></div>
+            <div><label>2. NIK / NIP</label><input id="drhNik"></div>
+            <div><label>3. No. Kartu Berobat</label><input id="drhKartuBerobat"></div>
+            <div><label>4. Tempat, Tgl. Lahir</label><input id="drhTtl" placeholder="CIANJUR, 6 JULI 1979"></div>
+            <div><label>5. Jenis Kelamin</label><select id="drhJk"><option value="Wanita">Wanita</option><option value="Pria">Pria</option></select></div>
+            <div><label>6. Agama</label><input id="drhAgama" value="ISLAM"></div>
+            <div><label>7. Status Perkawinan</label><select id="drhKawin"><option value="Kawin">Kawin</option><option value="Belum Kawin">Belum Kawin</option><option value="Cerai">Cerai</option></select></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin:8px 0;">I. Alamat, Keterangan Badan & Hobby</h3>
+      <div class="grid-3">
+        <div><label>a. Jalan / Perumahan</label><input id="drhJalan"></div>
+        <div><label>b. Kelurahan / Desa</label><input id="drhDesa"></div>
+        <div><label>c. Kecamatan</label><input id="drhKec"></div>
+        <div><label>d. Kabupaten / Kota</label><input id="drhKab" value="CIANJUR"></div>
+        <div><label>e. Kode Pos & Provinsi</label><input id="drhProv" value="43281, JAWA BARAT"></div>
+        <div><label>f. No. Telp / HP</label><input id="drhHp"></div>
+        <div><label>g. Email</label><input id="drhEmail"></div>
+        <div><label>Tinggi (cm) / Berat (kg)</label><input id="drhTinggiBerat" placeholder="165 cm / 70 kg"></div>
+        <div><label>Rambut / Bentuk Muka / Kulit</label><input id="drhFisik" placeholder="Hitam Lurus / Oval / Kuning Langsat"></div>
+        <div><label>Ciri Khas / Cacat Tubuh</label><input id="drhCiri" placeholder="Tahi lalat / -"></div>
+        <div style="grid-column: span 2;"><label>10. Kegemaran (Hobby)</label><input id="drhHobby" placeholder="Olahraga, Membaca, dll."></div>
+      </div>
+
+      <h3 style="margin:12px 0 6px;">II. Pendidikan (1 baris = 1 data, pisahkan kolom dengan tanda | )</h3>
+      <div class="grid-2">
+        <div>
+          <label>1. Pendidikan Formal (Tingkat | Nama Sekolah | Jurusan | No. Ijazah | Tempat | Kepsek/Dekan)</label>
+          <textarea id="drhPendFormal" style="min-height:85px;" placeholder="SD | SDN Ibu Jenab I | - | 991102 | Cianjur | Alim Chan&#10;D-III | Akper Pemda | Keperawatan | 030/2001 | Cianjur | Ridwan"></textarea>
+        </div>
+        <div>
+          <label>2. Pelatihan / Kursus (Nama | Lamanya/Tgl | No. Sertifikat | Penyelenggara | Ket)</label>
+          <textarea id="drhPendLatih" style="min-height:85px;" placeholder="BTCLS | 40 Jam (2024) | 123/BTCLS | AGD 118 | Aktif"></textarea>
+        </div>
+      </div>
+
+      <h3 style="margin:12px 0 6px;">III. Riwayat Penugasan, IV. Penghargaan & V. STR/SIPP</h3>
+      <div class="grid-2">
+        <div>
+          <label>III. Riwayat Penugasan di RSUD (Jabatan | Sub Unit | TMT | Gaji | Pejabat & No. SK | Tgl)</label>
+          <textarea id="drhRiwayatKerja" style="min-height:75px;" placeholder="Perawat | R. Apel | 01-06-2009 | - | Direktur / 813/334 | 2009"></textarea>
+        </div>
+        <div>
+          <label>IV. Tanda Jasa / Penghargaan (Nama | No. SK | Tgl | Instansi)</label>
+          <textarea id="drhPenghargaan" style="min-height:75px;" placeholder="Pegawai Teladan | - | 2024 | RSUD Sayang"></textarea>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <label>V. STR & SIPP (Nama/Profesi | Nomor | Masa Berlaku | Lokasi | Instansi Penerbit | Ket)</label>
+        <textarea id="drhStrSipp" style="min-height:65px;" placeholder="STR Perawat | 130152114 | Seumur Hidup | RSUD Sayang | KKI | Aktif&#10;SIPP Perawat | 503/xxx | s/d 2028 | RSUD Sayang | DPMPTSP | Aktif"></textarea>
+      </div>
+
+      <h3 style="margin:12px 0 6px;">VI. Keterangan Keluarga (1 baris = 1 orang, pisahkan dengan | )</h3>
+      <div class="grid-2">
+        <div><label>1. Isteri / Suami (Nama | Tmp Lahir | Tgl Lahir | Tgl Nikah | Pekerjaan | Ket)</label><textarea id="drhKelPasangan" style="min-height:55px;"></textarea></div>
+        <div><label>2. Anak (Nama | L/P | Tmp Lahir | Tgl Lahir | Sekolah/Pekerjaan | Ket)</label><textarea id="drhKelAnak" style="min-height:55px;"></textarea></div>
+        <div><label>3. Bapak & Ibu Kandung (Nama | Tmp, Tgl Lahir | Pekerjaan | Ket)</label><textarea id="drhKelOrtu" style="min-height:55px;"></textarea></div>
+        <div><label>4. Bapak & Ibu Mertua (Nama | Tmp, Tgl Lahir | Pekerjaan | Ket)</label><textarea id="drhKelMertua" style="min-height:55px;"></textarea></div>
+      </div>
+      <div style="margin-top:8px;">
+        <label>5. Saudara Kandung (Nama | L/P | Tmp, Tgl Lahir | Pekerjaan | Ket)</label>
+        <textarea id="drhKelSaudara" style="min-height:55px;"></textarea>
+      </div>
+
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+        <button class="btn" onclick="closeDrhModal()">Batal</button>
+        <button class="btn btn-gold" onclick="saveDrhForm()">💾 Simpan DRH Pegawai</button>
+      </div>
+    </div>
+
+    <!-- MODE PRATINJAU RESMI DRH (SESUAI PDF REFERENSI) -->
+    <div id="drhPreviewArea" style="display:none;"></div>
+  </div>
+</div>
+
+<div id="drhPrintSheet"></div>
 
 <div id="shiftPrintSheet"></div>
 <div id="toast" class="toast"></div>
@@ -1833,11 +2036,20 @@ function renderBiodataTable() {
   document.getElementById('biodataTbody').innerHTML = bio.map((b, idx) => `
     <tr>
       <td>${idx + 1}</td>
-      <td><b>${b.name}</b><br><small style="color:var(--gold)">${b.jabatan || 'Perawat Pelaksana'}</small></td>
+      <td>
+        <div style="display:flex; align-items:center; gap:8px;">
+          ${b.drh && b.drh.foto ? `<img src="${b.drh.foto}" style="width:34px;height:42px;object-fit:cover;border-radius:4px;border:1px solid var(--gold);">` : ''}
+          <div><b>${b.name}</b><br><small style="color:var(--gold)">${b.jabatan || 'Perawat Pelaksana'}</small></div>
+        </div>
+      </td>
       <td><small><b>KTP:</b> ${b.ktp||'-'}<br><b>STR:</b> ${b.str||'-'}<br><b>SIPP:</b> ${b.sipp||'-'}</small></td>
       <td>${b.pelatihan || '-'}</td>
       <td>${b.mutasi || '-'}</td>
-      <td>${allowEdit ? `<div style="display:flex;gap:4px;"><button class="btn btn-xs" onclick="openBioModal(${idx})">✏️ Edit</button>${allowDel?`<button class="btn btn-xs btn-danger" onclick="deleteBiodata(${idx})">✕</button>`:''}</div>` : '-'}</td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap;">
+        ${allowEdit ? `<button class="btn btn-xs btn-gold" onclick="openDrhModal(${idx}, false)">📄 DRH</button>` : `<button class="btn btn-xs btn-info" onclick="openGuestDrhAuth(${idx})">🔒 DRH</button>`}
+        ${allowEdit ? `<button class="btn btn-xs" onclick="openBioModal(${idx})">✏️</button>` : ''}
+        ${allowDel ? `<button class="btn btn-xs btn-danger" onclick="deleteBiodata(${idx})">✕</button>` : ''}
+      </div></td>
     </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">Belum ada biodata karyawan.</td></tr>';
 }
 
@@ -2182,7 +2394,7 @@ function onSelectActivePatient() {
   document.getElementById('fkDx').value = p ? (p.dx || '') : '';
 }
 
-function submitFormMasuk() {
+function _exec_submitFormMasuk() {
   const nama = document.getElementById('fmNama').value.trim(), rm = document.getElementById('fmRM').value.trim();
   if (!nama || !rm) return toast('Nama Pasien dan No. RM wajib diisi.');
   const umur = parseInt(document.getElementById('fmUmur').value, 10) || 0, rjSel = document.getElementById('fmRJ').value;
@@ -2205,7 +2417,7 @@ function submitFormMasuk() {
   renderAll(); triggerAutoPush(); toast(`Pasien ${nama} masuk ${item.bed}`);
 }
 
-function submitFormKeluar() {
+function _exec_submitFormKeluar() {
   const p = db.sensus.find(x => x.id === Number(document.getElementById('fkPasien').value));
   if (!p) return toast('Pilih pasien aktif terlebih dahulu.');
   const tag = document.getElementById('fkTag').value;
@@ -2231,14 +2443,14 @@ function submitFormKeluar() {
   renderAll(); triggerAutoPush(); toast(`Pasien ${p.nama} tercatat ${tag}`);
 }
 
-function submitFormJatuh() {
+function _exec_submitFormJatuh() {
   const tgl = document.getElementById('fjTgl').value || todayStr(), idx = db.jatuh.findIndex(x => x.tgl === tgl);
   const item = { id: Date.now(), tgl, cegah: document.getElementById('fjCegah').value.trim() || 'AUTO', jatuh: parseInt(document.getElementById('fjJatuh').value, 10) || 0, ket: document.getElementById('fjKet').value };
   if (idx > -1) db.jatuh[idx] = item; else db.jatuh.push(item);
   document.getElementById('fjTgl').value = todayStr(); document.getElementById('fjCegah').value = 'AUTO'; document.getElementById('fjJatuh').value = '0'; document.getElementById('fjKet').selectedIndex = 0;
   renderAll(); triggerAutoPush(); toast('Data Risiko Jatuh disimpan!');
 }
-function submitFormIdPasien() {
+function _exec_submitFormIdPasien() {
   const tgl = document.getElementById('fiTgl').value || todayStr(), petugas = document.getElementById('fiPetugas').value;
   const sig = `${tgl}_${petugas.toUpperCase()}`, idx = db.idpasien.findIndex(x => x.sig === sig);
   const item = { id: Date.now(), sig, tgl, petugas, obat: document.getElementById('fiObat').value, tindakan: document.getElementById('fiTindakan').value, diagnosis: document.getElementById('fiDiagnosis').value, kondisi: document.getElementById('fiKondisi').value, gelang: document.getElementById('fiGelang').value };
@@ -2247,7 +2459,7 @@ function submitFormIdPasien() {
   ['fiObat','fiTindakan','fiDiagnosis','fiKondisi','fiGelang'].forEach(id => document.getElementById(id).selectedIndex = 0);
   renderAll(); triggerAutoPush(); toast(`Identifikasi (${petugas}) disimpan!`);
 }
-function submitFormAlat() {
+function _exec_submitFormAlat() {
   const nama = document.getElementById('faNama').value.trim(); if (!nama) return toast('Nama alat wajib diisi.');
   db.alat.push({ id: Date.now(), sig: `${todayStr()}_${nama}`, tgl: document.getElementById('faTgl').value || todayStr(), shift: document.getElementById('faShift').value, jenis: document.getElementById('faJenis').value, nama, bed: document.getElementById('faBed').value.trim() || '-', gejala: document.getElementById('faGejala').value.trim() || '-', penyebab: document.getElementById('faPenyebab').value.trim() || '-', urgensi: document.getElementById('faUrgensi').value, tujuan: 'IPSRS', rtl: document.getElementById('faRtl').value.trim() || '-', status: 'BELUM' });
   document.getElementById('faTgl').value = todayStr();
@@ -2483,7 +2695,16 @@ function renderAlatAndStats() {
 }
 
 function updateAlatStatus(id, st) { const a = db.alat.find(x => x.id === id); if (a) { a.status = st; renderBedBoard(); triggerAutoPush(); toast('Status alat diperbarui'); } }
-function delItem(col, id) { if (!canDelete() || !confirm('Hapus data ini?')) return; db[col] = db[col].filter(x => x.id !== id); renderAll(); triggerAutoPush(); }
+function delItem(col, id) {
+  if (!canDelete()) return;
+  openVoiceConfirm({
+    mode: 'delete',
+    title: 'Konfirmasi Hapus Data',
+    prompt: 'Anda yakin data ini mau dihapus, atau dibatalkan?',
+    summary: `Kategori: ${col.toUpperCase()}`,
+    onDelete: () => { db[col] = db[col].filter(x => x.id !== id); renderAll(); triggerAutoPush(); toast('Data dihapus.'); }
+  });
+}
 
 // ==================== LAPORAN CETAK (9 JENIS LENGKAP) ====================
 function onReportTypeChange() {
@@ -2648,6 +2869,7 @@ function printReport() {
 
 // ==================== SETTINGS, SHEETS SYNC, BACKUP ====================
 function fillSettingsForm() {
+  const dpEl = document.getElementById('setDrhPassword'); if (dpEl) dpEl.value = settings.drhPassword || 'drh2026';
   document.getElementById('setRS').value = settings.rs; document.getElementById('setRuangan').value = settings.ruangan;
   document.getElementById('setCluster').value = settings.cluster || 'Cluster Rawat Inap Umum';
   document.getElementById('setKelas').value = settings.kelas; document.getElementById('setTT').value = settings.tt;
@@ -2859,6 +3081,392 @@ function printShiftReport() {
   document.body.classList.add('printing-shift');
   window.print();
   document.body.classList.remove('printing-shift');
+}
+
+
+// ==================== VOICE CROSS-CHECK KONFIRMASI (SIMPAN / HAPUS / BATAL) ====================
+let _voiceConfirmCtx = null;
+
+function openVoiceConfirm(cfg) {
+  _voiceConfirmCtx = cfg;
+  document.getElementById('cvmTitle').textContent = '🔊 ' + (cfg.title || 'Cross-Check Konfirmasi');
+  document.getElementById('cvmPrompt').textContent = cfg.prompt || 'Anda yakin mau disimpan, dihapus, atau dibatalkan?';
+  document.getElementById('cvmSummary').textContent = cfg.summary || '-';
+  document.getElementById('cvmBtnSave').style.display = cfg.mode === 'delete' ? 'none' : 'inline-flex';
+  document.getElementById('cvmBtnDelete').textContent = cfg.mode === 'delete' ? '🗑️ Ya, Hapus Data' : '🗑️ Hapus / Kosongkan Form';
+  document.getElementById('cvmBtnDelete').style.display = (cfg.onDelete || cfg.onReset) ? 'inline-flex' : 'none';
+  document.getElementById('confirmVoiceModal').classList.add('open');
+  speakTextID(cfg.speech || cfg.prompt || 'Anda yakin mau disimpan, atau dihapus, atau dibatalkan?');
+}
+
+function closeVoiceConfirm() {
+  document.getElementById('confirmVoiceModal').classList.remove('open');
+  _voiceConfirmCtx = null;
+}
+
+function execVoiceConfirm(action) {
+  const ctx = _voiceConfirmCtx;
+  closeVoiceConfirm();
+  if (!ctx) return;
+  if (action === 'save' && ctx.onSave) ctx.onSave();
+  if (action === 'delete') {
+    if (ctx.onDelete) ctx.onDelete();
+    else if (ctx.onReset) ctx.onReset();
+  }
+}
+
+function submitFormMasuk() {
+  const nama = document.getElementById('fmNama').value.trim(), rm = document.getElementById('fmRM').value.trim();
+  if (!nama || !rm) return toast('Nama Pasien dan No. RM wajib diisi.');
+  const dx = combineDiagnoses(['fmDx1','fmDx2','fmDx3','fmDx4'], 'fmDxJoin');
+  openVoiceConfirm({
+    mode: 'save',
+    title: 'Cross-Check Pasien Masuk',
+    prompt: 'Anda yakin data pasien masuk ini mau disimpan, dihapus, atau dibatalkan?',
+    speech: `Cross check pasien masuk atas nama ${nama}. Anda yakin mau disimpan, atau dihapus, atau dibatalkan?`,
+    summary: `Nama: ${nama} | RM: ${rm}\nKamar/Bed: ${document.getElementById('fmBed').value} (Kls ${document.getElementById('fmKls').value})\nPenjamin: ${document.getElementById('fmBayar').value}\nDiagnosa: ${dx}`,
+    onSave: () => _exec_submitFormMasuk(),
+    onReset: () => { ['fmRM','fmNama','fmUmur','fmDari','fmDx1','fmDx2','fmDx3','fmDx4','fmDpjp'].forEach(id => document.getElementById(id).value = ''); toast('Form Pasien Masuk dikosongkan.'); }
+  });
+}
+
+function submitFormKeluar() {
+  const p = db.sensus.find(x => x.id === Number(document.getElementById('fkPasien').value));
+  if (!p) return toast('Pilih pasien aktif terlebih dahulu.');
+  const tag = document.getElementById('fkTag').value;
+  openVoiceConfirm({
+    mode: 'save',
+    title: `Cross-Check Pasien ${tag}`,
+    prompt: 'Anda yakin data pasien keluar/wafat ini mau disimpan, dihapus, atau dibatalkan?',
+    speech: `Cross check pasien ${tag === 'WAFAT' ? 'meninggal' : 'keluar'} atas nama ${p.nama}. Anda yakin mau disimpan, atau dibatalkan?`,
+    summary: `Nama: ${p.nama} | RM: ${p.rm} | ${p.bed}\nJenis: #${tag} | Tgl: ${document.getElementById('fkTgl').value}`,
+    onSave: () => _exec_submitFormKeluar(),
+    onReset: () => { ['fkKe','fkDibawaLain','fkDx'].forEach(id => document.getElementById(id).value = ''); toast('Form Keluar/Wafat dikosongkan.'); }
+  });
+}
+
+function submitFormJatuh() {
+  openVoiceConfirm({
+    mode: 'save',
+    title: 'Cross-Check Risiko Jatuh',
+    prompt: 'Anda yakin data monitoring risiko jatuh ini mau disimpan, dihapus, atau dibatalkan?',
+    summary: `Tanggal: ${document.getElementById('fjTgl').value}\nPencegahan: ${document.getElementById('fjCegah').value} | Kejadian Jatuh: ${document.getElementById('fjJatuh').value}`,
+    onSave: () => _exec_submitFormJatuh(),
+    onReset: () => { document.getElementById('fjCegah').value = 'AUTO'; document.getElementById('fjJatuh').value = '0'; toast('Form Risiko Jatuh direset.'); }
+  });
+}
+
+function submitFormIdPasien() {
+  const petugas = document.getElementById('fiPetugas').value;
+  openVoiceConfirm({
+    mode: 'save',
+    title: 'Cross-Check Identifikasi Pasien',
+    prompt: 'Anda yakin data kepatuhan identifikasi ini mau disimpan, dihapus, atau dibatalkan?',
+    summary: `Tanggal: ${document.getElementById('fiTgl').value}\nPetugas: ${petugas}`,
+    onSave: () => _exec_submitFormIdPasien(),
+    onReset: () => { ['fiObat','fiTindakan','fiDiagnosis','fiKondisi','fiGelang'].forEach(id => document.getElementById(id).selectedIndex = 0); toast('Form Identifikasi direset.'); }
+  });
+}
+
+function submitFormAlat() {
+  const nama = document.getElementById('faNama').value.trim();
+  if (!nama) return toast('Nama alat wajib diisi.');
+  openVoiceConfirm({
+    mode: 'save',
+    title: 'Cross-Check Laporan Alat',
+    prompt: 'Anda yakin laporan kerusakan alat ini mau disimpan, dihapus, atau dibatalkan?',
+    summary: `Alat/Fasilitas: ${nama} (${document.getElementById('faJenis').value})\nLokasi: ${document.getElementById('faBed').value || '-'} | Urgensi: ${document.getElementById('faUrgensi').value}`,
+    onSave: () => _exec_submitFormAlat(),
+    onReset: () => { ['faNama','faBed','faGejala','faPenyebab','faRtl'].forEach(id => document.getElementById(id).value = ''); toast('Form Alat dikosongkan.'); }
+  });
+}
+
+// ==================== DRH (DAFTAR RIWAYAT HIDUP) + FOTO + AKSES TAMU ====================
+let _drhTempPhoto = '';
+let _drhReadOnly = false;
+
+function saveDrhPassword() {
+  if (!canKaruEdit()) return;
+  settings.drhPassword = document.getElementById('setDrhPassword').value.trim() || 'drh2026';
+  triggerAutoPush();
+  toast('Password akses DRH untuk Tamu disimpan!');
+}
+
+function onDrhPhotoUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const maxW = 220, maxH = 280;
+      let w = img.width, h = img.height;
+      const ratio = Math.min(maxW / w, maxH / h, 1);
+      c.width = Math.round(w * ratio); c.height = Math.round(h * ratio);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      _drhTempPhoto = c.toDataURL('image/jpeg', 0.72);
+      document.getElementById('drhPhotoPrev').src = _drhTempPhoto;
+      toast('Foto berhasil dimuat!');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function openDrhModal(idx, readOnly = false) {
+  const b = settings.biodata[idx]; if (!b) return;
+  _drhReadOnly = readOnly;
+  const d = b.drh || {};
+  document.getElementById('drhIdx').value = idx;
+  document.getElementById('drhModalTitle').textContent = `📄 DRH — ${b.name}`;
+  _drhTempPhoto = d.foto || '';
+  document.getElementById('drhPhotoPrev').src = _drhTempPhoto || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="105" height="135"><rect width="100%" height="100%" fill="%23131720"/><text x="50%" y="50%" fill="%239aa4b8" font-size="11" text-anchor="middle" dy=".3em">Belum Ada Foto</text></svg>';
+
+  document.getElementById('drhStatusPeg').value = d.statusPeg || 'PEGAWAI NON PEGAWAI NEGERI SIPIL';
+  document.getElementById('drhNama').value = d.nama || b.name || '';
+  document.getElementById('drhNik').value = d.nik || (b.ktp !== '-' ? b.ktp : '') || '';
+  document.getElementById('drhKartuBerobat').value = d.kartuBerobat || '';
+  document.getElementById('drhTtl').value = d.ttl || '';
+  document.getElementById('drhJk').value = d.jk || 'Wanita';
+  document.getElementById('drhAgama').value = d.agama || 'ISLAM';
+  document.getElementById('drhKawin').value = d.kawin || 'Kawin';
+  document.getElementById('drhJalan').value = d.jalan || '';
+  document.getElementById('drhDesa').value = d.desa || '';
+  document.getElementById('drhKec').value = d.kec || '';
+  document.getElementById('drhKab').value = d.kab || 'CIANJUR';
+  document.getElementById('drhProv').value = d.prov || '43281, JAWA BARAT';
+  document.getElementById('drhHp').value = d.hp || '';
+  document.getElementById('drhEmail').value = d.email || '';
+  document.getElementById('drhTinggiBerat').value = d.tinggiBerat || '';
+  document.getElementById('drhFisik').value = d.fisik || '';
+  document.getElementById('drhCiri').value = d.ciri || '';
+  document.getElementById('drhHobby').value = d.hobby || '';
+  document.getElementById('drhPendFormal').value = d.pendFormal || '';
+  document.getElementById('drhPendLatih').value = d.pendLatih || (b.pelatihan && b.pelatihan !== '-' ? b.pelatihan : '');
+  document.getElementById('drhRiwayatKerja').value = d.riwayatKerja || (b.mutasi && b.mutasi !== '-' ? b.mutasi : '');
+  document.getElementById('drhPenghargaan').value = d.penghargaan || '';
+  document.getElementById('drhStrSipp').value = d.strSipp || `STR | ${b.str||'-'} | - | ${settings.rs} | KKI | -\nSIPP | ${b.sipp||'-'} | - | ${settings.rs} | DPMPTSP | -`;
+  document.getElementById('drhKelPasangan').value = d.kelPasangan || '';
+  document.getElementById('drhKelAnak').value = d.kelAnak || '';
+  document.getElementById('drhKelOrtu').value = d.kelOrtu || '';
+  document.getElementById('drhKelMertua').value = d.kelMertua || '';
+  document.getElementById('drhKelSaudara').value = d.kelSaudara || '';
+
+  document.getElementById('btnToggleDrhView').style.display = readOnly ? 'none' : 'inline-flex';
+  document.getElementById('btnPrintDrhModal').style.display = canPrint() ? 'inline-flex' : 'none';
+  if (readOnly) {
+    document.getElementById('drhFormArea').style.display = 'none';
+    document.getElementById('drhPreviewArea').style.display = 'block';
+    document.getElementById('drhPreviewArea').innerHTML = buildDrhOfficialHtml(readDrhFromForm());
+  } else {
+    document.getElementById('drhFormArea').style.display = 'block';
+    document.getElementById('drhPreviewArea').style.display = 'none';
+    document.getElementById('btnToggleDrhView').textContent = '👁️ Pratinjau Resmi';
+  }
+  document.getElementById('drhModal').classList.add('open');
+}
+
+function closeDrhModal() { document.getElementById('drhModal').classList.remove('open'); }
+
+function readDrhFromForm() {
+  return {
+    foto: _drhTempPhoto,
+    statusPeg: document.getElementById('drhStatusPeg').value,
+    nama: document.getElementById('drhNama').value.trim(),
+    nik: document.getElementById('drhNik').value.trim(),
+    kartuBerobat: document.getElementById('drhKartuBerobat').value.trim(),
+    ttl: document.getElementById('drhTtl').value.trim(),
+    jk: document.getElementById('drhJk').value,
+    agama: document.getElementById('drhAgama').value.trim(),
+    kawin: document.getElementById('drhKawin').value,
+    jalan: document.getElementById('drhJalan').value.trim(),
+    desa: document.getElementById('drhDesa').value.trim(),
+    kec: document.getElementById('drhKec').value.trim(),
+    kab: document.getElementById('drhKab').value.trim(),
+    prov: document.getElementById('drhProv').value.trim(),
+    hp: document.getElementById('drhHp').value.trim(),
+    email: document.getElementById('drhEmail').value.trim(),
+    tinggiBerat: document.getElementById('drhTinggiBerat').value.trim(),
+    fisik: document.getElementById('drhFisik').value.trim(),
+    ciri: document.getElementById('drhCiri').value.trim(),
+    hobby: document.getElementById('drhHobby').value.trim(),
+    pendFormal: document.getElementById('drhPendFormal').value.trim(),
+    pendLatih: document.getElementById('drhPendLatih').value.trim(),
+    riwayatKerja: document.getElementById('drhRiwayatKerja').value.trim(),
+    penghargaan: document.getElementById('drhPenghargaan').value.trim(),
+    strSipp: document.getElementById('drhStrSipp').value.trim(),
+    kelPasangan: document.getElementById('drhKelPasangan').value.trim(),
+    kelAnak: document.getElementById('drhKelAnak').value.trim(),
+    kelOrtu: document.getElementById('drhKelOrtu').value.trim(),
+    kelMertua: document.getElementById('drhKelMertua').value.trim(),
+    kelSaudara: document.getElementById('drhKelSaudara').value.trim()
+  };
+}
+
+function saveDrhForm() {
+  const idx = Number(document.getElementById('drhIdx').value);
+  const d = readDrhFromForm();
+  openVoiceConfirm({
+    mode: 'save',
+    title: 'Cross-Check Simpan DRH',
+    prompt: 'Anda yakin Daftar Riwayat Hidup pegawai ini mau disimpan, atau dibatalkan?',
+    speech: `Cross check simpan Daftar Riwayat Hidup atas nama ${d.nama}. Anda yakin mau disimpan, atau dibatalkan?`,
+    summary: `Pegawai: ${d.nama}\nStatus: ${d.statusPeg}\nNIK/NIP: ${d.nik || '-'}`,
+    onSave: () => {
+      if (settings.biodata[idx]) {
+        settings.biodata[idx].drh = d;
+        if (d.nik) settings.biodata[idx].ktp = d.nik;
+        renderAll(); triggerAutoPush();
+        closeDrhModal();
+        toast(`DRH ${d.nama} berhasil disimpan!`);
+      }
+    }
+  });
+}
+
+function parsePipeRows(text, cols) {
+  const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return `<tr><td colspan="${cols + 1}" style="text-align:center;">-</td></tr>`;
+  return lines.map((line, i) => {
+    const parts = line.split('|').map(s => s.trim());
+    let tds = `<td style="text-align:center;">${i + 1}</td>`;
+    for (let c = 0; c < cols; c++) tds += `<td>${parts[c] || ''}</td>`;
+    return `<tr>${tds}</tr>`;
+  }).join('');
+}
+
+function buildDrhOfficialHtml(d) {
+  return `<div class="drh-sheet">
+    <div class="drh-header-flex">
+      <div style="flex:1;">
+        <h2 style="font-size:15px;">DAFTAR RIWAYAT HIDUP (DRH)</h2>
+        <h3 style="font-size:12.5px;">${d.statusPeg || 'PEGAWAI'}</h3>
+        <h3 style="font-size:12.5px;">${settings.rs}</h3>
+      </div>
+      ${d.foto ? `<img src="${d.foto}" class="drh-photo-print">` : `<div class="drh-photo-print" style="display:grid;place-items:center;font-size:10px;color:#666;">Pas Foto<br>3x4</div>`}
+    </div>
+
+    <div class="drh-sec-title">I. KETERANGAN PERORANGAN</div>
+    <table>
+      <tr><td style="width:28px;text-align:center">1</td><td style="width:210px;">Nama Lengkap dan Gelar</td><td><b>${d.nama||'-'}</b></td></tr>
+      <tr><td style="text-align:center">2</td><td>NIK / NIP</td><td>${d.nik||'-'}</td></tr>
+      <tr><td style="text-align:center">3</td><td>No. Kartu Berobat</td><td>${d.kartuBerobat||'-'}</td></tr>
+      <tr><td style="text-align:center">4</td><td>Tempat Lahir / Tgl. Lahir</td><td>${d.ttl||'-'}</td></tr>
+      <tr><td style="text-align:center">5</td><td>Jenis Kelamin</td><td>${d.jk||'-'}</td></tr>
+      <tr><td style="text-align:center">6</td><td>Agama</td><td>${d.agama||'-'}</td></tr>
+      <tr><td style="text-align:center">7</td><td>Status Perkawinan</td><td>${d.kawin||'-'}</td></tr>
+      <tr><td style="text-align:center">8</td><td>Alamat Rumah</td><td>
+        Jalan: ${d.jalan||'-'} | Kel/Desa: ${d.desa||'-'} | Kec: ${d.kec||'-'}<br>
+        Kab/Kota: ${d.kab||'-'} | Kode Pos/Prov: ${d.prov||'-'}<br>
+        No. Telp/HP: ${d.hp||'-'} | Email: ${d.email||'-'}
+      </td></tr>
+      <tr><td style="text-align:center">9</td><td>Keterangan Badan</td><td>
+        Tinggi/Berat: ${d.tinggiBerat||'-'} | Rambut/Muka/Kulit: ${d.fisik||'-'}<br>
+        Ciri Khas/Cacat Tubuh: ${d.ciri||'-'}
+      </td></tr>
+      <tr><td style="text-align:center">10</td><td>Kegemaran (Hobby)</td><td>${d.hobby||'-'}</td></tr>
+    </table>
+
+    <div class="drh-sec-title">II. PENDIDIKAN</div>
+    <b>1. Pendidikan Formal</b>
+    <table>
+      <thead><tr><th>No</th><th>Tingkat</th><th>Nama Pendidikan</th><th>Jurusan</th><th>No. STTB/Ijazah & Tgl</th><th>Tempat</th><th>Kepala Sekolah/Dekan</th></tr></thead>
+      <tbody>${parsePipeRows(d.pendFormal, 6)}</tbody>
+    </table>
+    <b>2. Pendidikan dan Pelatihan / Kursus</b>
+    <table>
+      <thead><tr><th>No</th><th>Nama Pelatihan / Kursus</th><th>Lamanya / Tgl</th><th>No. Sertifikat / Tgl</th><th>Penyelenggara / Tempat</th><th>Ket</th></tr></thead>
+      <tbody>${parsePipeRows(d.pendLatih, 5)}</tbody>
+    </table>
+
+    <div class="drh-sec-title">III. RIWAYAT PENUGASAN / PEKERJAAN DI ${settings.rs}</div>
+    <table>
+      <thead><tr><th>No</th><th>Jabatan</th><th>Sub Unit Kerja</th><th>TMT</th><th>Gaji & Tunjangan</th><th>Pejabat & No. SK</th><th>Tanggal</th></tr></thead>
+      <tbody>${parsePipeRows(d.riwayatKerja, 6)}</tbody>
+    </table>
+
+    <div class="drh-sec-title">IV. TANDA JASA / PENGHARGAAN</div>
+    <table>
+      <thead><tr><th>No</th><th>Nama Penghargaan</th><th>No. SK / Keputusan</th><th>Tanggal</th><th>Instansi Pemberi</th></tr></thead>
+      <tbody>${parsePipeRows(d.penghargaan, 4)}</tbody>
+    </table>
+
+    <div class="drh-sec-title">V. SURAT TANDA REGISTRASI (STR) DAN SURAT IZIN PRAKTEK PROFESI (SIPP)</div>
+    <table>
+      <thead><tr><th>No</th><th>Nama / Jenis / Profesi</th><th>Nomor</th><th>Masa Berlaku</th><th>Lokasi</th><th>Instansi Penerbit</th><th>Ket</th></tr></thead>
+      <tbody>${parsePipeRows(d.strSipp, 6)}</tbody>
+    </table>
+
+    <div class="drh-sec-title">VI. KETERANGAN KELUARGA</div>
+    <b>1. Isteri / Suami</b>
+    <table><thead><tr><th>No</th><th>Nama</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Tgl Nikah</th><th>Pekerjaan</th><th>Ket</th></tr></thead><tbody>${parsePipeRows(d.kelPasangan, 6)}</tbody></table>
+    <b>2. Anak</b>
+    <table><thead><tr><th>No</th><th>Nama</th><th>L/P</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Sekolah/Pekerjaan</th><th>Ket</th></tr></thead><tbody>${parsePipeRows(d.kelAnak, 6)}</tbody></table>
+    <b>3. Bapak dan Ibu Kandung</b>
+    <table><thead><tr><th>No</th><th>Nama</th><th>Tempat, Tgl Lahir</th><th>Pekerjaan</th><th>Ket</th></tr></thead><tbody>${parsePipeRows(d.kelOrtu, 4)}</tbody></table>
+    <b>4. Bapak dan Ibu Mertua</b>
+    <table><thead><tr><th>No</th><th>Nama</th><th>Tempat, Tgl Lahir</th><th>Pekerjaan</th><th>Ket</th></tr></thead><tbody>${parsePipeRows(d.kelMertua, 4)}</tbody></table>
+    <b>5. Saudara Kandung</b>
+    <table><thead><tr><th>No</th><th>Nama</th><th>L/P</th><th>Tempat, Tgl Lahir</th><th>Pekerjaan</th><th>Ket</th></tr></thead><tbody>${parsePipeRows(d.kelSaudara, 5)}</tbody></table>
+
+    <p style="margin-top:12px;">Demikian Daftar Riwayat Hidup ini saya buat dengan sesungguhnya dan apabila di kemudian hari terdapat keterangan yang tidak benar saya bersedia dituntut di muka pengadilan serta bersedia menerima segala tindakan yang diambil oleh Pemerintah.</p>
+    <div class="sign-block">
+      <div class="sign-box">
+        ${settings.kota}, ${formatTanggalIndo(todayStr())}<br>Yang Membuat,
+        <div class="sign-space"></div>
+        <b><u>${d.nama||'-'}</u></b>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleDrhPreviewMode() {
+  const form = document.getElementById('drhFormArea');
+  const prev = document.getElementById('drhPreviewArea');
+  const btn = document.getElementById('btnToggleDrhView');
+  if (prev.style.display === 'none') {
+    prev.innerHTML = buildDrhOfficialHtml(readDrhFromForm());
+    form.style.display = 'none'; prev.style.display = 'block';
+    btn.textContent = '✏️ Kembali ke Form';
+  } else {
+    form.style.display = 'block'; prev.style.display = 'none';
+    btn.textContent = '👁️ Pratinjau Resmi';
+  }
+}
+
+function printCurrentDrh() {
+  if (!canPrint()) return toast('Mode Tamu tidak diizinkan mencetak DRH.');
+  const sheet = document.getElementById('drhPrintSheet');
+  sheet.innerHTML = buildDrhOfficialHtml(readDrhFromForm());
+  document.body.classList.add('printing-drh');
+  window.print();
+  document.body.classList.remove('printing-drh');
+}
+
+function openGuestDrhAuth(preselectIdx) {
+  const bio = settings.biodata || [];
+  const sel = document.getElementById('guestDrhPick');
+  sel.innerHTML = bio.map((b, i) => `<option value="${i}">${b.name} (${b.jabatan||'-'})</option>`).join('');
+  if (typeof preselectIdx === 'number') sel.value = String(preselectIdx);
+  document.getElementById('guestDrhPassInput').value = '';
+  document.getElementById('guestDrhAuthErr').style.display = 'none';
+  document.getElementById('guestDrhAuthModal').classList.add('open');
+}
+
+function closeGuestDrhAuth() { document.getElementById('guestDrhAuthModal').classList.remove('open'); }
+
+function verifyGuestDrhAccess() {
+  const pass = (document.getElementById('guestDrhPassInput').value || '').trim();
+  const expected = settings.drhPassword || 'drh2026';
+  const errEl = document.getElementById('guestDrhAuthErr');
+  if (pass !== expected) {
+    errEl.textContent = '❌ Password DRH salah. Hubungi Kepala Ruangan.';
+    errEl.style.display = 'block';
+    return;
+  }
+  const idx = Number(document.getElementById('guestDrhPick').value);
+  closeGuestDrhAuth();
+  openDrhModal(idx, true);
 }
 
 // Preload voices for Web Speech API
