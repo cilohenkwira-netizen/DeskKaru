@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v17 — Master Ruangan & Bed, Login Superadmin Terpisah & Supervisor</title>
+<title>Desk Karu Ready v20 — Pengelompokan SMF (Internist, Bedah, Anak, Kebidanan, Syaraf, VIP 2 & VIP 3)</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -666,14 +666,9 @@
 <!-- ==================== LOGIN SCREEN (DESK KARU READY) ==================== -->
 <div id="lockScreen">
   <div class="lock-card">
-    <div class="lock-logo">DKR</div>
+    <div class="lock-logo" onclick="openHiddenSuperadminModal()" style="cursor:pointer; user-select:none;" title="Desk Karu Ready">DKR</div>
     <h1>Desk Karu Ready</h1>
     <p class="sub">Sistem Sensus Harian & Pelaporan Mutu Rawat Inap</p>
-
-    <div class="login-mode-tabs">
-      <button type="button" class="login-mode-btn active" id="lmBtnRoom" onclick="setLoginMode('room')">🏥 Login Ruangan</button>
-      <button type="button" class="login-mode-btn" id="lmBtnSA" onclick="setLoginMode('superadmin')">👑 Superadmin</button>
-    </div>
 
     <div class="form-group" id="loginRoomWrap">
       <label>Pilih Ruangan</label>
@@ -731,7 +726,7 @@
         <button class="tab-btn" id="nav-alat" onclick="switchTab('alat', this)">🔧 Kerusakan Alat</button>
         <button class="tab-btn" id="nav-karu" onclick="switchTab('karu', this)">📋 Karu Ready</button>
         <button class="tab-btn" id="nav-laporan" onclick="switchTab('laporan', this)">🖨️ Laporan Cetak</button>
-        <button class="tab-btn" id="nav-superadmin" onclick="switchTab('superadmin', this)" style="display:none;">🏛️ SDM (Cluster & Petugas)</button>
+        <button class="tab-btn" id="nav-superadmin" onclick="switchTab('superadmin', this)" style="display:none;">🏛️ SDM (SMF & Petugas)</button>
         <button class="tab-btn" id="nav-settings" onclick="switchTab('settings', this)">⚙️ Pengaturan</button>
         <button class="tab-btn" id="nav-supervisor" onclick="switchTab('supervisor', this)" style="display:none;">🛡️ Monitoring & Laporan Supervisor</button>
       </nav>
@@ -1331,7 +1326,7 @@
               <div class="sub-tabs" style="margin:0;">
                 <button class="sub-tab active" onclick="switchSaSub('rooms', this)">🏥 Master Ruangan & Bed</button>
                 <button class="sub-tab" onclick="switchSaSub('supervisors', this)">🛡️ User Supervisor</button>
-                <button class="sub-tab" onclick="switchSaSub('sdm', this)">🏛️ SDM (Cluster & Petugas)</button>
+                <button class="sub-tab" onclick="switchSaSub('sdm', this)">🏛️ SDM (SMF & Petugas)</button>
               </div>
             </div>
 
@@ -1346,20 +1341,19 @@
                 <div class="grid-3">
                   <div><label>Nama Ruangan</label><input id="mrName" placeholder="Contoh: Melati 1 / Bedah Pria" oninput="autoFillRoomCode()"></div>
                   <div><label>Kode Ruangan (Unik, tanpa spasi)</label><input id="mrCode" placeholder="Contoh: MELATI1"></div>
-                  <div><label>Cluster Ruangan</label>
+                  <div><label>SMF Ruangan</label>
                     <select id="mrCluster" onchange="onMrClusterChange()">
-                      <option value="Cluster IPD (Penyakit Dalam)">Cluster IPD (Penyakit Dalam)</option>
-                      <option value="Cluster Bedah">Cluster Bedah</option>
-                      <option value="Cluster Anak">Cluster Anak</option>
-                      <option value="Cluster Kebidanan / Obgyn">Cluster Kebidanan / Obgyn</option>
-                      <option value="Cluster Intensif (ICU/HCU/NICU)">Cluster Intensif (ICU/HCU/NICU)</option>
-                      <option value="Cluster Isolasi">Cluster Isolasi</option>
-                      <option value="Cluster VIP / Paviliun">Cluster VIP / Paviliun</option>
-                      <option value="Cluster Rawat Inap Umum">Cluster Rawat Inap Umum</option>
-                      <option value="__CUSTOM__">+ Ketik Cluster Baru...</option>
+                      <option value="SMF Internist">SMF Internist</option>
+                      <option value="SMF Bedah">SMF Bedah</option>
+                      <option value="SMF Anak">SMF Anak</option>
+                      <option value="SMF Kebidanan">SMF Kebidanan</option>
+                      <option value="SMF Syaraf">SMF Syaraf</option>
+                      <option value="VIP 2">VIP 2</option>
+                      <option value="VIP 3">VIP 3</option>
+                      <option value="__CUSTOM__">+ Ketik SMF Baru...</option>
                     </select>
                   </div>
-                  <div id="mrClusterCustomWrap" style="display:none;"><label>Nama Cluster Baru</label><input id="mrClusterCustom" placeholder="Contoh: Cluster Jantung"></div>
+                  <div id="mrClusterCustomWrap" style="display:none;"><label>Nama SMF Baru</label><input id="mrClusterCustom" placeholder="Contoh: SMF Jantung"></div>
                   <div><label>Nama Kepala Ruangan (Karu)</label><input id="mrKaru" placeholder="Nama lengkap & gelar Karu"></div>
                   <div><label>Password Login Karu</label><input id="mrKaruPass" value="3333" placeholder="Default: 3333"></div>
                   <div><label>Kapasitas Ruangan (Jumlah TT)</label><input type="number" id="mrTT" min="1" max="100" value="20" oninput="generateBedNamesPreview()"></div>
@@ -1396,7 +1390,7 @@
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>No</th><th>Kode & Nama Ruangan</th><th>Cluster</th><th>Kepala Ruangan (Karu)</th><th>Kapasitas & Contoh Bed</th><th>Jml Staff</th><th>Aksi</th></tr>
+                    <tr><th>No</th><th>Kode & Nama Ruangan</th><th>SMF</th><th>Kepala Ruangan (Karu)</th><th>Kapasitas & Contoh Bed</th><th>Jml Staff</th><th>Aksi</th></tr>
                   </thead>
                   <tbody id="saRoomsTbody"></tbody>
                 </table>
@@ -1424,7 +1418,7 @@
             <!-- SUB 3: SDM (CLUSTER & SEMUA PETUGAS) -->
             <div id="sa-sdm" class="sa-pane" style="display:none;">
               <div class="toolbar">
-                <div><label>Filter Cluster</label><select id="saFilterCluster" onchange="renderSuperadminCluster()"><option value="">Semua Cluster</option></select></div>
+                <div><label>Filter SMF</label><select id="saFilterCluster" onchange="renderSuperadminCluster()"><option value="">Semua SMF</option></select></div>
                 <div><label>Filter Ruangan</label><select id="saFilterRoom" onchange="renderSuperadminCluster()"><option value="">Semua Ruangan</option></select></div>
                 <div><label>Cari Nama Petugas</label><input id="saSearchName" oninput="renderSuperadminCluster()" placeholder="Ketik nama petugas..."></div>
                 <div><button class="btn btn-info" onclick="refreshAllRoomsFromSheets()">🔄 Sinkron Semua Ruangan</button></div>
@@ -1436,6 +1430,80 @@
 
         <!-- ==================== TAB 8: PENGATURAN (AKUN USERNAME TERPISAH DARI BIODATA) ==================== -->
         <section id="tab-settings" class="tab-panel">
+          <!-- FORM KHUSUS PENGISIAN DATA RUANGAN BARU (SETARA FITUR MANGGIS 3) -->
+          <div class="card" id="settingsNewRoomCard" style="border-color:#38bdf8;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <div>
+                <h2 id="setNrFormTitle" style="margin:0; color:#7dd3fc;">🏥 Form Pengisian Data Ruangan Baru (Setara Manggis 3)</h2>
+                <small style="color:var(--muted);">Isi data ruangan baru lengkap dengan Kepala Ruangan, Katim 1 & 2, Staff, Kapasitas TT, dan Penamaan Bed.</small>
+              </div>
+              <button type="button" class="btn btn-xs" onclick="resetSetRoomForm()">🧹 Reset Form Baru</button>
+            </div>
+            <input type="hidden" id="snEditCode">
+            <div class="grid-3">
+              <div><label>Nama Ruangan</label><input id="snName" placeholder="Contoh: Manggis 4 / Melati 1" oninput="autoFillSetRoomCode()"></div>
+              <div><label>Kode Ruangan (Unik, tanpa spasi)</label><input id="snCode" placeholder="Contoh: MANGGIS4"></div>
+              <div><label>SMF Ruangan</label>
+                <select id="snCluster" onchange="onSnClusterChange()">
+                  <option value="SMF Internist">SMF Internist</option>
+                  <option value="SMF Bedah">SMF Bedah</option>
+                  <option value="SMF Anak">SMF Anak</option>
+                  <option value="SMF Kebidanan">SMF Kebidanan</option>
+                  <option value="SMF Syaraf">SMF Syaraf</option>
+                  <option value="VIP 2">VIP 2</option>
+                  <option value="VIP 3">VIP 3</option>
+                  <option value="__CUSTOM__">+ Ketik SMF Baru...</option>
+                </select>
+              </div>
+              <div id="snClusterCustomWrap" style="display:none;"><label>Nama SMF Baru</label><input id="snClusterCustom" placeholder="Contoh: SMF Jantung"></div>
+              <div><label>Nama Kepala Ruangan (Karu)</label><input id="snKaru" placeholder="Nama lengkap & gelar Karu"></div>
+              <div><label>NIP Kepala Ruangan</label><input id="snKaruNip" placeholder="NIP Karu (opsional)"></div>
+              <div><label>SIPP Kepala Ruangan</label><input id="snKaruSipp" placeholder="No. SIPP Karu (opsional)"></div>
+              <div><label>Nama Katim 1</label><input id="snKatim1" placeholder="Nama lengkap & gelar Katim 1"></div>
+              <div><label>Nama Katim 2</label><input id="snKatim2" placeholder="Nama lengkap & gelar Katim 2"></div>
+              <div><label>Password Login Karu / Katim</label><input id="snKaruPass" value="3333" placeholder="Default: 3333"></div>
+              <div><label>Nama Admin Ruangan (Opsional)</label><input id="snAdminStaff" placeholder="Nama Admin Ruangan"></div>
+              <div><label>Nama Pramubakti (Opsional)</label><input id="snPramubakti" placeholder="Nama Pramubakti"></div>
+              <div><label>Kelas Perawatan</label><input id="snKelas" value="I, II, III / Titipan" placeholder="I, II, III / Titipan"></div>
+              <div><label>Kapasitas Ruangan (Jumlah TT)</label><input type="number" id="snTT" min="1" max="100" value="20" oninput="generateSnBedPreview()"></div>
+              <div><label>Format Penamaan Bed</label>
+                <select id="snBedPattern" onchange="generateSnBedPreview()">
+                  <option value="ISOLASI_AB">Kamar 1 (ISOLASI), Kamar 2 Bed A, 2 Bed B, ...</option>
+                  <option value="KAMAR_AB">Kamar 1 Bed A, Kamar 1 Bed B, ...</option>
+                  <option value="AB">1A, 1B, 2A, 2B, ...</option>
+                  <option value="ANGKA">Bed 1, Bed 2, Bed 3, ...</option>
+                  <option value="CUSTOM">Custom (Edit Manual di Bawah)</option>
+                </select>
+              </div>
+              <div><label>Jumlah Bed Isolasi</label><input type="number" id="snIsoCount" min="0" max="20" value="1" oninput="generateSnBedPreview()"></div>
+            </div>
+
+            <div class="grid-2" style="margin-top:10px;">
+              <div>
+                <label>Daftar Nama Staff Perawat Pelaksana (1 baris = 1 nama, password otomatis 1234)</label>
+                <textarea id="snPerawatList" style="min-height:110px;" placeholder="Ns. Rina Marlina, S.Kep&#10;Yogi Pratama, A.Md.Kep&#10;Dewi Anggraeni, S.Kep., Ners"></textarea>
+              </div>
+              <div>
+                <label>Daftar Penamaan Bed Ruangan (1 baris = 1 bed — otomatis dibuat, bisa diedit)</label>
+                <textarea id="snBedList" style="min-height:110px;" placeholder="Kamar 1 (ISOLASI)&#10;Kamar 2 Bed A&#10;Kamar 2 Bed B"></textarea>
+              </div>
+            </div>
+
+            <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-gold" onclick="saveSettingsRoomForm()">💾 Simpan Data Ruangan & Sinkronkan</button>
+              <button class="btn btn-info" onclick="renderSettingsRoomsTable()">🔄 Muat Ulang Daftar Ruangan</button>
+            </div>
+
+            <div class="table-wrap" style="margin-top:14px;">
+              <table>
+                <thead>
+                  <tr><th>No</th><th>Kode & Nama Ruangan</th><th>SMF</th><th>Karu & Katim</th><th>Kapasitas & Bed</th><th>Jml SDM</th><th>Aksi</th></tr>
+                </thead>
+                <tbody id="setRoomsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
           <div class="card" style="border-color:var(--gold);">
             <h2>🔑 Manajemen Akun Login & Akses — <span id="userRoomBadge">MANGGIS 3</span></h2>
             <p style="font-size:12px; color:var(--muted); margin-top:0;">
@@ -1493,7 +1561,7 @@
               <div class="grid-2">
                 <div><label>Nama Rumah Sakit</label><input id="setRS"></div>
                 <div><label>Nama Ruangan</label><input id="setRuangan"></div>
-                <div><label>Cluster Ruangan</label><input id="setCluster" list="dlCluster" placeholder="Cluster Penyakit Dalam"></div>
+                <div><label>SMF Ruangan</label><input id="setCluster" list="dlCluster" placeholder="SMF Internist"></div>
                 <div><label>Kelas Perawatan</label><input id="setKelas"></div>
                 <div><label>Jumlah Tempat Tidur (TT)</label><input type="number" id="setTT" min="1"></div>
                 <div><label>Jumlah Pasien Awal Bulan</label><input type="number" id="setAwal" min="0"></div>
@@ -1715,10 +1783,13 @@
 <datalist id="dlMutu"></datalist>
 <datalist id="dlBiodataNames"></datalist>
 <datalist id="dlCluster">
-  <option value="Cluster Penyakit Dalam (Internist)">
-  <option value="Cluster Anak & Kebidanan">
-  <option value="Cluster Bedah & Intensif">
-  <option value="Cluster Rawat Inap Umum">
+  <option value="SMF Internist">
+  <option value="SMF Bedah">
+  <option value="SMF Anak">
+  <option value="SMF Kebidanan">
+  <option value="SMF Syaraf">
+  <option value="VIP 2">
+  <option value="VIP 3">
 </datalist>
 <datalist id="dlKota"><option value="Cianjur"><option value="Bandung"><option value="Sukabumi"><option value="Bogor"><option value="Jakarta"><option value="Garut"><option value="Tasikmalaya"></datalist>
 <datalist id="dlJurusan"><option value="Keperawatan"><option value="Profesi Ners"><option value="Kebidanan"><option value="IPA"><option value="IPS"><option value="Kesehatan Masyarakat"><option value="Manajemen"><option value="Administrasi"></datalist>
@@ -1729,7 +1800,11 @@
 <datalist id="dlJabatanDrh"><option value="Kepala Ruangan (Karu)"><option value="Katim 1"><option value="Katim 2"><option value="Perawat Pelaksana"><option value="Admin Ruangan"><option value="Pramubakti"></datalist>
 <datalist id="dlSupervisors"></datalist>
 <datalist id="dlRuang">
-  <option value="IGD"><option value="ICU"><option value="HCU"><option value="MANGGIS 1"><option value="MANGGIS 2"><option value="MANGGIS 3"><option value="ALPUKAT">
+  <option value="IGD"><option value="ICU"><option value="HCU">
+  <option value="MANGGIS 1"><option value="MANGGIS 2"><option value="MANGGIS 3"><option value="ALPUKAT">
+  <option value="ARBEN 1"><option value="ARBEN 2"><option value="ARBEN 3">
+  <option value="SAMOLO 1"><option value="SAMOLO 2"><option value="SAMOLO 3">
+  <option value="AROMANIS 1"><option value="AROMANIS 2"><option value="ANGGUR">
 </datalist>
 
 
@@ -2016,6 +2091,23 @@
 </div>
 
 
+
+<!-- MODAL RAHASIA SUPERADMIN (KLIK LOGO DKR — HANYA PASSWORD SAJA) -->
+<div id="saSecretModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:340px; border-color:var(--gold);">
+    <div class="modal-head" style="margin-bottom:10px;">
+      <h3 style="font-size:15px;">🔐 Akses Khusus</h3>
+      <button class="btn btn-sm btn-danger" onclick="closeHiddenSuperadminModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="saSecretPass" placeholder="Masukkan password..." onkeydown="if(event.key==='Enter') doHiddenSuperadminLogin()">
+    </div>
+    <div id="saSecretErr" style="color:#f87171; font-size:12px; margin-bottom:8px; display:none;"></div>
+    <button class="btn btn-gold btn-full" onclick="doHiddenSuperadminLogin()">🔓 Masuk</button>
+  </div>
+</div>
+
 <!-- MODAL LOGIN SUPERVISOR -->
 <div id="supLoginModal" class="modal-backdrop">
   <div class="modal-box" style="max-width:420px; border-color:#38bdf8;">
@@ -2079,7 +2171,19 @@
 <script>
 const GLOBAL_URL_KEY = 'sim_sensus_global_sheets_url';
 const KNOWN_ROOMS_KEY = 'desk_karu_known_rooms';
-const SERVER_ROOM_PINS = { MANGGIS3: '3333', MANGGIS1: '1111', MANGGIS2: '2222', ALPUKAT: '4444' };
+const DELETED_ROOMS_KEY = 'desk_karu_deleted_rooms';
+const DEFAULT_BASE_ROOMS = [
+  'MANGGIS3', 'MANGGIS1', 'MANGGIS2', 'ALPUKAT',
+  'ARBEN1', 'ARBEN2', 'ARBEN3',
+  'SAMOLO1', 'SAMOLO2', 'SAMOLO3',
+  'AROMANIS1', 'AROMANIS2', 'ANGGUR'
+];
+const SERVER_ROOM_PINS = {
+  MANGGIS3: '3333', MANGGIS1: '1111', MANGGIS2: '2222', ALPUKAT: '4444',
+  ARBEN1: '5111', ARBEN2: '5222', ARBEN3: '5333',
+  SAMOLO1: '6111', SAMOLO2: '6222', SAMOLO3: '6333',
+  AROMANIS1: '7111', AROMANIS2: '7222', ANGGUR: '8111'
+};
 
 // DAFTAR BED KHUSUS MANGGIS 3 (21 TT: Kamar 1 ISOLASI + Kamar 2A..11B)
 const MANGGIS3_BEDS = [
@@ -2133,15 +2237,28 @@ function getGlobalSheetsUrl() {
   return DEFAULT_ONLINE_JSON_URL;
 }
 
+function getDeletedRooms() {
+  try {
+    const arr = JSON.parse(safeGet(DELETED_ROOMS_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
 function getKnownRooms() {
-  const base = ['MANGGIS3', 'MANGGIS1', 'MANGGIS2', 'ALPUKAT'];
-  try { return Array.from(new Set([...base, ...JSON.parse(safeGet(KNOWN_ROOMS_KEY) || '[]')])); }
-  catch { return base; }
+  const deleted = new Set(getDeletedRooms());
+  let saved = [];
+  try { saved = JSON.parse(safeGet(KNOWN_ROOMS_KEY) || '[]'); } catch { saved = []; }
+  const merged = Array.from(new Set([...DEFAULT_BASE_ROOMS, ...(Array.isArray(saved) ? saved : [])]))
+    .filter(r => !deleted.has(r));
+  return merged.length ? merged : ['MANGGIS3'];
 }
 function registerKnownRoom(roomId) {
   if (!roomId) return;
-  const list = getKnownRooms();
-  if (!list.includes(roomId)) { list.push(roomId); safeSet(KNOWN_ROOMS_KEY, JSON.stringify(list)); }
+  // Jika sebelumnya pernah dihapus, kembalikan dari daftar terhapus
+  const del = getDeletedRooms().filter(r => r !== roomId);
+  safeSet(DELETED_ROOMS_KEY, JSON.stringify(del));
+  let saved = [];
+  try { saved = JSON.parse(safeGet(KNOWN_ROOMS_KEY) || '[]'); } catch { saved = []; }
+  if (!saved.includes(roomId)) { saved.push(roomId); safeSet(KNOWN_ROOMS_KEY, JSON.stringify(saved)); }
 }
 
 function todayStr() {
@@ -2234,21 +2351,220 @@ function getDefaultSettingsForRoom(roomId) {
     const users = [
       { name: 'INDRA PERMADI SASTRANEGARA, S.Kep., Ners', pass: '3333', role: 'admin' },
       { name: 'LILIS ROHANAH, S.Kep., Ners', pass: '3333', role: 'katim' },
-      { name: 'NENENG NURAENI, S.Kep., Ners', pass: '3333', role: 'admin' },
+      { name: 'NENENG NURAENI, S.Kep., Ners', pass: '3333', role: 'katim' },
       ...bio.slice(3, 15).map(b => ({ name: b.name, pass: '1234', role: 'user' }))
     ];
     return {
-      rs: 'RSUD SAYANG KABUPATEN CIANJUR', ruangan: 'MANGGIS 3', cluster: 'Cluster Penyakit Dalam (Internist)',
+      rs: 'RSUD SAYANG KABUPATEN CIANJUR', ruangan: 'MANGGIS 3', cluster: 'SMF Internist',
       kelas: 'I, II, III / Titipan', tt: 21, pasienAwal: 11, kota: 'Cianjur',
       karu: 'INDRA PERMADI SASTRANEGARA, S.Kep., Ners', nip: '19771204 200701 1 007', sipp: '503/630/SIPP/DPMPTSP/2022',
+      customBeds: [...MANGGIS3_BEDS],
       autoSync: true, serverPin: '3333', users, biodata: bio,
       diklat: ['BTCLS | Sudah ada yang expired dan belum memiliki pelatihan tersebut'],
       master: baseMaster, rbac: baseRbac
     };
   }
 
-  const clusterDefault = roomId === 'ALPUKAT' ? 'Cluster Anak & Kebidanan'
-    : (roomId.startsWith('MANGGIS') ? 'Cluster Penyakit Dalam (Internist)' : 'Cluster Rawat Inap Umum');
+  if (roomId === 'MANGGIS1') {
+    const beds1 = [
+      'Kamar 1 (ISOLASI)', 'Kamar 2 (ISOLASI)',
+      'Kamar 3 Bed A', 'Kamar 3 Bed B',
+      'Kamar 4 Bed A', 'Kamar 4 Bed B',
+      'Kamar 5 Bed A', 'Kamar 5 Bed B',
+      'Kamar 6 Bed A', 'Kamar 6 Bed B',
+      'Kamar 7 Bed A', 'Kamar 7 Bed B',
+      'Kamar 8 Bed A', 'Kamar 8 Bed B',
+      'Kamar 9 Bed A', 'Kamar 9 Bed B',
+      'Kamar 10 Bed A', 'Kamar 10 Bed B',
+      'Kamar 11 Bed A', 'Kamar 11 Bed B'
+    ];
+    const bio1 = [
+      makeBio('H. DEDI SUPRIADI, S.Kep., Ners', 'Kepala Ruangan (Karu)', { ktp: '3203011205780001', str: '130152118-0912011 (Seumur Hidup)', sipp: '503/412/SIPP/DPMPTSP/2023', pelatihan: 'BTCLS, Manajemen Bangsal, PPI', mutasi: 'IGD (2015-2020), Manggis 1 (2020-sekarang)' }),
+      makeBio('AI SITI FATIMAH, S.Kep., Ners', 'Katim 1', { str: '130152119-0811022 (Seumur Hidup)', sipp: '503/415/SIPP/DPMPTSP/2023', pelatihan: 'BTCLS, BHD', mutasi: 'Manggis 1 (Aktif)' }),
+      makeBio('ASEP HERMAWAN, S.Kep., Ners', 'Katim 2', { str: '130152120-0710033 (Seumur Hidup)', sipp: '503/418/SIPP/DPMPTSP/2023', pelatihan: 'BTCLS, Patient Safety', mutasi: 'Manggis 1 (Aktif)' }),
+      makeBio('RINA MARLINA, A.Md.Kep', 'Perawat Pelaksana', { pelatihan: 'BTCLS, PPI' }),
+      makeBio('YOGI PRATAMA, S.Kep., Ners', 'Perawat Pelaksana', { pelatihan: 'BTCLS' }),
+      makeBio('DEWI ANGGRAENI, A.Md.Kep', 'Perawat Pelaksana', { pelatihan: 'BHD, PPI' }),
+      makeBio('FAJAR NUGRAHA, S.Kep', 'Perawat Pelaksana', { pelatihan: 'BTCLS' }),
+      makeBio('SITI NURHALIZA, A.Md.Kep', 'Perawat Pelaksana', { pelatihan: 'BHD' }),
+      makeBio('RIKI RAMDANI, S.Kep., Ners', 'Perawat Pelaksana', { pelatihan: 'BTCLS, K3RS' }),
+      makeBio('NENG WULAN SARI, A.Md.Kep', 'Perawat Pelaksana', { pelatihan: 'PPI' }),
+      makeBio('DIKI SETIAWAN, S.Kep', 'Perawat Pelaksana', { pelatihan: 'BTCLS' }),
+      makeBio('FITRIANI LESTARI, S.Kep., Ners', 'Perawat Pelaksana', { pelatihan: 'BTCLS, BHD' }),
+      makeBio('AGUNG MAULANA, A.Md.Kep', 'Perawat Pelaksana', { pelatihan: 'BHD' }),
+      makeBio('RANI KARTIKA, A.Md', 'Admin Ruangan', { pelatihan: 'Administrasi ERM' }),
+      makeBio('UJANG SURYANA', 'Pramubakti', { pelatihan: 'PPI Dasar, K3RS' })
+    ];
+    const users1 = [
+      { name: 'H. DEDI SUPRIADI, S.Kep., Ners', pass: '3333', role: 'admin' },
+      { name: 'AI SITI FATIMAH, S.Kep., Ners', pass: '3333', role: 'katim' },
+      { name: 'ASEP HERMAWAN, S.Kep., Ners', pass: '3333', role: 'katim' },
+      ...bio1.slice(3, 14).map(b => ({ name: b.name, pass: '1234', role: 'user' }))
+    ];
+    return {
+      rs: 'RSUD SAYANG KABUPATEN CIANJUR', ruangan: 'MANGGIS 1', cluster: 'SMF Internist',
+      kelas: 'I, II, III / Titipan', tt: 20, pasienAwal: 8, kota: 'Cianjur',
+      karu: 'H. DEDI SUPRIADI, S.Kep., Ners', nip: '19780512 200604 1 009', sipp: '503/412/SIPP/DPMPTSP/2023',
+      customBeds: beds1,
+      autoSync: true, serverPin: '1111', users: users1, biodata: bio1,
+      diklat: ['BTCLS | Pembaruan sertifikat perawat pelaksana Manggis 1'],
+      master: baseMaster, rbac: baseRbac
+    };
+  }
+
+  if (roomId === 'MANGGIS2') {
+    const beds2 = [
+      'Kamar 1 (ISOLASI)',
+      'Kamar 2 Bed A', 'Kamar 2 Bed B',
+      'Kamar 3 Bed A', 'Kamar 3 Bed B',
+      'Kamar 4 Bed A', 'Kamar 4 Bed B',
+      'Kamar 5 Bed A', 'Kamar 5 Bed B',
+      'Kamar 6 Bed A', 'Kamar 6 Bed B',
+      'Kamar 7 Bed A', 'Kamar 7 Bed B',
+      'Kamar 8 Bed A', 'Kamar 8 Bed B',
+      'Kamar 9 Bed A', 'Kamar 9 Bed B',
+      'Kamar 10 Bed A', 'Kamar 10 Bed B',
+      'Kamar 11 Bed A'
+    ];
+    const bio2 = [
+      makeBio('HJ. YUYUN YUNINGSIH, S.Kep., Ners', 'Kepala Ruangan (Karu)', { ktp: '3203015408790002', str: '130152117-0721044 (Seumur Hidup)', sipp: '503/519/SIPP/DPMPTSP/2023', pelatihan: 'BTCLS, Manajemen Bangsal, Patient Safety', mutasi: 'Manggis 2 (2019-sekarang)' }),
+      makeBio('CECEP HIDAYAT, S.Kep., Ners', 'Katim 1', { str: '130152118-0812055 (Seumur Hidup)', sipp: '503/521/SIPP/DPMPTSP/2023', pelatihan: 'BTCLS, PPI', mutasi: 'Manggis 2 (Aktif)' }),
+      makeBio('ELIS SURYANI, S.Kep., Ners', 'Katim 2', { str: '130152119-0913066 (Seumur Hidup)', sipp: '503/525/SIPP/DPMPTSP/2023', pelatihan: 'BTCLS, BHD', mutasi: 'Manggis 2 (Aktif)' }),
+      makeBio('IMAS MASITOH, A.Md.Kep', 'Perawat Pelaksana', { pelatihan: 'BTCLS' }),
+      makeBio('RANDI KURNIAWAN, S.Kep., Ners', 'Perawat Pelaksana', { pelatihan: 'BTCLS, PPI' }),
+      makeBio('LINA HERLINA, A.Md.Kep', 'Perawat Pelaksana', { pelatihan: 'BHD' }),
+      makeBio('TEDI GUNAWAN, S.Kep', 'Perawat Pelaksana', { pelatihan: 'BTCLS' }),
+      makeBio('NIA KURNIATI, S.Kep., Ners', 'Perawat Pelaksana', { pelatihan: 'BTCLS, Komunikasi Efektif' }),
+      makeBio('ILHAM FAUZI, A.Md.Kep', 'Perawat Pelaksana', { pelatihan: 'BHD, PPI' }),
+      makeBio('SINTA PUSPITA, S.Kep., Ners', 'Perawat Pelaksana', { pelatihan: 'BTCLS' }),
+      makeBio('ARIF HIDAYATULLOH, A.Md.Kep', 'Perawat Pelaksana', { pelatihan: 'BHD' }),
+      makeBio('MELINDA PUTRI, S.Kep., Ners', 'Perawat Pelaksana', { pelatihan: 'BTCLS' }),
+      makeBio('REZA PAHLEVI, A.Md.Kep', 'Perawat Pelaksana', { pelatihan: 'BTCLS, K3RS' }),
+      makeBio('DINA NOVITA, S.E', 'Admin Ruangan', { pelatihan: 'Administrasi ERM' }),
+      makeBio('ASEP DADANG', 'Pramubakti', { pelatihan: 'PPI Dasar' })
+    ];
+    const users2 = [
+      { name: 'HJ. YUYUN YUNINGSIH, S.Kep., Ners', pass: '3333', role: 'admin' },
+      { name: 'CECEP HIDAYAT, S.Kep., Ners', pass: '3333', role: 'katim' },
+      { name: 'ELIS SURYANI, S.Kep., Ners', pass: '3333', role: 'katim' },
+      ...bio2.slice(3, 14).map(b => ({ name: b.name, pass: '1234', role: 'user' }))
+    ];
+    return {
+      rs: 'RSUD SAYANG KABUPATEN CIANJUR', ruangan: 'MANGGIS 2', cluster: 'SMF Internist',
+      kelas: 'I, II, III / Titipan', tt: 20, pasienAwal: 9, kota: 'Cianjur',
+      karu: 'HJ. YUYUN YUNINGSIH, S.Kep., Ners', nip: '19790814 200701 2 011', sipp: '503/519/SIPP/DPMPTSP/2023',
+      customBeds: beds2,
+      autoSync: true, serverPin: '2222', users: users2, biodata: bio2,
+      diklat: ['BTCLS | Pengembangan kompetensi perawat Manggis 2'],
+      master: baseMaster, rbac: baseRbac
+    };
+  }
+
+  const PRESET_ROOMS_SPEC = {
+    ARBEN1: {
+      ruangan: 'ARBEN 1', cluster: 'SMF Bedah', kelas: 'I, II, III / Titipan', tt: 18, awal: 7,
+      karu: 'H. RAHMAT HIDAYAT, S.Kep., Ners', nip: '19760318 200501 1 006', sipp: '503/211/SIPP/DPMPTSP/2023',
+      katim1: 'YUNIARTI, S.Kep., Ners', katim2: 'HERI SETIAWAN, S.Kep., Ners',
+      perawat: ['RENDI SAPUTRA, A.Md.Kep','NENG LIA AMELIA, S.Kep., Ners','GALIH PRATAMA, A.Md.Kep','SITI MARYAM, S.Kep','ANDRI WIJAYA, A.Md.Kep','PUTRI RAHMA, S.Kep., Ners','DANI RAMDANI, A.Md.Kep','TIKA KARTIKA, S.Kep'],
+      admin: 'RISA NURAINI, A.Md', pramubakti: 'DEDE SUPRIATNA',
+      beds: ['Kamar 1 (ISOLASI)','Kamar 2 Bed A','Kamar 2 Bed B','Kamar 3 Bed A','Kamar 3 Bed B','Kamar 4 Bed A','Kamar 4 Bed B','Kamar 5 Bed A','Kamar 5 Bed B','Kamar 6 Bed A','Kamar 6 Bed B','Kamar 7 Bed A','Kamar 7 Bed B','Kamar 8 Bed A','Kamar 8 Bed B','Kamar 9 Bed A','Kamar 9 Bed B','Kamar 10 Bed A']
+    },
+    ARBEN2: {
+      ruangan: 'ARBEN 2', cluster: 'SMF Bedah', kelas: 'I, II, III / Titipan', tt: 20, awal: 9,
+      karu: 'NENENG SURYATI, S.Kep., Ners', nip: '19790922 200604 2 008', sipp: '503/214/SIPP/DPMPTSP/2023',
+      katim1: 'HENDRA GUNAWAN, S.Kep., Ners', katim2: 'RINA YULIANA, S.Kep., Ners',
+      perawat: ['M. FAUZAN, A.Md.Kep','INTAN PERMATASARI, S.Kep., Ners','EKO PRASETYO, A.Md.Kep','DINA MARLINA, S.Kep','RIZKY MAULANA, A.Md.Kep','WIDA WIDIAWATI, S.Kep., Ners','SANDI PERMANA, A.Md.Kep','ANI ANGGRAENI, S.Kep'],
+      admin: 'LUTFIA ZAHRA, A.Md', pramubakti: 'MAMAN SULAEMAN',
+      beds: ['Kamar 1 Bed A','Kamar 1 Bed B','Kamar 2 Bed A','Kamar 2 Bed B','Kamar 3 Bed A','Kamar 3 Bed B','Kamar 4 Bed A','Kamar 4 Bed B','Kamar 5 Bed A','Kamar 5 Bed B','Kamar 6 Bed A','Kamar 6 Bed B','Kamar 7 Bed A','Kamar 7 Bed B','Kamar 8 Bed A','Kamar 8 Bed B','Kamar 9 Bed A','Kamar 9 Bed B','Kamar 10 Bed A','Kamar 10 Bed B']
+    },
+    ARBEN3: {
+      ruangan: 'ARBEN 3', cluster: 'SMF Bedah', kelas: 'II, III / Titipan', tt: 16, awal: 6,
+      karu: 'DENI KURNIAWAN, S.Kep., Ners', nip: '19810410 200801 1 004', sipp: '503/219/SIPP/DPMPTSP/2023',
+      katim1: 'SITI PATIMAH, S.Kep., Ners', katim2: 'AGUS SALIM, S.Kep., Ners',
+      perawat: ['YUSUP BAHTIAR, A.Md.Kep','NENG RESTI, S.Kep., Ners','FIRMANSYAH, A.Md.Kep','MIRA PUSPITA, S.Kep','ADITYA NUGRAHA, A.Md.Kep','SUSI SUSANTI, S.Kep., Ners','IRFAN HAKIM, A.Md.Kep'],
+      admin: 'NIDA KHOERUNNISA', pramubakti: 'TATANG HIDAYAT',
+      beds: Array.from({length: 16}, (_, i) => `Bed ${i + 1}`)
+    },
+    SAMOLO1: {
+      ruangan: 'SAMOLO 1', cluster: 'SMF Syaraf', kelas: 'I, II, III', tt: 20, awal: 10,
+      karu: 'HJ. TATI HARTATI, S.Kep., Ners', nip: '19751105 200401 2 003', sipp: '503/301/SIPP/DPMPTSP/2023',
+      katim1: 'DADAN RAMDANI, S.Kep., Ners', katim2: 'ETI ROHAETI, S.Kep., Ners',
+      perawat: ['ALDI SAPUTRA, A.Md.Kep','RANI OKTAVIANI, S.Kep., Ners','NUGROHO AJI, A.Md.Kep','FITRI HANDAYANI, S.Kep','BIMA SAKTI, A.Md.Kep','LULU LUTFIAH, S.Kep., Ners','RIDWAN KAMIL, A.Md.Kep','TIARA ANDINI, S.Kep'],
+      admin: 'SARI DEWI, A.Md', pramubakti: 'CECEP SURYADI',
+      beds: ['1A','1B','2A','2B','3A','3B','4A','4B','5A','5B','6A','6B','7A','7B','8A','8B','9A','9B','10A','10B']
+    },
+    SAMOLO2: {
+      ruangan: 'SAMOLO 2', cluster: 'SMF Syaraf', kelas: 'I, II, III', tt: 18, awal: 8,
+      karu: 'USEP SAEPUDIN, S.Kep., Ners', nip: '19780719 200604 1 012', sipp: '503/308/SIPP/DPMPTSP/2023',
+      katim1: 'NINA HERLINA, S.Kep., Ners', katim2: 'WAHYU HIDAYAT, S.Kep., Ners',
+      perawat: ['IKBAL MAULANA, A.Md.Kep','DEVI KARTIKA, S.Kep., Ners','ANGGA PRATAMA, A.Md.Kep','SRI WAHYUNI, S.Kep','ZAKI MUBAROK, A.Md.Kep','CITRA LESTARI, S.Kep., Ners','REZA FAHMI, A.Md.Kep'],
+      admin: 'YULIA RAHMA, A.Md', pramubakti: 'ASEP ROJALI',
+      beds: ['Kamar 1 (ISOLASI)','Kamar 2 Bed A','Kamar 2 Bed B','Kamar 3 Bed A','Kamar 3 Bed B','Kamar 4 Bed A','Kamar 4 Bed B','Kamar 5 Bed A','Kamar 5 Bed B','Kamar 6 Bed A','Kamar 6 Bed B','Kamar 7 Bed A','Kamar 7 Bed B','Kamar 8 Bed A','Kamar 8 Bed B','Kamar 9 Bed A','Kamar 9 Bed B','Kamar 10 Bed A']
+    },
+    SAMOLO3: {
+      ruangan: 'SAMOLO 3', cluster: 'SMF Internist', kelas: 'II, III / Titipan', tt: 20, awal: 9,
+      karu: 'LILIS KOMALASARI, S.Kep., Ners', nip: '19800214 200701 2 015', sipp: '503/315/SIPP/DPMPTSP/2023',
+      katim1: 'BAMBANG IRAWAN, S.Kep., Ners', katim2: 'YETI SUMIATI, S.Kep., Ners',
+      perawat: ['DIMAS PRATAMA, A.Md.Kep','NENG SITI AISYAH, S.Kep., Ners','GILANG RAMADHAN, A.Md.Kep','MEGAWATI, S.Kep','HAFIZH ANSHARI, A.Md.Kep','VINA MELINDA, S.Kep., Ners','ROBI DARWIS, A.Md.Kep','SALSA NABILA, S.Kep'],
+      admin: 'PUTRI UTAMI, A.Md', pramubakti: 'ENDANG KUSMANA',
+      beds: ['Kamar 1 Bed A','Kamar 1 Bed B','Kamar 2 Bed A','Kamar 2 Bed B','Kamar 3 Bed A','Kamar 3 Bed B','Kamar 4 Bed A','Kamar 4 Bed B','Kamar 5 Bed A','Kamar 5 Bed B','Kamar 6 Bed A','Kamar 6 Bed B','Kamar 7 Bed A','Kamar 7 Bed B','Kamar 8 Bed A','Kamar 8 Bed B','Kamar 9 Bed A','Kamar 9 Bed B','Kamar 10 Bed A','Kamar 10 Bed B']
+    },
+    AROMANIS1: {
+      ruangan: 'AROMANIS 1', cluster: 'SMF Kebidanan', kelas: 'I, II, III', tt: 16, awal: 6,
+      karu: 'BD. HJ. SITI ROHMAH, S.Tr.Keb', nip: '19770611 200501 2 009', sipp: '503/701/SIPB/DPMPTSP/2023',
+      katim1: 'BD. RINA KURNIASIH, S.Tr.Keb', katim2: 'BD. NENG ELA, S.Tr.Keb',
+      perawat: ['BD. SITI AMINAH, A.Md.Keb','BD. DEWI SARTIKA, A.Md.Keb','BD. LESTARI PUTRI, S.Tr.Keb','BD. ANISA FITRI, A.Md.Keb','BD. NURUL HIDAYAH, A.Md.Keb','BD. WIDYA ASTUTI, S.Tr.Keb','BD. TIA MONICA, A.Md.Keb'],
+      admin: 'NENG RESA, A.Md', pramubakti: 'IMAS KARTINI',
+      beds: ['Kamar 1 (ISOLASI)','Kamar 2 Bed A','Kamar 2 Bed B','Kamar 3 Bed A','Kamar 3 Bed B','Kamar 4 Bed A','Kamar 4 Bed B','Kamar 5 Bed A','Kamar 5 Bed B','Kamar 6 Bed A','Kamar 6 Bed B','Kamar 7 Bed A','Kamar 7 Bed B','Kamar 8 Bed A','Kamar 8 Bed B','Kamar 9 Bed A']
+    },
+    AROMANIS2: {
+      ruangan: 'AROMANIS 2', cluster: 'SMF Kebidanan', kelas: 'I, II, III', tt: 18, awal: 7,
+      karu: 'BD. YANI MARYANI, S.Tr.Keb', nip: '19791025 200604 2 014', sipp: '503/712/SIPB/DPMPTSP/2023',
+      katim1: 'BD. IIS AISYAH, S.Tr.Keb', katim2: 'BD. MELI MELIANA, S.Tr.Keb',
+      perawat: ['BD. RIKA AMALIA, A.Md.Keb','BD. DHEA ANANDA, A.Md.Keb','BD. SYIFA FAUZIAH, S.Tr.Keb','BD. NADIA PUTRI, A.Md.Keb','BD. GITA GUSNITA, A.Md.Keb','BD. ERNA WATI, S.Tr.Keb','BD. SELA MARSELA, A.Md.Keb'],
+      admin: 'INTAN SARI, A.Md', pramubakti: 'YAYAH ROKAYAH',
+      beds: ['1A','1B','2A','2B','3A','3B','4A','4B','5A','5B','6A','6B','7A','7B','8A','8B','9A','9B']
+    },
+    ANGGUR: {
+      ruangan: 'ANGGUR', cluster: 'VIP 2', kelas: 'VIP, VVIP', tt: 12, awal: 5,
+      karu: 'NS. RIKA PUSPITASARI, S.Kep., Ners', nip: '19820117 200801 2 007', sipp: '503/805/SIPP/DPMPTSP/2023',
+      katim1: 'NS. BAYU PERMANA, S.Kep., Ners', katim2: 'NS. SINTIA DEWI, S.Kep., Ners',
+      perawat: ['NS. RAKA PRATAMA, S.Kep','NS. AULIA RAHMA, S.Kep., Ners','NS. FARHAN HAKIM, S.Kep','NS. NADIRA PUTRI, S.Kep., Ners','NS. KEVIN SAPUTRA, S.Kep','NS. MUTIA ZAHRA, S.Kep., Ners'],
+      admin: 'TASYA KAMILA, S.E', pramubakti: 'DODI PERMANA',
+      beds: ['VIP 01','VIP 02','VIP 03','VIP 04','VIP 05','VIP 06','VIP 07','VIP 08','VIP 09','VIP 10','VVIP 01','VVIP 02']
+    }
+  };
+
+  if (PRESET_ROOMS_SPEC[roomId]) {
+    const sp = PRESET_ROOMS_SPEC[roomId];
+    const bioP = [
+      makeBio(sp.karu, 'Kepala Ruangan (Karu)', { sipp: sp.sipp, pelatihan: 'BTCLS, Manajemen Bangsal, PPI', mutasi: `${sp.ruangan} (Aktif)` }),
+      makeBio(sp.katim1, 'Katim 1', { pelatihan: 'BTCLS, Patient Safety', mutasi: `${sp.ruangan} (Aktif)` }),
+      makeBio(sp.katim2, 'Katim 2', { pelatihan: 'BTCLS, BHD', mutasi: `${sp.ruangan} (Aktif)` }),
+      ...sp.perawat.map(nm => makeBio(nm, 'Perawat Pelaksana', { pelatihan: 'BTCLS, PPI' })),
+      makeBio(sp.admin, 'Admin Ruangan', { pelatihan: 'Administrasi ERM' }),
+      makeBio(sp.pramubakti, 'Pramubakti', { pelatihan: 'PPI Dasar, K3RS' })
+    ];
+    const usersP = [
+      { name: sp.karu, pass: '3333', role: 'admin' },
+      { name: sp.katim1, pass: '3333', role: 'katim' },
+      { name: sp.katim2, pass: '3333', role: 'katim' },
+      ...sp.perawat.map(nm => ({ name: nm, pass: '1234', role: 'user' })),
+      { name: sp.admin, pass: '1234', role: 'user' }
+    ];
+    return {
+      rs: 'RSUD SAYANG KABUPATEN CIANJUR', ruangan: sp.ruangan, cluster: sp.cluster,
+      kelas: sp.kelas, tt: sp.tt, pasienAwal: sp.awal, kota: 'Cianjur',
+      karu: sp.karu, nip: sp.nip, sipp: sp.sipp,
+      customBeds: [...sp.beds],
+      autoSync: true, serverPin: SERVER_ROOM_PINS[roomId] || '1111', users: usersP, biodata: bioP,
+      diklat: [`BTCLS | Program pengembangan SDM Ruang ${sp.ruangan}`],
+      master: baseMaster, rbac: baseRbac
+    };
+  }
+
+  const clusterDefault = roomId === 'ALPUKAT' ? 'SMF Anak'
+    : (roomId.startsWith('MANGGIS') ? 'SMF Internist' : 'SMF Internist');
   const bio = [
     makeBio('Kepala Ruangan ' + roomId, 'Kepala Ruangan (Karu)'),
     makeBio('Katim 1 ' + roomId, 'Katim 1'),
@@ -2259,7 +2575,7 @@ function getDefaultSettingsForRoom(roomId) {
   ];
   const users = [
     { name: 'Kepala Ruangan ' + roomId, pass: '3333', role: 'admin' },
-    { name: 'Katim 1 ' + roomId, pass: '1234', role: 'user' },
+    { name: 'Katim 1 ' + roomId, pass: '3333', role: 'katim' },
     { name: 'Perawat Pelaksana ' + roomId, pass: '1234', role: 'user' }
   ];
   return {
@@ -2273,8 +2589,23 @@ function getDefaultSettingsForRoom(roomId) {
 }
 
 function deepMergeSettings(def, saved) {
+  // Jika MANGGIS1 / MANGGIS2 di cache masih data placeholder lama, upgrade otomatis ke contoh lengkap
+  if (saved && (saved.karu === 'Kepala Ruangan MANGGIS1' || saved.karu === 'Kepala Ruangan MANGGIS2')) {
+    return Object.assign({}, def);
+  }
   const m = Object.assign({}, def, saved || {});
   if (!m.cluster) m.cluster = def.cluster;
+  const smfMigrateMap = {
+    'Cluster IPD (Penyakit Dalam)': 'SMF Internist',
+    'Cluster Penyakit Dalam (Internist)': 'SMF Internist',
+    'Cluster Bedah': 'SMF Bedah',
+    'Cluster Anak': 'SMF Anak',
+    'Cluster Anak & Kebidanan': 'SMF Anak',
+    'Cluster Kebidanan / Obgyn': 'SMF Kebidanan',
+    'Cluster Rawat Inap Umum': 'SMF Syaraf',
+    'Cluster VIP / Paviliun': 'VIP 2'
+  };
+  if (smfMigrateMap[m.cluster]) m.cluster = smfMigrateMap[m.cluster];
   m.master = Object.assign({}, def.master, (saved && saved.master) || {});
   m.rbac = { adminPerms: Object.assign({}, def.rbac.adminPerms, (saved && saved.rbac && saved.rbac.adminPerms) || {}) };
   if (!Array.isArray(m.users) || !m.users.length) m.users = def.users;
@@ -2373,16 +2704,30 @@ function populateLoginRoomDropdown() {
   if (prev && (rooms.includes(prev) || prev === '__CUSTOM__')) sel.value = prev;
 }
 
-function setLoginMode(mode) {
-  currentLoginMode = mode;
-  const isSA = mode === 'superadmin';
-  document.getElementById('lmBtnRoom').classList.toggle('active', !isSA);
-  document.getElementById('lmBtnSA').classList.toggle('active', isSA);
-  document.getElementById('loginRoomWrap').style.display = isSA ? 'none' : 'block';
-  document.getElementById('customRoomWrap').style.display = (!isSA && document.getElementById('loginRoom').value === '__CUSTOM__') ? 'block' : 'none';
-  document.getElementById('loginUserLabel').textContent = isSA ? 'Username Superadmin (Terpisah dari Karu)' : 'Username (Karu / Katim / Staf Ruangan)';
-  document.getElementById('loginStatus').style.display = 'none';
-  populateLoginUsers();
+function openHiddenSuperadminModal() {
+  document.getElementById('saSecretPass').value = '';
+  document.getElementById('saSecretErr').style.display = 'none';
+  document.getElementById('saSecretModal').classList.add('open');
+  setTimeout(() => { const el = document.getElementById('saSecretPass'); if (el) el.focus(); }, 60);
+}
+function closeHiddenSuperadminModal() {
+  document.getElementById('saSecretModal').classList.remove('open');
+}
+async function doHiddenSuperadminLogin() {
+  const pass = (document.getElementById('saSecretPass').value || '').trim();
+  const errEl = document.getElementById('saSecretErr');
+  if (!pass) { errEl.textContent = '❌ Masukkan password.'; errEl.style.display = 'block'; return; }
+  const sas = getSuperadminAccounts();
+  const acc = sas.find(u => String(u.pass) === pass);
+  if (!acc) { errEl.textContent = '❌ Password salah.'; errEl.style.display = 'block'; return; }
+  closeHiddenSuperadminModal();
+  const defaultRoom = getKnownRooms()[0] || 'MANGGIS3';
+  const defSet = getDefaultSettingsForRoom(defaultRoom);
+  let localSet = getRoomSettingsCached(defaultRoom);
+  setLoginStatus('⏳ Menarik data terbaru dari Google Sheets...');
+  const { payload, onlineOk } = await fetchRoomFromServer(defaultRoom, localSet);
+  if (payload && payload.settings) localSet = deepMergeSettings(defSet, payload.settings);
+  enterSession(defaultRoom, acc.name, 'superadmin', localSet, payload, onlineOk);
 }
 
 async function populateLoginUsers() {
@@ -2661,6 +3006,7 @@ function applyRoleUI() {
   });
 
   document.getElementById('superadminPanel').style.display = currentRole === 'superadmin' ? 'block' : 'none';
+  const snCard = document.getElementById('settingsNewRoomCard'); if (snCard) snCard.style.display = canSettings() ? 'block' : 'none';
   document.getElementById('optRoleSuperadmin').style.display = currentRole === 'superadmin' ? 'block' : 'none';
   const optSup = document.getElementById('optRoleSupervisor'); if (optSup) optSup.style.display = currentRole === 'superadmin' ? 'block' : 'none';
   const fRoomWrap = document.getElementById('filterUserRoomWrap'); if (fRoomWrap) fRoomWrap.style.display = currentRole === 'superadmin' ? 'block' : 'none';
@@ -3075,7 +3421,7 @@ function renderSuperadminCluster() {
   const clusters = Array.from(new Set(roomConfigs.map(x => x.cfg.cluster || 'Umum'))).sort();
 
   const selC = document.getElementById('saFilterCluster'), prevC = selC.value;
-  selC.innerHTML = '<option value="">Semua Cluster</option>' + clusters.map(c => `<option value="${c}">${c}</option>`).join('');
+  selC.innerHTML = '<option value="">Semua SMF</option>' + clusters.map(c => `<option value="${c}">${c}</option>`).join('');
   if (clusters.includes(prevC)) selC.value = prevC;
 
   const selR = document.getElementById('saFilterRoom'), prevR = selR.value;
@@ -3087,7 +3433,7 @@ function renderSuperadminCluster() {
   roomConfigs.forEach(x => { totalStaff += (x.cfg.biodata||[]).length; totalKaru += (x.cfg.biodata||[]).filter(b => (b.jabatan||'').toLowerCase().includes('karu') || (b.jabatan||'').toLowerCase().includes('katim')).length; });
 
   document.getElementById('clusterKpiBar').innerHTML = `
-    <div class="kpi"><div class="label">Total Cluster</div><div class="val">${clusters.length}</div><div class="sub">Pengelompokan RS</div></div>
+    <div class="kpi"><div class="label">Total SMF</div><div class="val">${clusters.length}</div><div class="sub">Pengelompokan RS</div></div>
     <div class="kpi"><div class="label">Total Ruangan</div><div class="val">${roomConfigs.length}</div><div class="sub">Terisolasi per unit</div></div>
     <div class="kpi"><div class="label">Total Petugas</div><div class="val">${totalStaff}</div><div class="sub">Seluruh biodata SDM</div></div>
     <div class="kpi"><div class="label">Karu & Katim</div><div class="val">${totalKaru}</div><div class="sub">Struktural ruangan</div></div>`;
@@ -3364,6 +3710,7 @@ function switchTab(id, btn) {
   if (btn) btn.classList.add('active');
   toggleSidebar(false);
   if (id === 'laporan') { onReportTypeChange(); renderReport(); }
+  if (id === 'settings') { renderSettingsRoomsTable(); if (!document.getElementById('snBedList').value) generateSnBedPreview(); }
   if (id === 'superadmin') { renderSaRoomsTable(); renderSaSupervisorsTable(); renderSuperadminCluster(); if (!document.getElementById('mrBedList').value) generateBedNamesPreview(); }
 }
 
@@ -3678,7 +4025,7 @@ function printReport() {
 function fillSettingsForm() {
   const dpEl = document.getElementById('setDrhPassword'); if (dpEl) dpEl.value = settings.drhPassword || 'drh2026';
   document.getElementById('setRS').value = settings.rs; document.getElementById('setRuangan').value = settings.ruangan;
-  document.getElementById('setCluster').value = settings.cluster || 'Cluster Rawat Inap Umum';
+  document.getElementById('setCluster').value = settings.cluster || 'SMF Internist';
   document.getElementById('setKelas').value = settings.kelas; document.getElementById('setTT').value = settings.tt;
   document.getElementById('setAwal').value = settings.pasienAwal; document.getElementById('setKota').value = settings.kota;
   document.getElementById('setKaru').value = settings.karu; document.getElementById('setNIP').value = settings.nip;
@@ -3699,7 +4046,7 @@ function saveSettings() {
   if (!canSettings()) return;
   safeSet(GLOBAL_URL_KEY, document.getElementById('setSheetsUrl').value.trim());
   settings.rs = document.getElementById('setRS').value.trim(); settings.ruangan = document.getElementById('setRuangan').value.trim();
-  settings.cluster = document.getElementById('setCluster').value.trim() || 'Cluster Rawat Inap Umum';
+  settings.cluster = document.getElementById('setCluster').value.trim() || 'SMF Internist';
   settings.kelas = document.getElementById('setKelas').value.trim(); settings.tt = parseInt(document.getElementById('setTT').value,10)||21;
   settings.pasienAwal = parseInt(document.getElementById('setAwal').value,10)||0; settings.kota = document.getElementById('setKota').value.trim();
   settings.karu = document.getElementById('setKaru').value.trim(); settings.nip = document.getElementById('setNIP').value.trim();
@@ -4847,7 +5194,7 @@ async function saveMasterRoom() {
   if (!nama || !code) return toast('Nama Ruangan dan Kode Ruangan wajib diisi.');
 
   const clVal = document.getElementById('mrCluster').value;
-  const cluster = (clVal === '__CUSTOM__' ? document.getElementById('mrClusterCustom').value.trim() : clVal) || 'Cluster Rawat Inap Umum';
+  const cluster = (clVal === '__CUSTOM__' ? document.getElementById('mrClusterCustom').value.trim() : clVal) || 'SMF Internist';
   const karu = document.getElementById('mrKaru').value.trim() || ('Kepala Ruangan ' + nama);
   const karuPass = document.getElementById('mrKaruPass').value.trim() || '3333';
   const kelas = document.getElementById('mrKelas').value.trim() || 'I, II, III / Titipan';
@@ -4924,16 +5271,34 @@ async function saveMasterRoom() {
 }
 
 function deleteSaRoom(rid) {
-  if (currentRole !== 'superadmin') return;
-  if (['MANGGIS3'].includes(rid)) return toast('Ruangan utama MANGGIS3 tidak dapat dihapus.');
-  if (!confirm(`Hapus ruangan ${rid} dari daftar aplikasi lokal?`)) return;
+  if (currentRole !== 'superadmin') return toast('Hanya Superadmin yang dapat menghapus ruangan.');
+  const rooms = getKnownRooms();
+  if (rooms.length <= 1) return toast('Minimal harus tersisa 1 ruangan aktif di aplikasi.');
+  const cfg = getRoomSettingsCached(rid);
+  if (!confirm(`Hapus Ruang "${cfg.ruangan}" (${rid})?\nRuangan ini akan dihapus dari daftar login, pengaturan, SMF, dan monitoring supervisor.`)) return;
+
+  // Masukkan ke daftar terhapus permanen & bersihkan cache lokal ruangan tsb
+  const del = Array.from(new Set([...getDeletedRooms(), rid]));
+  safeSet(DELETED_ROOMS_KEY, JSON.stringify(del));
   try {
     const saved = JSON.parse(safeGet(KNOWN_ROOMS_KEY) || '[]').filter(r => r !== rid);
     safeSet(KNOWN_ROOMS_KEY, JSON.stringify(saved));
+    localStorage.removeItem(`sim_sensus_set_${rid}`);
+    localStorage.removeItem(`sim_sensus_db_${rid}`);
   } catch {}
-  renderSaRoomsTable();
-  applyRoleUI();
-  toast(`Ruangan ${rid} dihapus dari daftar.`);
+
+  const remaining = getKnownRooms();
+  if (currentRoom === rid && remaining.length) {
+    switchSuperadminRoom(remaining[0]);
+  } else {
+    populateLoginRoomDropdown();
+    applyRoleUI();
+    renderSaRoomsTable();
+    renderSettingsRoomsTable();
+    renderSuperadminCluster();
+    renderUserTable();
+  }
+  toast(`Ruang ${cfg.ruangan} (${rid}) berhasil dihapus!`);
 }
 
 function renderSaRoomsTable() {
@@ -4952,7 +5317,7 @@ function renderSaRoomsTable() {
       <td style="text-align:center"><b>${(cfg.biodata || []).length}</b></td>
       <td><div style="display:flex; gap:4px; flex-wrap:wrap;">
         <button class="btn btn-xs" onclick="editSaRoom('${rid}')">✏️ Edit</button>
-        ${rid !== 'MANGGIS3' ? `<button class="btn btn-xs btn-danger" onclick="deleteSaRoom('${rid}')">✕</button>` : ''}
+        ${rooms.length > 1 ? `<button class="btn btn-xs btn-danger" onclick="deleteSaRoom('${rid}')" title="Hapus Ruangan">🗑️ Hapus</button>` : ''}
       </div></td>
     </tr>`;
   }).join('');
@@ -5339,6 +5704,186 @@ function printSupervisorReport() {
   document.body.classList.add('printing-sup');
   window.print();
   document.body.classList.remove('printing-sup');
+}
+
+
+// ==================== FORM KHUSUS RUANGAN BARU DI MENU PENGATURAN ====================
+function onSnClusterChange() {
+  const el = document.getElementById('snClusterCustomWrap');
+  if (el) el.style.display = document.getElementById('snCluster').value === '__CUSTOM__' ? 'block' : 'none';
+}
+function autoFillSetRoomCode() {
+  if (document.getElementById('snEditCode').value) return;
+  document.getElementById('snCode').value = document.getElementById('snName').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+function generateSnBedPreview() {
+  const pat = document.getElementById('snBedPattern').value;
+  if (pat === 'CUSTOM') return;
+  const tt = Math.max(1, parseInt(document.getElementById('snTT').value, 10) || 10);
+  const isoCount = Math.max(0, Math.min(tt, parseInt(document.getElementById('snIsoCount').value, 10) || 0));
+  const beds = [];
+  if (pat === 'ANGKA') {
+    for (let i = 1; i <= isoCount; i++) beds.push(`Isolasi ${i}`);
+    for (let i = isoCount + 1; i <= tt; i++) beds.push(`Bed ${i}`);
+  } else if (pat === 'AB') {
+    for (let i = 1; i <= isoCount; i++) beds.push(`Isolasi ${i}`);
+    for (let i = 0; i < (tt - isoCount); i++) beds.push(`${Math.floor(i / 2) + 1}${i % 2 === 0 ? 'A' : 'B'}`);
+  } else if (pat === 'KAMAR_AB') {
+    for (let i = 1; i <= isoCount; i++) beds.push(`Kamar ${i} (ISOLASI)`);
+    for (let i = 0; i < (tt - isoCount); i++) beds.push(`Kamar ${Math.floor(i / 2) + 1 + isoCount} Bed ${i % 2 === 0 ? 'A' : 'B'}`);
+  } else if (pat === 'ISOLASI_AB') {
+    const iso = Math.max(1, isoCount);
+    for (let i = 1; i <= iso; i++) beds.push(`Kamar ${i} (ISOLASI)`);
+    for (let i = 0; i < Math.max(0, tt - iso); i++) beds.push(`Kamar ${Math.floor(i / 2) + 1 + iso} Bed ${i % 2 === 0 ? 'A' : 'B'}`);
+  }
+  document.getElementById('snBedList').value = beds.join('\n');
+}
+function resetSetRoomForm() {
+  document.getElementById('snEditCode').value = '';
+  document.getElementById('setNrFormTitle').textContent = '🏥 Form Pengisian Data Ruangan Baru (Setara Manggis 3)';
+  ['snName','snCode','snClusterCustom','snKaru','snKaruNip','snKaruSipp','snKatim1','snKatim2','snAdminStaff','snPramubakti','snPerawatList'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('snCode').disabled = false;
+  document.getElementById('snKaruPass').value = '3333';
+  document.getElementById('snKelas').value = 'I, II, III / Titipan';
+  document.getElementById('snTT').value = '20';
+  document.getElementById('snIsoCount').value = '1';
+  document.getElementById('snCluster').selectedIndex = 0;
+  document.getElementById('snClusterCustomWrap').style.display = 'none';
+  document.getElementById('snBedPattern').value = 'ISOLASI_AB';
+  generateSnBedPreview();
+}
+function editSetRoom(rid) {
+  const cfg = getRoomSettingsCached(rid);
+  document.getElementById('snEditCode').value = rid;
+  document.getElementById('setNrFormTitle').textContent = `✏️ Edit Ruangan: ${cfg.ruangan} (${rid})`;
+  document.getElementById('snName').value = cfg.ruangan;
+  document.getElementById('snCode').value = rid;
+  document.getElementById('snCode').disabled = true;
+  const clSel = document.getElementById('snCluster');
+  if (Array.from(clSel.options).some(o => o.value === cfg.cluster)) {
+    clSel.value = cfg.cluster; document.getElementById('snClusterCustomWrap').style.display = 'none';
+  } else {
+    clSel.value = '__CUSTOM__'; document.getElementById('snClusterCustomWrap').style.display = 'block';
+    document.getElementById('snClusterCustom').value = cfg.cluster || '';
+  }
+  document.getElementById('snKaru').value = cfg.karu || '';
+  document.getElementById('snKaruNip').value = cfg.nip && cfg.nip !== '-' ? cfg.nip : '';
+  document.getElementById('snKaruSipp').value = cfg.sipp && cfg.sipp !== '-' ? cfg.sipp : '';
+  const bio = cfg.biodata || [];
+  const k1 = bio.find(b => (b.jabatan || '').toLowerCase().includes('katim 1'));
+  const k2 = bio.find(b => (b.jabatan || '').toLowerCase().includes('katim 2'));
+  const adm = bio.find(b => (b.jabatan || '').toLowerCase().includes('admin'));
+  const prm = bio.find(b => (b.jabatan || '').toLowerCase().includes('pramubakti'));
+  const perawats = bio.filter(b => (b.jabatan || '').toLowerCase().includes('perawat'));
+  document.getElementById('snKatim1').value = k1 ? k1.name : '';
+  document.getElementById('snKatim2').value = k2 ? k2.name : '';
+  document.getElementById('snAdminStaff').value = adm ? adm.name : '';
+  document.getElementById('snPramubakti').value = prm ? prm.name : '';
+  document.getElementById('snPerawatList').value = perawats.map(p => p.name).join('\n');
+  const kAcc = (cfg.users || []).find(u => u.role === 'admin');
+  document.getElementById('snKaruPass').value = kAcc ? kAcc.pass : '3333';
+  document.getElementById('snKelas').value = cfg.kelas || 'I, II, III / Titipan';
+  document.getElementById('snTT').value = cfg.tt || 20;
+  document.getElementById('snBedPattern').value = 'CUSTOM';
+  document.getElementById('snBedList').value = getRoomBedListFor(rid, cfg).join('\n');
+  document.getElementById('settingsNewRoomCard').scrollIntoView({ behavior: 'smooth' });
+}
+async function saveSettingsRoomForm() {
+  if (!canSettings()) return toast('Anda tidak memiliki izin menambah ruangan.');
+  const nama = document.getElementById('snName').value.trim();
+  const code = (document.getElementById('snEditCode').value || document.getElementById('snCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
+  if (!nama || !code) return toast('Nama Ruangan dan Kode Ruangan wajib diisi.');
+
+  const clVal = document.getElementById('snCluster').value;
+  const cluster = (clVal === '__CUSTOM__' ? document.getElementById('snClusterCustom').value.trim() : clVal) || 'SMF Internist';
+  const karu = document.getElementById('snKaru').value.trim() || ('Kepala Ruangan ' + nama);
+  const nip = document.getElementById('snKaruNip').value.trim() || '-';
+  const sipp = document.getElementById('snKaruSipp').value.trim() || '-';
+  const karuPass = document.getElementById('snKaruPass').value.trim() || '3333';
+  const katim1 = document.getElementById('snKatim1').value.trim();
+  const katim2 = document.getElementById('snKatim2').value.trim();
+  const admName = document.getElementById('snAdminStaff').value.trim();
+  const prmName = document.getElementById('snPramubakti').value.trim();
+  const kelas = document.getElementById('snKelas').value.trim() || 'I, II, III / Titipan';
+  const customBeds = document.getElementById('snBedList').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const tt = customBeds.length || (parseInt(document.getElementById('snTT').value, 10) || 20);
+  const perawatLines = document.getElementById('snPerawatList').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+  const existing = getRoomSettingsCached(code);
+  const oldBioMap = new Map((existing.biodata || []).map(b => [b.name.toLowerCase(), b]));
+  const oldUserMap = new Map((existing.users || []).map(u => [u.name.toLowerCase(), u]));
+  const mkB = (nm, jab, extra = {}) => {
+    const old = oldBioMap.get(nm.toLowerCase());
+    return old ? Object.assign({}, old, { name: nm, jabatan: jab }, extra) : makeBio(nm, jab, extra);
+  };
+
+  const biodata = [mkB(karu, 'Kepala Ruangan (Karu)', { sipp })];
+  const users = [{ name: karu, pass: karuPass, role: 'admin' }];
+
+  if (katim1) { biodata.push(mkB(katim1, 'Katim 1')); users.push({ name: katim1, pass: karuPass, role: 'katim' }); }
+  if (katim2) { biodata.push(mkB(katim2, 'Katim 2')); users.push({ name: katim2, pass: karuPass, role: 'katim' }); }
+  perawatLines.forEach(nm => {
+    biodata.push(mkB(nm, 'Perawat Pelaksana'));
+    const oldU = oldUserMap.get(nm.toLowerCase());
+    users.push(oldU ? Object.assign({}, oldU, { name: nm }) : { name: nm, pass: '1234', role: 'user' });
+  });
+  if (admName) { biodata.push(mkB(admName, 'Admin Ruangan')); users.push({ name: admName, pass: '1234', role: 'user' }); }
+  if (prmName) { biodata.push(mkB(prmName, 'Pramubakti')); }
+
+  const newCfg = Object.assign({}, existing, {
+    ruangan: nama.toUpperCase(), cluster, kelas, tt, karu, nip, sipp,
+    customBeds: customBeds.length ? customBeds : existing.customBeds,
+    biodata, users
+  });
+
+  registerKnownRoom(code);
+  safeSet(`sim_sensus_set_${code}`, JSON.stringify(newCfg));
+  if (code === currentRoom) settings = newCfg;
+
+  const url = getGlobalSheetsUrl();
+  if (url) {
+    let rdb = normalizeDB({});
+    try { rdb = normalizeDB(JSON.parse(safeGet(`sim_sensus_db_${code}`) || '{}')); } catch {}
+    try {
+      await fetch(url, {
+        method: 'POST', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'sync', roomId: code, pin: newCfg.serverPin || SERVER_ROOM_PINS[code] || '1111', settings: newCfg, db: rdb })
+      });
+    } catch {}
+  }
+
+  resetSetRoomForm();
+  applyRoleUI();
+  renderAll();
+  renderSettingsRoomsTable();
+  toast(`Ruangan ${nama} (${tt} TT, ${biodata.length} SDM) berhasil disimpan!`);
+}
+function renderSettingsRoomsTable() {
+  const tb = document.getElementById('setRoomsTbody'); if (!tb) return;
+  const rooms = getKnownRooms();
+  tb.innerHTML = rooms.map((rid, i) => {
+    const cfg = getRoomSettingsCached(rid);
+    const bio = cfg.biodata || [];
+    const k1 = bio.find(b => (b.jabatan || '').toLowerCase().includes('katim 1'));
+    const k2 = bio.find(b => (b.jabatan || '').toLowerCase().includes('katim 2'));
+    const beds = getRoomBedListFor(rid, cfg);
+    return `<tr>
+      <td>${i + 1}</td>
+      <td><b>${cfg.ruangan}</b><br><small style="color:var(--muted)">Kode: ${rid}</small></td>
+      <td><span class="badge b-gold">${cfg.cluster || 'Umum'}</span></td>
+      <td><small><b>Karu:</b> ${cfg.karu || '-'}<br><b>Katim 1:</b> ${k1 ? k1.name : '-'}<br><b>Katim 2:</b> ${k2 ? k2.name : '-'}</small></td>
+      <td><b>${cfg.tt} TT</b><br><small style="color:var(--muted)">${beds.slice(0, 2).join(', ')} ...</small></td>
+      <td style="text-align:center"><b>${bio.length}</b> org</td>
+      <td><div style="display:flex; gap:4px; flex-wrap:wrap;">
+        <button class="btn btn-xs" onclick="editSetRoom('${rid}')">✏️ Edit</button>
+        ${currentRole === 'superadmin' ? `<button class="btn btn-xs btn-info" onclick="switchSuperadminRoom('${rid}')">👁️ Buka</button>` : ''}
+        ${currentRole === 'superadmin' && rooms.length > 1 ? `<button class="btn btn-xs btn-danger" onclick="deleteSaRoom('${rid}')">🗑️ Hapus</button>` : ''}
+      </div></td>
+    </tr>`;
+  }).join('');
 }
 
 // Preload voices for Web Speech API
