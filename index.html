@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v12 — DRH Pegawai, Tab Warna & Voice Cross-Check</title>
+<title>Desk Karu Ready v13 — DRH 1x Password, Popup Foto SDM & Filter Laporan User</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -349,6 +349,28 @@
 
 
 
+
+  /* CLICKABLE SMALL STAFF PHOTO & QUICK BIO POPUP */
+  .staff-thumb {
+    width: 38px; height: 46px; object-fit: cover; border-radius: 6px;
+    border: 1.5px solid var(--gold); cursor: pointer; flex-shrink: 0;
+    transition: transform .15s, box-shadow .15s; background: #0d1017;
+  }
+  .staff-thumb:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.45);
+  }
+  .quick-bio-flex {
+    display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap;
+  }
+  .quick-bio-photo {
+    width: 125px; height: 160px; object-fit: cover; border-radius: 10px;
+    border: 2px solid var(--gold); background: #0d1017; flex-shrink: 0;
+  }
+  .quick-bio-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .quick-bio-table td { border: none; border-bottom: 1px dashed var(--border); padding: 6px 4px; }
+  .quick-bio-table td.qb-lbl { width: 145px; color: var(--muted); font-weight: 600; }
+
   /* COLORED INPUT SUB-TABS */
   .sub-tab.st-masuk { border-color: rgba(34,197,94,.45); color: #86efac; background: rgba(34,197,94,.1); }
   .sub-tab.st-masuk.active, .sub-tab.st-masuk:hover { background: #16a34a; color: #fff; border-color: #22c55e; }
@@ -594,40 +616,6 @@
       </header>
 
       <main>
-        <!-- PANEL SUPERVISI MULTI-RUANGAN (KHUSUS TAMU — DROPDOWN PEMANTAU STAFF) -->
-        <div id="guestSupervisiPanel" class="card no-print" style="display:none; border-color:var(--info); padding:12px 16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-              <span style="font-weight:700; color:#7dd3fc; font-size:14px;">👁️ Mode Supervisi</span>
-              <select id="guestRoomSwitcher" onchange="switchGuestRoom(this.value)" style="width:auto; min-width:210px; padding:6px 10px;"></select>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-sm btn-gold" onclick="openGuestDrhAuth()">📄 Buka DRH Pegawai (Password)</button>
-              <button class="btn btn-sm btn-info" id="btnToggleGuestStaff" onclick="toggleGuestStaffDropdown()">
-                👥 Pemantau Perawat, Staff & STR/SIPP ▾
-              </button>
-            </div>
-          </div>
-
-          <div id="guestStaffDropdownBody" style="display:none; margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
-            <div id="guestTeamSummary" class="team-summary-grid" style="margin-top:0;"></div>
-
-            <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <h3 style="margin:0; color:#fde68a; font-size:14px;">🪪 Kontrol Masa Berlaku STR & SIPP — Ruang <span id="guestStrRoomName">-</span></h3>
-              </div>
-              <div class="table-wrap" style="max-height:260px; overflow-y:auto;">
-                <table>
-                  <thead>
-                    <tr><th>No</th><th>Nama & Jabatan</th><th>No. STR & Masa Berlaku</th><th>No. SIPP & Masa Berlaku</th><th>Status Kontrol</th></tr>
-                  </thead>
-                  <tbody id="guestStrSippTbody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <!-- ==================== TAB 1: INPUT DATA ==================== -->
         <section id="tab-input" class="tab-panel active">
           <div class="grid-4" id="kpiBar"></div>
@@ -956,11 +944,46 @@
 
         <!-- ==================== TAB 5: KARU READY (BIODATA SDM, DISIPLIN/PUNISHMENT, MUTU, RISIKO) ==================== -->
         <section id="tab-karu" class="tab-panel">
+        <!-- PANEL SUPERVISI MULTI-RUANGAN (KHUSUS TAMU — DROPDOWN PEMANTAU STAFF) -->
+        <div id="guestSupervisiPanel" class="card no-print" style="display:none; border-color:var(--info); padding:12px 16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="font-weight:700; color:#7dd3fc; font-size:14px;">👁️ Mode Supervisi</span>
+              <select id="guestRoomSwitcher" onchange="switchGuestRoom(this.value)" style="width:auto; min-width:210px; padding:6px 10px;"></select>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm btn-gold" id="btnGuestDrhStatus" onclick="openGuestDrhAuth()">🔐 Buka Akses DRH</button>
+              <button class="btn btn-sm btn-info" id="btnToggleGuestStaff" onclick="toggleGuestStaffDropdown()">
+                👥 Pemantau Perawat, Staff & STR/SIPP ▾
+              </button>
+            </div>
+          </div>
+
+          <div id="guestStaffDropdownBody" style="display:none; margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
+            <div id="guestTeamSummary" class="team-summary-grid" style="margin-top:0;"></div>
+
+            <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <h3 style="margin:0; color:#fde68a; font-size:14px;">🪪 Kontrol Masa Berlaku STR & SIPP — Ruang <span id="guestStrRoomName">-</span></h3>
+              </div>
+              <div class="table-wrap" style="max-height:260px; overflow-y:auto;">
+                <table>
+                  <thead>
+                    <tr><th>No</th><th>Nama & Jabatan</th><th>No. STR & Masa Berlaku</th><th>No. SIPP & Masa Berlaku</th><th>Status Kontrol</th><th>DRH</th></tr>
+                  </thead>
+                  <tbody id="guestStrSippTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
               <h2 style="margin:0;">📋 Karu Ready — <span id="karuRoomTitle">MANGGIS 3</span></h2>
               <div class="sub-tabs" style="margin:0;">
                 <button class="sub-tab active" onclick="switchKaruSub('biodata', this)">👥 Biodata Karyawan</button>
+                <button class="sub-tab" onclick="switchKaruSub('drh', this)">📄 DRH Pegawai</button>
                 <button class="sub-tab" onclick="switchKaruSub('disiplin', this)">⚖️ Disiplin & Punishment</button>
                 <button class="sub-tab" onclick="switchKaruSub('mutu', this)">📊 Indikator Mutu</button>
                 <button class="sub-tab" onclick="switchKaruSub('risiko', this)">🛡️ Manajemen Risiko</button>
@@ -1007,6 +1030,25 @@
                     <tr><th>No</th><th>Nama & Jabatan</th><th>KTP / STR / SIPP</th><th>Pelatihan</th><th>Track Record Mutasi (Ruangan & Tahun)</th><th>Aksi</th></tr>
                   </thead>
                   <tbody id="biodataTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- SUB 1B: TAB KHUSUS DRH PEGAWAI (NAVIGASI KARU) -->
+            <div id="karu-drh" class="karu-pane" style="display:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                <div>
+                  <h3 style="margin:0;">📄 Daftar Riwayat Hidup (DRH) Semua Pegawai Ruangan</h3>
+                  <small style="color:var(--muted);">Klik foto kecil untuk melihat biodata singkat, atau klik tombol <b>📄 DRH</b> di setiap nama pegawai (Tamu cukup 1x masukkan password per sesi login).</small>
+                </div>
+                <span id="drhUnlockBadge" class="badge b-warn" style="display:none;">🔒 DRH Terkunci (Klik tombol DRH)</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>No</th><th>Foto & Nama Karyawan</th><th>Jabatan</th><th>NIK / NIP</th><th>No. HP</th><th>Status DRH</th><th>Aksi DRH</th></tr>
+                  </thead>
+                  <tbody id="drhListTbody"></tbody>
                 </table>
               </div>
             </div>
@@ -1360,6 +1402,22 @@
 </datalist>
 
 
+
+<!-- MODAL POPUP BIODATA SINGKAT (SAAT KLIK FOTO KECIL KARYAWAN) -->
+<div id="quickBioModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:600px;">
+    <div class="modal-head">
+      <h3>🪪 Biodata Singkat Karyawan</h3>
+      <button class="btn btn-sm btn-danger" onclick="closeQuickBioModal()">✕</button>
+    </div>
+    <div id="quickBioBody"></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+      <button class="btn btn-gold" id="qbOpenDrhBtn">📄 Buka DRH Lengkap</button>
+      <button class="btn" onclick="closeQuickBioModal()">Tutup</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL CROSS-CHECK DENGAN SUARA -->
 <div id="confirmVoiceModal" class="modal-backdrop">
   <div class="modal-box" style="max-width:480px; border-color:#f59e0b;">
@@ -1486,7 +1544,7 @@
 
       <h3 style="margin:12px 0 6px;">VI. Keterangan Keluarga (1 baris = 1 orang, pisahkan dengan | )</h3>
       <div class="grid-2">
-        <div><label>1. Isteri / Suami (Nama | Tmp Lahir | Tgl Lahir | Tgl Nikah | Pekerjaan | Ket)</label><textarea id="drhKelPasangan" style="min-height:55px;"></textarea></div>
+        <div><label>1. Isteri / Suami (Nama | Tmp Lahir | Tgl Lahir | Tgl Nikah | Pekerjaan | No. HP)</label><textarea id="drhKelPasangan" style="min-height:55px;" placeholder="Nama Pasangan | Cianjur | 05-01-1979 | 21-10-2000 | Wiraswasta | 0812xxxx"></textarea><input id="drhHpPasangan" style="margin-top:5px;" placeholder="No. HP Suami / Istri (opsional, untuk biodata singkat)"></div>
         <div><label>2. Anak (Nama | L/P | Tmp Lahir | Tgl Lahir | Sekolah/Pekerjaan | Ket)</label><textarea id="drhKelAnak" style="min-height:55px;"></textarea></div>
         <div><label>3. Bapak & Ibu Kandung (Nama | Tmp, Tgl Lahir | Pekerjaan | Ket)</label><textarea id="drhKelOrtu" style="min-height:55px;"></textarea></div>
         <div><label>4. Bapak & Ibu Mertua (Nama | Tmp, Tgl Lahir | Pekerjaan | Ket)</label><textarea id="drhKelMertua" style="min-height:55px;"></textarea></div>
@@ -1554,6 +1612,7 @@ let currentRole = 'tamu';
 let settings = null;
 let db = { sensus: [], jatuh: [], idpasien: [], alat: [], disiplin: [], mutu: [], risiko: [] };
 let privacyMode = false;
+let guestDrhUnlocked = false;
 let autoPushTimer = null;
 
 function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -1844,6 +1903,7 @@ async function doGuestLogin() {
 
 function enterSession(roomId, userName, role, roomSettings, serverPayload, onlineOk) {
   registerKnownRoom(roomId);
+  guestDrhUnlocked = false;
   currentRoom = roomId; currentUser = userName; currentRole = role; settings = roomSettings;
 
   try { db = normalizeDB(JSON.parse(safeGet(`sim_sensus_db_${roomId}`) || '{}')); }
@@ -1966,11 +2026,17 @@ function renderGuestTeamSummary() {
     tbody.innerHTML = bio.length ? bio.map((b, i) => `
       <tr>
         <td style="text-align:center">${i + 1}</td>
-        <td><b>${b.name}</b><br><small style="color:var(--gold)">${b.jabatan || '-'}</small></td>
+        <td>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <img src="${getStaffAvatarSrc(b)}" class="staff-thumb" onclick="openQuickBioModal(${i})" title="Klik untuk Biodata Singkat">
+            <div><b>${b.name}</b><br><small style="color:var(--gold)">${b.jabatan || '-'}</small></div>
+          </div>
+        </td>
         <td>${b.str && b.str !== '-' ? b.str : '<span style="color:var(--muted)">-</span>'}</td>
         <td>${b.sipp && b.sipp !== '-' ? b.sipp : '<span style="color:var(--muted)">-</span>'}</td>
         <td>${evalStatus(b.str, b.sipp)}</td>
-      </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Belum ada data biodata STR/SIPP di ruangan ini.</td></tr>';
+        <td><button class="btn btn-xs ${guestDrhUnlocked ? 'btn-gold' : 'btn-info'}" onclick="openEmployeeDrh(${i})">${guestDrhUnlocked ? '📄 DRH' : '🔒 DRH'}</button></td>
+      </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted)">Belum ada data biodata STR/SIPP di ruangan ini.</td></tr>';
   }
 }
 
@@ -2000,12 +2066,33 @@ function applyRoleUI() {
   document.getElementById('superadminPanel').style.display = currentRole === 'superadmin' ? 'block' : 'none';
   document.getElementById('optRoleSuperadmin').style.display = currentRole === 'superadmin' ? 'block' : 'none';
   document.getElementById('btnResetAll').style.display = currentRole === 'superadmin' ? 'inline-flex' : 'none';
+
+  // Mode Tamu: sembunyikan Rekap Laporan Shift
+  const srCard = document.getElementById('shiftReportCard');
+  if (srCard) srCard.style.display = isTamu ? 'none' : 'block';
+  const splitWrap = document.querySelector('#tab-input .input-split');
+  if (splitWrap) splitWrap.style.gridTemplateColumns = isTamu ? '1fr' : '';
+
+  // Pembatasan Laporan Cetak khusus User: hanya Sensus Harian, Monitoring Evaluasi Risiko Jatuh, & Kerusakan Alat
+  const repSel = document.getElementById('reportType');
+  if (repSel) {
+    const userAllowed = ['sensus', 'jatuh', 'alat'];
+    Array.from(repSel.options).forEach(opt => {
+      const ok = currentRole !== 'user' || userAllowed.includes(opt.value);
+      opt.hidden = !ok;
+      opt.disabled = !ok;
+    });
+    if (currentRole === 'user' && !userAllowed.includes(repSel.value)) {
+      repSel.value = 'sensus';
+    }
+  }
+  updateGuestDrhIndicators();
 }
 
 function doLogout() {
   const prevUser = currentUser || 'User';
   const byeMsg = speakFarewell(prevUser);
-  currentRoom = null; currentUser = null; currentRole = 'tamu';
+  currentRoom = null; currentUser = null; currentRole = 'tamu'; guestDrhUnlocked = false;
   db = normalizeDB({});
   document.getElementById('appShell').style.display = 'none';
   document.getElementById('lockScreen').style.display = 'flex';
@@ -2029,16 +2116,23 @@ function triggerAutoPush() {
 }
 
 // ==================== BIODATA KARYAWAN (DI MENU KARU READY) ====================
+const DEFAULT_AVATAR_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="100" viewBox="0 0 80 100"><rect width="80" height="100" fill="#1a202c"/><circle cx="40" cy="34" r="16" fill="#475569"/><path d="M14 92 C14 68 66 68 66 92 Z" fill="#475569"/></svg>');
+
+function getStaffAvatarSrc(b) {
+  return (b && b.drh && b.drh.foto) ? b.drh.foto : DEFAULT_AVATAR_SVG;
+}
+
 function renderBiodataTable() {
   const bio = settings.biodata || [];
   const allowEdit = canKaruEdit(), allowDel = canDelete();
+  const isTamu = currentRole === 'tamu';
   document.getElementById('dlBiodataNames').innerHTML = bio.map(b => `<option value="${b.name}">`).join('');
   document.getElementById('biodataTbody').innerHTML = bio.map((b, idx) => `
     <tr>
       <td>${idx + 1}</td>
       <td>
-        <div style="display:flex; align-items:center; gap:8px;">
-          ${b.drh && b.drh.foto ? `<img src="${b.drh.foto}" style="width:34px;height:42px;object-fit:cover;border-radius:4px;border:1px solid var(--gold);">` : ''}
+        <div style="display:flex; align-items:center; gap:9px;">
+          <img src="${getStaffAvatarSrc(b)}" class="staff-thumb" onclick="openQuickBioModal(${idx})" title="Klik untuk lihat Biodata Singkat">
           <div><b>${b.name}</b><br><small style="color:var(--gold)">${b.jabatan || 'Perawat Pelaksana'}</small></div>
         </div>
       </td>
@@ -2046,11 +2140,35 @@ function renderBiodataTable() {
       <td>${b.pelatihan || '-'}</td>
       <td>${b.mutasi || '-'}</td>
       <td><div style="display:flex;gap:4px;flex-wrap:wrap;">
-        ${allowEdit ? `<button class="btn btn-xs btn-gold" onclick="openDrhModal(${idx}, false)">📄 DRH</button>` : `<button class="btn btn-xs btn-info" onclick="openGuestDrhAuth(${idx})">🔒 DRH</button>`}
+        <button class="btn btn-xs ${(!isTamu || guestDrhUnlocked) ? 'btn-gold' : 'btn-info'}" onclick="openEmployeeDrh(${idx})">${(!isTamu || guestDrhUnlocked) ? '📄 DRH' : '🔒 DRH'}</button>
         ${allowEdit ? `<button class="btn btn-xs" onclick="openBioModal(${idx})">✏️</button>` : ''}
         ${allowDel ? `<button class="btn btn-xs btn-danger" onclick="deleteBiodata(${idx})">✕</button>` : ''}
       </div></td>
     </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">Belum ada biodata karyawan.</td></tr>';
+
+  // Render juga tabel khusus di sub-tab 📄 DRH Pegawai
+  const drhTbody = document.getElementById('drhListTbody');
+  if (drhTbody) {
+    drhTbody.innerHTML = bio.map((b, idx) => {
+      const d = b.drh || {};
+      const filled = !!(d.ttl || d.pendFormal || d.foto || d.hp);
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td>
+          <div style="display:flex; align-items:center; gap:9px;">
+            <img src="${getStaffAvatarSrc(b)}" class="staff-thumb" onclick="openQuickBioModal(${idx})" title="Klik untuk lihat Biodata Singkat">
+            <div><b>${b.name}</b></div>
+          </div>
+        </td>
+        <td>${b.jabatan || 'Perawat Pelaksana'}</td>
+        <td>${d.nik || b.ktp || '-'}</td>
+        <td>${d.hp || '-'}</td>
+        <td><span class="badge ${filled ? 'b-ok' : 'b-warn'}">${filled ? '🟢 DRH Terisi' : '⚪ Belum Lengkap'}</span></td>
+        <td><button class="btn btn-xs ${(!isTamu || guestDrhUnlocked) ? 'btn-gold' : 'btn-info'}" onclick="openEmployeeDrh(${idx})">${(!isTamu || guestDrhUnlocked) ? '📄 Buka DRH' : '🔒 Buka DRH'}</button></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">Belum ada data pegawai.</td></tr>';
+  }
+  updateGuestDrhIndicators();
 }
 
 function submitBiodata() {
@@ -3247,6 +3365,7 @@ function openDrhModal(idx, readOnly = false) {
   document.getElementById('drhPenghargaan').value = d.penghargaan || '';
   document.getElementById('drhStrSipp').value = d.strSipp || `STR | ${b.str||'-'} | - | ${settings.rs} | KKI | -\nSIPP | ${b.sipp||'-'} | - | ${settings.rs} | DPMPTSP | -`;
   document.getElementById('drhKelPasangan').value = d.kelPasangan || '';
+  const hpp = document.getElementById('drhHpPasangan'); if (hpp) hpp.value = d.hpPasangan || '';
   document.getElementById('drhKelAnak').value = d.kelAnak || '';
   document.getElementById('drhKelOrtu').value = d.kelOrtu || '';
   document.getElementById('drhKelMertua').value = d.kelMertua || '';
@@ -3296,6 +3415,7 @@ function readDrhFromForm() {
     penghargaan: document.getElementById('drhPenghargaan').value.trim(),
     strSipp: document.getElementById('drhStrSipp').value.trim(),
     kelPasangan: document.getElementById('drhKelPasangan').value.trim(),
+    hpPasangan: (document.getElementById('drhHpPasangan') ? document.getElementById('drhHpPasangan').value.trim() : ''),
     kelAnak: document.getElementById('drhKelAnak').value.trim(),
     kelOrtu: document.getElementById('drhKelOrtu').value.trim(),
     kelMertua: document.getElementById('drhKelMertua').value.trim(),
@@ -3455,6 +3575,33 @@ function openGuestDrhAuth(preselectIdx) {
 
 function closeGuestDrhAuth() { document.getElementById('guestDrhAuthModal').classList.remove('open'); }
 
+function updateGuestDrhIndicators() {
+  const isTamu = currentRole === 'tamu';
+  const b1 = document.getElementById('btnGuestDrhStatus');
+  if (b1) {
+    b1.textContent = guestDrhUnlocked ? '🔓 DRH Terbuka (Semua Pegawai)' : '🔐 Buka Akses DRH';
+    b1.className = 'btn btn-sm ' + (guestDrhUnlocked ? 'btn-success' : 'btn-gold');
+  }
+  const badge = document.getElementById('drhUnlockBadge');
+  if (badge) {
+    badge.style.display = isTamu ? 'inline-block' : 'none';
+    badge.textContent = guestDrhUnlocked ? '🔓 Akses DRH Aktif (Semua Pegawai)' : '🔒 DRH Terkunci (Masukkan Password 1x)';
+    badge.className = 'badge ' + (guestDrhUnlocked ? 'b-ok' : 'b-warn');
+  }
+}
+
+function openEmployeeDrh(idx) {
+  if (canKaruEdit()) {
+    openDrhModal(idx, false);
+    return;
+  }
+  if (guestDrhUnlocked) {
+    openDrhModal(idx, true);
+  } else {
+    openGuestDrhAuth(idx);
+  }
+}
+
 function verifyGuestDrhAccess() {
   const pass = (document.getElementById('guestDrhPassInput').value || '').trim();
   const expected = settings.drhPassword || 'drh2026';
@@ -3464,9 +3611,78 @@ function verifyGuestDrhAccess() {
     errEl.style.display = 'block';
     return;
   }
+  guestDrhUnlocked = true;
   const idx = Number(document.getElementById('guestDrhPick').value);
   closeGuestDrhAuth();
-  openDrhModal(idx, true);
+  renderBiodataTable();
+  if (currentRole === 'tamu') renderGuestTeamSummary();
+  toast('Akses DRH terbuka untuk semua karyawan pada sesi login ini!');
+  if (!isNaN(idx)) openDrhModal(idx, true);
+}
+
+// ==================== POPUP BIODATA SINGKAT (KLIK FOTO KECIL) ====================
+function extractLastEducation(pendFormal) {
+  const lines = String(pendFormal || '').split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return '-';
+  const last = lines[lines.length - 1].split('|').map(s => s.trim());
+  const tingkat = last[0] || '';
+  const sekolah = last[1] || '';
+  const jurusan = last[2] && last[2] !== '-' ? ` (${last[2]})` : '';
+  return `${tingkat}${sekolah ? ' — ' + sekolah : ''}${jurusan}`.trim() || '-';
+}
+
+function extractSpouseInfo(d) {
+  const lines = String(d.kelPasangan || '').split('\n').map(l => l.trim()).filter(Boolean);
+  let nama = '-', hp = d.hpPasangan || '';
+  if (lines.length) {
+    const parts = lines[0].split('|').map(s => s.trim());
+    nama = parts[0] || '-';
+    if (!hp && parts[5] && /\d{8,}/.test(parts[5])) hp = parts[5];
+  }
+  return nama === '-' && !hp ? '-' : `${nama}${hp ? ' (HP: ' + hp + ')' : ''}`;
+}
+
+function buildFullAddress(d) {
+  const parts = [d.jalan, d.desa ? 'Ds/Kel. ' + d.desa : '', d.kec ? 'Kec. ' + d.kec : '', d.kab, d.prov].map(s => String(s || '').trim()).filter(Boolean);
+  return parts.length ? parts.join(', ') : '-';
+}
+
+function openQuickBioModal(idx) {
+  const b = (settings.biodata || [])[idx]; if (!b) return;
+  const d = b.drh || {};
+  const nama = d.nama || b.name || '-';
+  const nip = d.nik || (b.ktp && b.ktp !== '-' ? b.ktp : '-');
+  const lulusan = extractLastEducation(d.pendFormal);
+  const str = b.str && b.str !== '-' ? b.str : '-';
+  const sipp = b.sipp && b.sipp !== '-' ? b.sipp : '-';
+  const hp = d.hp || '-';
+  const pasangan = extractSpouseInfo(d);
+  const alamat = buildFullAddress(d);
+
+  document.getElementById('quickBioBody').innerHTML = `
+    <div class="quick-bio-flex">
+      <img src="${getStaffAvatarSrc(b)}" class="quick-bio-photo" alt="Foto ${nama}">
+      <div style="flex:1; min-width:240px;">
+        <table class="quick-bio-table">
+          <tr><td class="qb-lbl">Nama Lengkap</td><td><b>${nama}</b><br><small style="color:var(--gold)">${b.jabatan || '-'}</small></td></tr>
+          <tr><td class="qb-lbl">NIP / NIK</td><td>${nip}</td></tr>
+          <tr><td class="qb-lbl">Lulusan Terakhir</td><td>${lulusan}</td></tr>
+          <tr><td class="qb-lbl">No. SIPP</td><td>${sipp}</td></tr>
+          <tr><td class="qb-lbl">No. STR</td><td>${str}</td></tr>
+          <tr><td class="qb-lbl">No. HP</td><td>${hp}</td></tr>
+          <tr><td class="qb-lbl">Suami / Istri + HP</td><td>${pasangan}</td></tr>
+          <tr><td class="qb-lbl">Alamat Lengkap</td><td>${alamat}</td></tr>
+        </table>
+      </div>
+    </div>`;
+
+  const btn = document.getElementById('qbOpenDrhBtn');
+  btn.onclick = () => { closeQuickBioModal(); openEmployeeDrh(idx); };
+  document.getElementById('quickBioModal').classList.add('open');
+}
+
+function closeQuickBioModal() {
+  document.getElementById('quickBioModal').classList.remove('open');
 }
 
 // Preload voices for Web Speech API
