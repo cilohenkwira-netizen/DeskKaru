@@ -1754,7 +1754,7 @@ let autoPushTimer = null;
 function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
 
-const DEFAULT_ONLINE_JSON_URL = 'https://script.google.com/macros/s/AKfycbzDVVhcrk1qTG-QxEV2lMDPgsgox_exiOzUrCmhQXNGunPkIAjR5uYNx0wRBCxUl7oggw/exec';
+const DEFAULT_ONLINE_JSON_URL = 'https://script.google.com/macros/s/AKfycbwHS6tMqG8r_9xklUTTTZcuyvjwLSHuBqmwzbpZD03noDyVWd0dzprglj4J3T4Jg3Q0/exec';
 
 function getGlobalSheetsUrl() {
   const saved = safeGet(GLOBAL_URL_KEY);
