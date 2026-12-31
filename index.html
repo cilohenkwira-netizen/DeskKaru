@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v20 — Pengelompokan SMF (Internist, Bedah, Anak, Kebidanan, Syaraf, VIP 2 & VIP 3)</title>
+<title>Desk Karu Ready v22 — Superadmin MASBRO (Anti-Bentrok Sinkronisasi)</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -373,6 +373,49 @@
   .bio-card-info .bc-role { font-size: 11.5px; color: var(--gold); margin-bottom: 5px; }
   .bio-card-info .bc-line { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bio-card-info .bc-line b { color: var(--text); font-weight: 600; }
+
+
+  /* LOGOUT SAVING OVERLAY ANIMATION */
+  #logoutOverlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(8, 11, 18, 0.92);
+    backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  #logoutOverlay.open { display: flex; }
+  .logout-card {
+    width: 100%; max-width: 400px;
+    background: var(--surface); border: 1.5px solid var(--gold);
+    border-radius: 16px; padding: 28px 24px; text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,.75);
+  }
+  .logout-spinner {
+    width: 58px; height: 58px; margin: 0 auto 16px;
+    border-radius: 50%; border: 4px solid rgba(212,175,55,0.2);
+    border-top-color: var(--gold);
+    animation: dkrSpin 0.85s linear infinite;
+  }
+  .logout-spinner.done {
+    animation: none; border-color: #22c55e;
+    background: rgba(34,197,94,0.16); color: #4ade80;
+    display: grid; place-items: center; font-size: 28px; font-weight: 800;
+  }
+  .logout-spinner.err {
+    animation: none; border-color: #ef4444;
+    background: rgba(239,68,68,0.16); color: #f87171;
+    display: grid; place-items: center; font-size: 26px; font-weight: 800;
+  }
+  @keyframes dkrSpin { to { transform: rotate(360deg); } }
+  .logout-bar-wrap {
+    width: 100%; height: 8px; background: #0d1017;
+    border: 1px solid var(--border); border-radius: 999px;
+    overflow: hidden; margin: 14px 0 10px;
+  }
+  .logout-bar-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #d4af37, #4ade80);
+    transition: width 0.35s ease;
+  }
 
   /* LOGIN MODE TOGGLE (RUANGAN VS SUPERADMIN TERPISAH) */
   .login-mode-tabs {
@@ -749,7 +792,7 @@
         </div>
         <div class="header-actions">
           <button class="btn btn-sm" id="btnPrivacy" onclick="togglePrivacy()">👁️ Privasi: OFF</button>
-          <button class="btn btn-sm btn-info" id="btnPullTop" onclick="pullFromSheets(false)">⬇️ Pull</button>
+          <button class="btn btn-sm btn-info" id="btnPullTop" onclick="handleTopPull()">⬇️ Pull</button>
           <button class="btn btn-sm btn-info" id="btnPushTop" onclick="syncToSheets(false)">☁️ Push</button>
           <button class="btn btn-sm btn-success" id="btnJsonTop" onclick="exportJSON()">💾 JSON</button>
           <label class="btn btn-sm" id="btnRestoreTop" style="margin:0; cursor:pointer;">📂 Restore<input type="file" accept=".json" style="display:none" onchange="importJSON(event)"></label>
@@ -1683,9 +1726,11 @@
                     <h2 style="margin:0;">🛏️ Peta Bed & Pasien — <span id="supSelectedRoomTitle">Ruang Manggis 3</span></h2>
                     <small id="supSelectedRoomMeta" style="color:var(--muted);">Klik ruangan di sebelah kiri atau pilih di dropdown.</small>
                   </div>
-                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                    <select id="supFilterRoom" onchange="renderSupervisorDashboard()" style="width:auto; min-width:200px; font-weight:700; border-color:var(--gold);"></select>
-                    <button class="btn btn-sm btn-info" onclick="syncAllRoomsForSupervisor()">🔄 Sinkron</button>
+                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                    <select id="supFilterRoom" onchange="renderSupervisorDashboard()" style="width:auto; min-width:190px; font-weight:700; border-color:var(--gold);"></select>
+                    <button class="btn btn-sm btn-info" onclick="syncAllRoomsForSupervisor()">⬇️ Pull Server</button>
+                    <button class="btn btn-sm btn-success" onclick="exportSupervisorAllRoomsJSON()">💾 JSON</button>
+                    <label class="btn btn-sm" style="margin:0; cursor:pointer;">📂 Tarik JSON<input type="file" accept=".json" style="display:none" onchange="importJSON(event)"></label>
                   </div>
                 </div>
 
@@ -2166,6 +2211,22 @@
 <div id="drhPrintSheet"></div>
 
 <div id="shiftPrintSheet"></div>
+
+<!-- ANIMASI LOGOUT & PENYIMPANAN MAKSIMAL KE SERVER -->
+<div id="logoutOverlay">
+  <div class="logout-card">
+    <div id="loSpinner" class="logout-spinner"></div>
+    <h3 id="loTitle" style="margin:0 0 6px; color:var(--gold); font-size:17px;">Menyimpan Data ke Server...</h3>
+    <p id="loSub" style="margin:0; font-size:12.5px; color:var(--muted);">Mohon tunggu, jangan tutup halaman agar data tersimpan maksimal.</p>
+    <div class="logout-bar-wrap"><div id="loBar" class="logout-bar-fill"></div></div>
+    <div id="loStep" style="font-size:12px; color:#7dd3fc; min-height:20px;">Menyiapkan sinkronisasi...</div>
+    <div id="loActions" style="display:none; gap:8px; justify-content:center; margin-top:16px; flex-wrap:wrap;">
+      <button class="btn btn-sm btn-gold" onclick="doLogout()">🔄 Coba Simpan Lagi</button>
+      <button class="btn btn-sm btn-danger" onclick="finalizeLogoutNow()">🚪 Tetap Keluar</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -2286,19 +2347,31 @@ function speakTextID(msgText) {
   } catch {}
 }
 
+function stripTitles(fullName) {
+  let s = String(fullName || '').replace(/\([^)]*\)/g, '').trim();
+  s = s.split(',')[0].trim();
+  // Hapus gelar depan (H., Hj., Ns., Bd., dr., Dr., Prof., Drs., Dra., Ir., KH., Ust.)
+  s = s.replace(/^(?:(?:prof|drg|drs|dra|dr|ns|bd|hj|kh|ust|ir|h)\.?\s+)+/i, '').trim();
+  return s || String(fullName || '').trim();
+}
+
 function speakGreeting(fullName, roomName, role) {
   const h = new Date().getHours();
   const waktu = (h >= 4 && h < 11) ? 'pagi' : (h >= 11 && h < 15) ? 'siang' : (h >= 15 && h < 18) ? 'sore' : 'malam';
-  const cleanName = String(fullName || '').split(',')[0].trim();
+  const cleanName = stripTitles(fullName);
   if (role === 'tamu') {
     speakTextID(`Selamat ${waktu}, Tamu Supervisi. Selamat datang di Desk Karu Ready.`);
+  } else if (role === 'supervisor') {
+    speakTextID(`Selamat ${waktu}, ${cleanName}. Selamat datang di Desk Karu Ready.`);
+  } else if (role === 'superadmin') {
+    speakTextID(`Selamat ${waktu}, ${cleanName}. Selamat datang di Desk Karu Ready.`);
   } else {
     speakTextID(`Selamat ${waktu}, ${cleanName}. Selamat datang di Desk Karu Ready, Ruang ${roomName}.`);
   }
 }
 
 function speakFarewell(fullName) {
-  const cleanName = String(fullName || 'User').split(',')[0].trim();
+  const cleanName = stripTitles(fullName || 'User');
   const msgText = `Terima kasih ${cleanName} telah mengisi aplikasi Desk Karu, jazakallahu khoir.`;
   speakTextID(msgText);
   return `Terima kasih ${cleanName} telah mengisi aplikasi DeskKaru, jazakallahu khoir.`;
@@ -2609,13 +2682,25 @@ function deepMergeSettings(def, saved) {
   m.master = Object.assign({}, def.master, (saved && saved.master) || {});
   m.rbac = { adminPerms: Object.assign({}, def.rbac.adminPerms, (saved && saved.rbac && saved.rbac.adminPerms) || {}) };
   if (!Array.isArray(m.users) || !m.users.length) m.users = def.users;
-  m.users = m.users.filter(u => u.role !== 'tamu').map(u => ({ name: u.name, pass: u.pass, role: u.role || 'user' }));
+  m.users = m.users.filter(u => u.role !== 'tamu').map(u => {
+    const isKaruAcc = m.karu && String(u.name || '').trim().toLowerCase() === String(m.karu).trim().toLowerCase();
+    const cleanRole = (u.role === 'superadmin' && isKaruAcc) ? 'admin' : (u.role || 'user');
+    return { name: u.name, pass: u.pass, role: cleanRole };
+  });
   // Migrasi biodata dari v7 jika belum terpisah
   if (!Array.isArray(m.biodata) || !m.biodata.length) {
     if (saved && Array.isArray(saved.users) && saved.users.some(u => u.ktp || u.str || u.mutasi)) {
       m.biodata = saved.users.filter(u => u.role !== 'tamu').map(u => makeBio(u.name, u.jabatan || 'Perawat Pelaksana', u));
     } else {
       m.biodata = def.biodata;
+    }
+  }
+  // Pastikan Kepala Ruangan wajib terdata di biodata & akun admin ruangan
+  if (m.karu && m.karu !== '-') {
+    const karuLower = m.karu.trim().toLowerCase();
+    const hasKaruBio = m.biodata.some(b => (b.name || '').trim().toLowerCase() === karuLower || (b.jabatan || '').toLowerCase().includes('kepala ruangan'));
+    if (!hasKaruBio) {
+      m.biodata.unshift(makeBio(m.karu.trim(), 'Kepala Ruangan (Karu)', { sipp: m.sipp || '-' }));
     }
   }
   return m;
@@ -2665,22 +2750,74 @@ function getRoomSettingsCached(roomId) {
 async function fetchRoomFromServer(roomId, localSet) {
   const url = getGlobalSheetsUrl();
   if (!url) return { payload: null, onlineOk: false };
-  const srvPin = localSet.serverPin || SERVER_ROOM_PINS[roomId] || '3333';
-  try {
-    // Cache-busting agar SELALU pull data terbaru dari Google Sheets setiap login
-    const res = await fetch(`${url}?action=pull&roomId=${encodeURIComponent(roomId)}&pin=${encodeURIComponent(srvPin)}&_t=${Date.now()}`, {
-      method: 'GET', redirect: 'follow', cache: 'no-store'
-    });
-    const json = JSON.parse(await res.text());
-    if (json && json.db) return { payload: json, onlineOk: true };
-    if (json && json.status === 'empty') return { payload: null, onlineOk: true };
-  } catch {}
+  const primaryPin = (localSet && localSet.serverPin) || SERVER_ROOM_PINS[roomId] || '3333';
+  const pinsToTry = Array.from(new Set([primaryPin, SERVER_ROOM_PINS[roomId] || '3333', '3333', '1111']));
+  for (const pinTry of pinsToTry) {
+    try {
+      const res = await fetch(`${url}?action=pull&roomId=${encodeURIComponent(roomId)}&pin=${encodeURIComponent(pinTry)}&_t=${Date.now()}`, {
+        method: 'GET', redirect: 'follow', cache: 'no-store'
+      });
+      const json = JSON.parse(await res.text());
+      if (json && json.db) return { payload: json, onlineOk: true };
+      if (json && json.status === 'empty') return { payload: null, onlineOk: true };
+      if (json && json.status === 'unauthorized') continue;
+    } catch {
+      return { payload: null, onlineOk: false };
+    }
+  }
   return { payload: null, onlineOk: false };
+}
+
+function syncRegistryFromMasterSettings(m3Set) {
+  if (!m3Set) return;
+  if (Array.isArray(m3Set.globalKnownRooms) && m3Set.globalKnownRooms.length) {
+    let saved = [];
+    try { saved = JSON.parse(safeGet(KNOWN_ROOMS_KEY) || '[]'); } catch { saved = []; }
+    const merged = Array.from(new Set([...saved, ...m3Set.globalKnownRooms]));
+    safeSet(KNOWN_ROOMS_KEY, JSON.stringify(merged));
+  }
+  if (Array.isArray(m3Set.globalDeletedRooms)) {
+    safeSet(DELETED_ROOMS_KEY, JSON.stringify(m3Set.globalDeletedRooms));
+  }
+  if (Array.isArray(m3Set.superadmins) && m3Set.superadmins.length) {
+    const cleanedSa = m3Set.superadmins.map(u => String(u.name || '').toUpperCase().includes('INDRA PERMADI') ? Object.assign({}, u, { name: 'MASBRO', role: 'superadmin' }) : u);
+    safeSet(SUPERADMIN_ACCOUNTS_KEY, JSON.stringify(cleanedSa));
+  }
+  if (Array.isArray(m3Set.supervisorAccounts) && m3Set.supervisorAccounts.length) {
+    safeSet(SUPERVISORS_ACCOUNTS_KEY, JSON.stringify(m3Set.supervisorAccounts));
+  }
+}
+
+async function pushGlobalRegistryToMaster() {
+  const url = getGlobalSheetsUrl();
+  const m3 = getRoomSettingsCached('MANGGIS3');
+  m3.globalKnownRooms = getKnownRooms();
+  m3.globalDeletedRooms = getDeletedRooms();
+  m3.supervisorAccounts = getSupervisorAccounts();
+  m3.superadmins = getSuperadminAccounts();
+  safeSet('sim_sensus_set_MANGGIS3', JSON.stringify(m3));
+  if (currentRoom === 'MANGGIS3' && settings) {
+    settings.globalKnownRooms = m3.globalKnownRooms;
+    settings.globalDeletedRooms = m3.globalDeletedRooms;
+    settings.supervisorAccounts = m3.supervisorAccounts;
+  }
+  if (!url) return false;
+  let m3Db = normalizeDB({});
+  try { m3Db = normalizeDB(JSON.parse(safeGet('sim_sensus_db_MANGGIS3') || '{}')); } catch {}
+  try {
+    const res = await fetch(url, {
+      method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'sync', roomId: 'MANGGIS3', pin: m3.serverPin || '3333', settings: m3, db: m3Db })
+    });
+    const j = JSON.parse(await res.text());
+    return j && j.status === 'ok';
+  } catch { return false; }
 }
 
 const SUPERADMIN_ACCOUNTS_KEY = 'desk_karu_superadmins_db';
 const DEFAULT_SUPERADMINS = [
-  { name: 'INDRA PERMADI SASTRANEGARA (SUPERADMIN)', pass: '9999', role: 'superadmin' }
+  { name: 'MASBRO', pass: '9999', role: 'superadmin' }
 ];
 let currentLoginMode = 'room';
 
@@ -2689,7 +2826,15 @@ function getSuperadminAccounts() {
   try { saved = JSON.parse(safeGet(SUPERADMIN_ACCOUNTS_KEY) || '[]'); } catch { saved = []; }
   const m3 = getRoomSettingsCached('MANGGIS3');
   if (m3 && Array.isArray(m3.superadmins) && m3.superadmins.length) saved = m3.superadmins;
-  return (Array.isArray(saved) && saved.length) ? saved : DEFAULT_SUPERADMINS;
+  const list = (Array.isArray(saved) && saved.length) ? saved : DEFAULT_SUPERADMINS;
+  // Migrasi otomatis nama superadmin lama agar tidak bentrok dengan nama Kepala Ruangan
+  return list.map(u => {
+    const nm = String(u.name || '');
+    if (nm.toUpperCase().includes('INDRA PERMADI')) {
+      return Object.assign({}, u, { name: 'MASBRO', role: 'superadmin' });
+    }
+    return Object.assign({}, u, { role: 'superadmin' });
+  });
 }
 
 function populateLoginRoomDropdown() {
@@ -2727,7 +2872,9 @@ async function doHiddenSuperadminLogin() {
   setLoginStatus('⏳ Menarik data terbaru dari Google Sheets...');
   const { payload, onlineOk } = await fetchRoomFromServer(defaultRoom, localSet);
   if (payload && payload.settings) localSet = deepMergeSettings(defSet, payload.settings);
+  if (payload && payload.settings) syncRegistryFromMasterSettings(localSet);
   enterSession(defaultRoom, acc.name, 'superadmin', localSet, payload, onlineOk);
+  refreshAllRoomsFromSheets(true);
 }
 
 async function populateLoginUsers() {
@@ -2840,7 +2987,8 @@ function enterSession(roomId, userName, role, roomSettings, serverPayload, onlin
   initAppUI();
   setSyncPill(onlineOk ? 'ok' : '', onlineOk ? '🟢 Data Terbaru' : '⚪ Mode Lokal');
   speakGreeting(currentUser, settings.ruangan, currentRole);
-  toast(currentRole === 'tamu' ? 'Selamat datang di Desk Karu Ready' : `Selamat datang, ${currentUser}`);
+  toast(currentRole === 'tamu' ? 'Selamat datang di Desk Karu Ready' : `Selamat datang, ${stripTitles(currentUser)}`);
+  startRealtimeAutoPull();
 }
 
 async function switchGuestRoom(newRoomId) {
@@ -2993,10 +3141,10 @@ function applyRoleUI() {
   document.getElementById('guestSupervisiPanel').style.display = isTamu ? 'block' : 'none';
   document.getElementById('inputAreaWrap').style.display = canInput() ? 'block' : 'none';
 
-  document.getElementById('btnPullTop').style.display = (isTamu || isSup) ? 'none' : 'inline-flex';
+  document.getElementById('btnPullTop').style.display = isTamu ? 'none' : 'inline-flex';
   document.getElementById('btnPushTop').style.display = canInput() ? 'inline-flex' : 'none';
-  document.getElementById('btnJsonTop').style.display = (isTamu || isSup) ? 'none' : 'inline-flex';
-  document.getElementById('btnRestoreTop').style.display = canSettings() ? 'inline-flex' : 'none';
+  document.getElementById('btnJsonTop').style.display = isTamu ? 'none' : 'inline-flex';
+  document.getElementById('btnRestoreTop').style.display = (canSettings() || isSup) ? 'inline-flex' : 'none';
   document.getElementById('btnCsvSensus').style.display = (isTamu || isSup) ? 'none' : 'inline-flex';
   document.getElementById('printReportWrap').style.display = canPrint() ? 'block' : 'none';
   const btnPS = document.getElementById('btnPrintShift'); if (btnPS) btnPS.style.display = canPrint() ? 'inline-flex' : 'none';
@@ -3040,16 +3188,88 @@ function applyRoleUI() {
   }
 }
 
-function doLogout() {
-  const prevUser = currentUser || 'User';
-  const byeMsg = speakFarewell(prevUser);
+let _realtimePullTimer = null;
+
+function startRealtimeAutoPull() {
+  clearInterval(_realtimePullTimer);
+  _realtimePullTimer = setInterval(() => {
+    if (!currentRoom || document.hidden) return;
+    // Jangan ganggu jika user sedang membuka modal form
+    if (document.querySelector('.modal-backdrop.open')) return;
+    if (currentRole === 'supervisor') {
+      syncAllRoomsForSupervisor(true);
+    } else if (settings && settings.autoSync !== false) {
+      pullFromSheets(true);
+    }
+  }, 45000);
+}
+
+function stopRealtimeAutoPull() {
+  clearInterval(_realtimePullTimer);
+  _realtimePullTimer = null;
+}
+
+function setLogoutAnim(pct, title, step, state = 'spin') {
+  const sp = document.getElementById('loSpinner');
+  if (sp) {
+    sp.className = 'logout-spinner' + (state === 'done' ? ' done' : state === 'err' ? ' err' : '');
+    sp.textContent = state === 'done' ? '✓' : state === 'err' ? '!' : '';
+  }
+  const bar = document.getElementById('loBar'); if (bar) bar.style.width = pct + '%';
+  const tEl = document.getElementById('loTitle'); if (tEl) tEl.textContent = title;
+  const sEl = document.getElementById('loStep'); if (sEl) sEl.textContent = step;
+}
+
+async function doLogout() {
+  clearTimeout(autoPushTimer);
+  stopRealtimeAutoPull();
+  const ov = document.getElementById('logoutOverlay');
+  const act = document.getElementById('loActions');
+  if (act) act.style.display = 'none';
+  if (ov) ov.classList.add('open');
+
+  setLogoutAnim(25, 'Menyimpan Data ke Server...', '💾 Menyimpan data lokal perangkat...', 'spin');
+  if (canInput()) saveLocalRoomData();
+  await new Promise(r => setTimeout(r, 250));
+
+  let savedOk = true;
+  if (canInput() && getGlobalSheetsUrl()) {
+    setLogoutAnim(60, 'Menyinkronkan ke Google Sheets...', '☁️ Mengirim seluruh perubahan ke server...', 'spin');
+    savedOk = await syncToSheets(true);
+    if (savedOk && currentRole === 'superadmin') {
+      setLogoutAnim(82, 'Menyimpan Daftar Ruangan...', '🏛️ Menyinkronkan data master ruangan...', 'spin');
+      await pushGlobalRegistryToMaster();
+    }
+  } else {
+    setLogoutAnim(75, 'Menutup Sesi...', '🔒 Membersihkan sesi aktif...', 'spin');
+    await new Promise(r => setTimeout(r, 300));
+  }
+
+  if (!savedOk) {
+    setLogoutAnim(100, 'Gagal Terhubung ke Server', '⚠️ Data aman di lokal, namun belum terkirim ke server.', 'err');
+    if (act) act.style.display = 'flex';
+    return;
+  }
+
+  setLogoutAnim(100, 'Data Tersimpan Maksimal!', '✅ Seluruh data berhasil tersimpan di server. Kembali ke login...', 'done');
+  const byeMsg = speakFarewell(currentUser || 'User');
+  await new Promise(r => setTimeout(r, 950));
+  finalizeLogoutNow(byeMsg);
+}
+
+function finalizeLogoutNow(customToast) {
+  const ov = document.getElementById('logoutOverlay');
+  if (ov) ov.classList.remove('open');
+  stopRealtimeAutoPull();
   currentRoom = null; currentUser = null; currentRole = 'tamu'; guestDrhUnlocked = false;
   db = normalizeDB({});
   document.getElementById('appShell').style.display = 'none';
   document.getElementById('lockScreen').style.display = 'flex';
   switchTab('input', document.getElementById('nav-input'));
+  populateLoginRoomDropdown();
+  populateSupervisorSelects();
   populateLoginUsers();
-  toast(byeMsg);
+  toast(customToast || 'Anda telah keluar.');
 }
 
 function saveLocalRoomData() {
@@ -3186,7 +3406,10 @@ function saveBioModal() {
   closeBioModal(); renderAll(); triggerAutoPush(); toast('Biodata karyawan diperbarui!');
 }
 function deleteBiodata(idx) {
-  const b = settings.biodata[idx]; if (!b || !confirm(`Hapus biodata "${b.name}"?`)) return;
+  const b = settings.biodata[idx]; if (!b) return;
+  const isKaru = (b.jabatan || '').toLowerCase().includes('kepala ruangan') || (b.name || '').trim().toLowerCase() === (settings.karu || '').trim().toLowerCase();
+  if (isKaru) return toast('❌ Kepala Ruangan wajib terdata! Ubah nama Karu dulu di Pengaturan jika ingin mengganti.');
+  if (!confirm(`Hapus biodata "${b.name}"?`)) return;
   settings.biodata.splice(idx, 1); renderAll(); triggerAutoPush(); toast('Biodata dihapus.');
 }
 
@@ -3471,14 +3694,25 @@ function renderSuperadminCluster() {
   document.getElementById('clusterListContainer').innerHTML = html;
 }
 
-async function refreshAllRoomsFromSheets() {
-  if (!getGlobalSheetsUrl()) return toast('URL Google Sheets belum diatur.');
-  toast('Menyinkronkan semua ruangan...');
-  for (const rid of getKnownRooms()) {
+async function refreshAllRoomsFromSheets(silent = false) {
+  if (!getGlobalSheetsUrl()) { if (!silent) toast('URL Google Sheets belum diatur.'); return; }
+  if (!silent) toast('Menyinkronkan semua ruangan...');
+  await Promise.all(getKnownRooms().map(async rid => {
     const { payload } = await fetchRoomFromServer(rid, getRoomSettingsCached(rid));
-    if (payload && payload.settings) safeSet(`sim_sensus_set_${rid}`, JSON.stringify(deepMergeSettings(getDefaultSettingsForRoom(rid), payload.settings)));
-  }
-  renderSuperadminCluster(); toast('Sinkronisasi selesai!');
+    if (payload && payload.settings) {
+      const merged = deepMergeSettings(getDefaultSettingsForRoom(rid), payload.settings);
+      if (rid === 'MANGGIS3') syncRegistryFromMasterSettings(merged);
+      safeSet(`sim_sensus_set_${rid}`, JSON.stringify(merged));
+    }
+    if (payload && payload.db) {
+      safeSet(`sim_sensus_db_${rid}`, JSON.stringify(normalizeDB(payload.db)));
+    }
+  }));
+  applyRoleUI();
+  renderSaRoomsTable();
+  renderSettingsRoomsTable();
+  renderSuperadminCluster();
+  if (!silent) toast('Sinkronisasi semua ruangan selesai!');
 }
 
 // ==================== MASTER DATA & INPUT FORMS (AUTO RESET TO BLANK) ====================
@@ -4049,7 +4283,12 @@ function saveSettings() {
   settings.cluster = document.getElementById('setCluster').value.trim() || 'SMF Internist';
   settings.kelas = document.getElementById('setKelas').value.trim(); settings.tt = parseInt(document.getElementById('setTT').value,10)||21;
   settings.pasienAwal = parseInt(document.getElementById('setAwal').value,10)||0; settings.kota = document.getElementById('setKota').value.trim();
-  settings.karu = document.getElementById('setKaru').value.trim(); settings.nip = document.getElementById('setNIP').value.trim();
+  const newKaru = document.getElementById('setKaru').value.trim();
+  if (!newKaru) return toast('❌ Nama Kepala Ruangan wajib diisi!');
+  settings.karu = newKaru; settings.nip = document.getElementById('setNIP').value.trim();
+  const kBioIdx = (settings.biodata || []).findIndex(b => (b.jabatan || '').toLowerCase().includes('kepala ruangan'));
+  if (kBioIdx > -1) settings.biodata[kBioIdx].name = newKaru;
+  else settings.biodata.unshift(makeBio(newKaru, 'Kepala Ruangan (Karu)', { sipp: document.getElementById('setSIPP').value.trim() || '-' }));
   settings.sipp = document.getElementById('setSIPP').value.trim(); settings.autoSync = document.getElementById('setAutoSync').checked;
   settings.diklat = document.getElementById('setDiklat').value.split('\n').map(s=>s.trim()).filter(Boolean);
   settings.master = {
@@ -4069,14 +4308,18 @@ function saveRbacSettings() {
 
 function setSheetsStatus(msg) { const el = document.getElementById('sheetsStatus'); if (el) el.innerHTML = msg; }
 async function syncToSheets(silent = false) {
-  const url = getGlobalSheetsUrl(); if (!url) { if (!silent) toast('URL Google Sheets belum diisi.'); return; }
+  const url = getGlobalSheetsUrl(); if (!url) { if (!silent) toast('URL Google Sheets belum diisi.'); return false; }
   setSyncPill('busy', '🟡 Push...');
   try {
     const res = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'sync', roomId: currentRoom, pin: settings.serverPin || SERVER_ROOM_PINS[currentRoom] || '3333', settings, db }) });
     const json = JSON.parse(await res.text());
-    if (json.status === 'ok') { setSyncPill('ok', '🟢 Tersinkron'); setSheetsStatus(`✅ Tersinkron (${currentRoom}) pada ${new Date().toLocaleTimeString()}`); if (!silent) toast('Push berhasil!'); }
+    if (json.status === 'ok') { setSyncPill('ok', '🟢 Tersinkron'); setSheetsStatus(`✅ Tersinkron (${currentRoom}) pada ${new Date().toLocaleTimeString()}`); if (!silent) toast('Push berhasil!'); return true; }
     else throw new Error(json.message || 'Gagal');
-  } catch (e) { setSyncPill('err', '🔴 Gagal Sync'); setSheetsStatus('❌ Gagal Push: ' + e.message); if (!silent) toast('Gagal Push'); }
+  } catch (e) { setSyncPill('err', '🔴 Gagal Sync'); setSheetsStatus('❌ Gagal Push: ' + e.message); if (!silent) toast('Gagal Push'); return false; }
+}
+function handleTopPull() {
+  if (currentRole === 'supervisor') syncAllRoomsForSupervisor(false);
+  else pullFromSheets(false);
 }
 async function pullFromSheets(silent = false) {
   const url = getGlobalSheetsUrl(); if (!url) { if (!silent) toast('URL Google Sheets belum diisi.'); return; }
@@ -4089,14 +4332,70 @@ async function pullFromSheets(silent = false) {
   } catch (e) { setSyncPill('err', '🔴 Gagal Pull'); setSheetsStatus('❌ Gagal Pull: ' + e.message); }
 }
 
+function exportSupervisorAllRoomsJSON() {
+  const roomsData = {};
+  getKnownRooms().forEach(rid => {
+    let rdb = normalizeDB({});
+    try { rdb = normalizeDB(JSON.parse(safeGet(`sim_sensus_db_${rid}`) || '{}')); } catch {}
+    roomsData[rid] = { settings: getRoomSettingsCached(rid), db: rdb };
+  });
+  const payload = {
+    type: 'DESK_KARU_ALL_ROOMS',
+    exportedAt: new Date().toISOString(),
+    knownRooms: getKnownRooms(),
+    deletedRooms: getDeletedRooms(),
+    rooms: roomsData
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup_SEMUA_RUANGAN_${todayStr()}.json`; a.click();
+  toast('Backup JSON seluruh ruangan diunduh!');
+}
+
 function exportJSON() {
+  if (currentRole === 'supervisor') return exportSupervisorAllRoomsJSON();
   const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), roomId: currentRoom, settings, db }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup_${currentRoom}_${todayStr()}.json`; a.click(); toast('Backup JSON diunduh!');
 }
+
 function importJSON(e) {
   const file = e.target.files[0]; if (!file) return;
   const reader = new FileReader();
-  reader.onload = ev => { try { const p = JSON.parse(ev.target.result); if (p.db) db = normalizeDB(p.db); if (p.settings) settings = deepMergeSettings(getDefaultSettingsForRoom(currentRoom), p.settings); fillSettingsForm(); renderAll(); triggerAutoPush(); toast('Restore JSON berhasil!'); } catch { toast('File JSON tidak valid.'); } };
+  reader.onload = ev => {
+    try {
+      const p = JSON.parse(ev.target.result);
+      if (p && p.type === 'DESK_KARU_ALL_ROOMS' && p.rooms) {
+        if (Array.isArray(p.deletedRooms)) safeSet(DELETED_ROOMS_KEY, JSON.stringify(p.deletedRooms));
+        let cnt = 0;
+        Object.keys(p.rooms).forEach(rid => {
+          const entry = p.rooms[rid];
+          if (!entry) return;
+          registerKnownRoom(rid);
+          if (entry.settings) safeSet(`sim_sensus_set_${rid}`, JSON.stringify(deepMergeSettings(getDefaultSettingsForRoom(rid), entry.settings)));
+          if (entry.db) safeSet(`sim_sensus_db_${rid}`, JSON.stringify(normalizeDB(entry.db)));
+          cnt++;
+        });
+        if (currentRole === 'supervisor') renderSupervisorDashboard();
+        else { fillSettingsForm(); renderAll(); }
+        toast(`Tarik JSON berhasil (${cnt} ruangan dimuat)!`);
+      } else if (p && (p.db || p.settings)) {
+        const targetRid = (currentRole === 'supervisor' && p.roomId) ? p.roomId : currentRoom;
+        if (currentRole === 'supervisor') {
+          registerKnownRoom(targetRid);
+          if (p.settings) safeSet(`sim_sensus_set_${targetRid}`, JSON.stringify(deepMergeSettings(getDefaultSettingsForRoom(targetRid), p.settings)));
+          if (p.db) safeSet(`sim_sensus_db_${targetRid}`, JSON.stringify(normalizeDB(p.db)));
+          renderSupervisorDashboard();
+          toast(`Data JSON Ruang ${targetRid} berhasil ditarik ke Supervisor!`);
+        } else {
+          if (p.db) db = normalizeDB(p.db);
+          if (p.settings) settings = deepMergeSettings(getDefaultSettingsForRoom(currentRoom), p.settings);
+          fillSettingsForm(); renderAll(); triggerAutoPush(); toast('Restore JSON berhasil!');
+        }
+      } else {
+        toast('Format JSON tidak dikenali.');
+      }
+    } catch { toast('File JSON tidak valid.'); }
+    e.target.value = '';
+  };
   reader.readAsText(file);
 }
 function exportCSV() {
@@ -5171,7 +5470,7 @@ function editSaRoom(rid) {
   document.getElementById('saRoomFormTitle').textContent = `✏️ Edit Ruangan: ${cfg.ruangan} (${rid})`;
   document.getElementById('mrName').value = cfg.ruangan;
   document.getElementById('mrCode').value = rid;
-  document.getElementById('mrCode').disabled = true;
+  document.getElementById('mrCode').disabled = (currentRole !== 'superadmin');
   const clSel = document.getElementById('mrCluster');
   const matchCl = Array.from(clSel.options).some(o => o.value === cfg.cluster);
   if (matchCl) { clSel.value = cfg.cluster; document.getElementById('mrClusterCustomWrap').style.display = 'none'; }
@@ -5190,19 +5489,25 @@ function editSaRoom(rid) {
 async function saveMasterRoom() {
   if (currentRole !== 'superadmin') return;
   const nama = document.getElementById('mrName').value.trim();
-  const code = (document.getElementById('mrEditCode').value || document.getElementById('mrCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
-  if (!nama || !code) return toast('Nama Ruangan dan Kode Ruangan wajib diisi.');
+  const oldCode = (document.getElementById('mrEditCode').value || '').trim().toUpperCase();
+  const code = (document.getElementById('mrCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
+  if (!nama || !code) return toast('Nama Ruangan dan Kode Unik Ruangan wajib diisi.');
+  const karu = document.getElementById('mrKaru').value.trim();
+  if (!karu) return toast('❌ Nama Kepala Ruangan (Karu) wajib diisi dan terdata!');
+  const isRename = !!(oldCode && oldCode !== code);
+  if (isRename && getKnownRooms().includes(code)) {
+    return toast(`❌ Kode ruangan "${code}" sudah dipakai ruangan lain!`);
+  }
 
   const clVal = document.getElementById('mrCluster').value;
   const cluster = (clVal === '__CUSTOM__' ? document.getElementById('mrClusterCustom').value.trim() : clVal) || 'SMF Internist';
-  const karu = document.getElementById('mrKaru').value.trim() || ('Kepala Ruangan ' + nama);
   const karuPass = document.getElementById('mrKaruPass').value.trim() || '3333';
   const kelas = document.getElementById('mrKelas').value.trim() || 'I, II, III / Titipan';
 
   const customBeds = document.getElementById('mrBedList').value.split('\n').map(s => s.trim()).filter(Boolean);
   const tt = customBeds.length || (parseInt(document.getElementById('mrTT').value, 10) || 20);
 
-  const existing = getRoomSettingsCached(code);
+  const existing = getRoomSettingsCached(isRename ? oldCode : code);
   const staffLines = document.getElementById('mrStaffList').value.split('\n').map(s => s.trim()).filter(Boolean);
 
   // Bangun biodata & akun login ruangan (tanpa mencampur Superadmin)
@@ -5245,6 +5550,19 @@ async function saveMasterRoom() {
     biodata, users
   });
 
+  if (isRename) {
+    const oldDbRaw = safeGet(`sim_sensus_db_${oldCode}`);
+    if (oldDbRaw) safeSet(`sim_sensus_db_${code}`, oldDbRaw);
+    const del = Array.from(new Set([...getDeletedRooms(), oldCode]));
+    safeSet(DELETED_ROOMS_KEY, JSON.stringify(del));
+    try {
+      const saved = JSON.parse(safeGet(KNOWN_ROOMS_KEY) || '[]').filter(r => r !== oldCode);
+      safeSet(KNOWN_ROOMS_KEY, JSON.stringify(saved));
+      localStorage.removeItem(`sim_sensus_set_${oldCode}`);
+      localStorage.removeItem(`sim_sensus_db_${oldCode}`);
+    } catch {}
+    if (currentRoom === oldCode) currentRoom = code;
+  }
   registerKnownRoom(code);
   safeSet(`sim_sensus_set_${code}`, JSON.stringify(newCfg));
   if (code === currentRoom) { settings = newCfg; }
@@ -5267,7 +5585,8 @@ async function saveMasterRoom() {
   applyRoleUI();
   renderAll();
   renderSaRoomsTable();
-  toast(`Ruangan ${nama} (${tt} TT) berhasil disimpan!`);
+  await pushGlobalRegistryToMaster();
+  toast(`Ruangan ${nama} (${code} • ${tt} TT) berhasil disimpan!`);
 }
 
 function deleteSaRoom(rid) {
@@ -5298,6 +5617,7 @@ function deleteSaRoom(rid) {
     renderSuperadminCluster();
     renderUserTable();
   }
+  pushGlobalRegistryToMaster();
   toast(`Ruang ${cfg.ruangan} (${rid}) berhasil dihapus!`);
 }
 
@@ -5450,27 +5770,40 @@ function getActivePatientsFromDb(roomDb) {
   return Array.from(map.values());
 }
 
-async function syncAllRoomsForSupervisor() {
-  setSyncPill('busy', '🟡 Sinkron Semua Ruang...');
-  const rooms = getKnownRooms();
-  for (const rid of rooms) {
+async function syncAllRoomsForSupervisor(silent = false) {
+  setSyncPill('busy', '🟡 Pull Semua Ruang...');
+  // 1. Tarik MANGGIS3 lebih dulu untuk sinkronisasi daftar ruangan global & supervisor
+  const m3Local = getRoomSettingsCached('MANGGIS3');
+  const m3Res = await fetchRoomFromServer('MANGGIS3', m3Local);
+  if (m3Res.payload && m3Res.payload.settings) {
+    const mergedM3 = deepMergeSettings(getDefaultSettingsForRoom('MANGGIS3'), m3Res.payload.settings);
+    syncRegistryFromMasterSettings(mergedM3);
+    safeSet('sim_sensus_set_MANGGIS3', JSON.stringify(mergedM3));
+  }
+  if (m3Res.payload && m3Res.payload.db) {
+    safeSet('sim_sensus_db_MANGGIS3', JSON.stringify(normalizeDB(m3Res.payload.db)));
+  }
+
+  // 2. Tarik semua ruangan lain secara paralel (real-time, cepat)
+  const rooms = getKnownRooms().filter(r => r !== 'MANGGIS3');
+  let syncedCount = m3Res.onlineOk ? 1 : 0;
+  await Promise.all(rooms.map(async rid => {
     const localSet = getRoomSettingsCached(rid);
-    const { payload } = await fetchRoomFromServer(rid, localSet);
+    const { payload, onlineOk } = await fetchRoomFromServer(rid, localSet);
+    if (onlineOk) syncedCount++;
     if (payload && payload.settings) {
       const merged = deepMergeSettings(getDefaultSettingsForRoom(rid), payload.settings);
-      if (rid === 'MANGGIS3' && Array.isArray(merged.supervisorAccounts) && merged.supervisorAccounts.length) {
-        safeSet(SUPERVISORS_ACCOUNTS_KEY, JSON.stringify(merged.supervisorAccounts));
-      }
       safeSet(`sim_sensus_set_${rid}`, JSON.stringify(merged));
     }
     if (payload && payload.db) {
       safeSet(`sim_sensus_db_${rid}`, JSON.stringify(normalizeDB(payload.db)));
     }
-  }
+  }));
+
   populateSupervisorSelects();
-  setSyncPill('ok', '🟢 Semua Ruang Tersinkron');
+  setSyncPill(syncedCount > 0 ? 'ok' : 'err', syncedCount > 0 ? `🟢 ${syncedCount} Ruang Tersinkron` : '🔴 Gagal Pull');
   renderSupervisorDashboard();
-  toast('Data bed seluruh ruangan berhasil disinkronkan!');
+  if (!silent) toast(`Sinkronisasi selesai (${syncedCount}/${rooms.length + 1} ruangan terhubung ke server)`);
 }
 
 function collectAllRoomsSupervisorData() {
@@ -5760,7 +6093,7 @@ function editSetRoom(rid) {
   document.getElementById('setNrFormTitle').textContent = `✏️ Edit Ruangan: ${cfg.ruangan} (${rid})`;
   document.getElementById('snName').value = cfg.ruangan;
   document.getElementById('snCode').value = rid;
-  document.getElementById('snCode').disabled = true;
+  document.getElementById('snCode').disabled = (currentRole !== 'superadmin');
   const clSel = document.getElementById('snCluster');
   if (Array.from(clSel.options).some(o => o.value === cfg.cluster)) {
     clSel.value = cfg.cluster; document.getElementById('snClusterCustomWrap').style.display = 'none';
@@ -5793,12 +6126,19 @@ function editSetRoom(rid) {
 async function saveSettingsRoomForm() {
   if (!canSettings()) return toast('Anda tidak memiliki izin menambah ruangan.');
   const nama = document.getElementById('snName').value.trim();
-  const code = (document.getElementById('snEditCode').value || document.getElementById('snCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
-  if (!nama || !code) return toast('Nama Ruangan dan Kode Ruangan wajib diisi.');
+  const oldCode = (document.getElementById('snEditCode').value || '').trim().toUpperCase();
+  const typedCode = (document.getElementById('snCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
+  const code = (currentRole === 'superadmin' ? typedCode : (oldCode || typedCode));
+  if (!nama || !code) return toast('Nama Ruangan dan Kode Unik Ruangan wajib diisi.');
+  const karu = document.getElementById('snKaru').value.trim();
+  if (!karu) return toast('❌ Nama Kepala Ruangan (Karu) wajib diisi dan terdata!');
+  const isRename = !!(currentRole === 'superadmin' && oldCode && oldCode !== code);
+  if (isRename && getKnownRooms().includes(code)) {
+    return toast(`❌ Kode ruangan "${code}" sudah dipakai ruangan lain!`);
+  }
 
   const clVal = document.getElementById('snCluster').value;
   const cluster = (clVal === '__CUSTOM__' ? document.getElementById('snClusterCustom').value.trim() : clVal) || 'SMF Internist';
-  const karu = document.getElementById('snKaru').value.trim() || ('Kepala Ruangan ' + nama);
   const nip = document.getElementById('snKaruNip').value.trim() || '-';
   const sipp = document.getElementById('snKaruSipp').value.trim() || '-';
   const karuPass = document.getElementById('snKaruPass').value.trim() || '3333';
@@ -5811,7 +6151,7 @@ async function saveSettingsRoomForm() {
   const tt = customBeds.length || (parseInt(document.getElementById('snTT').value, 10) || 20);
   const perawatLines = document.getElementById('snPerawatList').value.split('\n').map(s => s.trim()).filter(Boolean);
 
-  const existing = getRoomSettingsCached(code);
+  const existing = getRoomSettingsCached(isRename ? oldCode : code);
   const oldBioMap = new Map((existing.biodata || []).map(b => [b.name.toLowerCase(), b]));
   const oldUserMap = new Map((existing.users || []).map(u => [u.name.toLowerCase(), u]));
   const mkB = (nm, jab, extra = {}) => {
@@ -5838,6 +6178,19 @@ async function saveSettingsRoomForm() {
     biodata, users
   });
 
+  if (isRename) {
+    const oldDbRaw = safeGet(`sim_sensus_db_${oldCode}`);
+    if (oldDbRaw) safeSet(`sim_sensus_db_${code}`, oldDbRaw);
+    const del = Array.from(new Set([...getDeletedRooms(), oldCode]));
+    safeSet(DELETED_ROOMS_KEY, JSON.stringify(del));
+    try {
+      const saved = JSON.parse(safeGet(KNOWN_ROOMS_KEY) || '[]').filter(r => r !== oldCode);
+      safeSet(KNOWN_ROOMS_KEY, JSON.stringify(saved));
+      localStorage.removeItem(`sim_sensus_set_${oldCode}`);
+      localStorage.removeItem(`sim_sensus_db_${oldCode}`);
+    } catch {}
+    if (currentRoom === oldCode) currentRoom = code;
+  }
   registerKnownRoom(code);
   safeSet(`sim_sensus_set_${code}`, JSON.stringify(newCfg));
   if (code === currentRoom) settings = newCfg;
@@ -5859,7 +6212,8 @@ async function saveSettingsRoomForm() {
   applyRoleUI();
   renderAll();
   renderSettingsRoomsTable();
-  toast(`Ruangan ${nama} (${tt} TT, ${biodata.length} SDM) berhasil disimpan!`);
+  await pushGlobalRegistryToMaster();
+  toast(`Ruangan ${nama} (${code} • ${tt} TT, ${biodata.length} SDM) berhasil disimpan!`);
 }
 function renderSettingsRoomsTable() {
   const tb = document.getElementById('setRoomsTbody'); if (!tb) return;
