@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v22 — Superadmin MASBRO (Anti-Bentrok Sinkronisasi)</title>
+<title>Desk Karu Ready v24 — Anti-Kontaminasi Ruangan, Sinkron Karyawan Unik & Pasien Heropname</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -770,6 +770,7 @@
         <button class="tab-btn" id="nav-karu" onclick="switchTab('karu', this)">📋 Karu Ready</button>
         <button class="tab-btn" id="nav-laporan" onclick="switchTab('laporan', this)">🖨️ Laporan Cetak</button>
         <button class="tab-btn" id="nav-superadmin" onclick="switchTab('superadmin', this)" style="display:none;">🏛️ SDM (SMF & Petugas)</button>
+        <button class="tab-btn" id="nav-dataruang" onclick="switchTab('dataruang', this)" style="display:none;">🏥 Data Ruangan & SDM</button>
         <button class="tab-btn" id="nav-settings" onclick="switchTab('settings', this)">⚙️ Pengaturan</button>
         <button class="tab-btn" id="nav-supervisor" onclick="switchTab('supervisor', this)" style="display:none;">🛡️ Monitoring & Laporan Supervisor</button>
       </nav>
@@ -832,8 +833,8 @@
                   <div><label>Shift</label><select id="fmShift"><option value="P">P (Pagi)</option><option value="S">S (Sore)</option><option value="M">M (Malam)</option></select></div>
                   <div><label>Kelas (Termasuk Kls 3 / Titipan)</label><select id="fmKls"></select></div>
                   <div><label>Kamar / Bed (Pilih Bed Kosong)</label><select id="fmBed"></select></div>
-                  <div><label>No. RM</label><input id="fmRM" placeholder="Contoh: 00050835"></div>
-                  <div><label>Nama Pasien</label><input id="fmNama" placeholder="Nama lengkap pasien"></div>
+                  <div><label>No. RM</label><input id="fmRM" placeholder="Contoh: 00050835" oninput="checkHeropnameHistory()" onblur="checkHeropnameHistory()"></div>
+                  <div><label>Nama Pasien</label><input id="fmNama" placeholder="Nama lengkap pasien" onblur="checkHeropnameHistory()"></div>
                   <div><label>Umur (Tahun — ≥60 otomatis Risiko Jatuh)</label><input type="number" id="fmUmur" min="0" max="120" placeholder="Contoh: 64"></div>
                   <div><label>Jenis Kelamin</label><select id="fmJK"><option value="L">L (Laki-laki)</option><option value="P">P (Perempuan)</option></select></div>
                   <div><label>Pembayaran / Penjamin</label><select id="fmBayar"></select></div>
@@ -866,6 +867,34 @@
                       <option value="YA">YA (Penyakit Berat / Berisiko Jatuh)</option>
                       <option value="TIDAK">TIDAK</option>
                     </select>
+                  </div>
+                  <div><label>Jaminan BPJS (Status)</label>
+                    <select id="fmBpjsStatus">
+                      <option value="SUDAH">🟢 Sudah Ada</option>
+                      <option value="PROSES">🔴 On Proses / Belum Ada</option>
+                    </select>
+                  </div>
+                  <div><label>Surat Perintah Rawat (SPR)</label>
+                    <select id="fmSprStatus">
+                      <option value="SUDAH">🟢 Sudah Ada</option>
+                      <option value="BELUM">🔴 Tidak Ada / Belum Ada</option>
+                    </select>
+                  </div>
+                  <div><label>Status Rawat (Baru / Heropname)</label>
+                    <select id="fmHeropname" onchange="onFmHeropnameChange()">
+                      <option value="BARU">Pasien Baru</option>
+                      <option value="HEROPNAME">🔄 Heropname (Rawat Ulang)</option>
+                    </select>
+                  </div>
+                  <div id="fmHeropnameWrap" style="display:none; grid-column: 1 / -1; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.45); border-radius:8px; padding:10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                      <b style="color:#fbbf24; font-size:12.5px;">🔄 Riwayat Pasien Heropname</b>
+                      <small id="fmHeropnameHint" style="color:var(--muted);">Cek otomatis dari database. Jika belum ada / kurang lengkap, silakan isi manual.</small>
+                    </div>
+                    <div class="grid-2" style="gap:8px;">
+                      <div><label>Tanggal Terakhir Dirawat</label><input type="date" id="fmLastCareDate"></div>
+                      <div><label>Diagnosa Terakhir Dirawat</label><input id="fmLastCareDx" list="dlDx" placeholder="Otomatis dari database atau ketik manual..."></div>
+                    </div>
                   </div>
                 </div>
                 <div style="margin-top:12px;">
@@ -1087,7 +1116,7 @@
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>Tgl/Jam</th><th>Tag</th><th>Kls / Kamar & Bed</th><th>RM</th><th>Nama</th><th>Umur/JK</th><th>Bayar</th><th>Status / Keterangan</th><th>Diagnosa</th><th>Risiko Jatuh</th><th>Aksi</th></tr>
+                  <tr><th>Tgl/Jam</th><th>Tag</th><th>Kls / Kamar & Bed</th><th>RM</th><th>Nama</th><th>Umur/JK</th><th>Bayar</th><th>BPJS &amp; SPR</th><th>Status / Keterangan</th><th>Diagnosa &amp; Heropname</th><th>Risiko Jatuh</th><th>Aksi</th></tr>
                 </thead>
                 <tbody id="sensusTbody"></tbody>
               </table>
@@ -1465,8 +1494,84 @@
                 <div><label>Filter Ruangan</label><select id="saFilterRoom" onchange="renderSuperadminCluster()"><option value="">Semua Ruangan</option></select></div>
                 <div><label>Cari Nama Petugas</label><input id="saSearchName" oninput="renderSuperadminCluster()" placeholder="Ketik nama petugas..."></div>
                 <div><button class="btn btn-info" onclick="refreshAllRoomsFromSheets()">🔄 Sinkron Semua Ruangan</button></div>
+                <div><button class="btn btn-success" onclick="runCleanAllRoomsAndStaff()">🧹 Bersihkan Duplikat Ruangan &amp; SDM</button></div>
               </div>
               <div id="clusterListContainer"></div>
+            </div>
+          </div>
+        </section>
+
+        
+        <!-- ==================== TAB BARU: DATA RUANGAN & SDM (PER-KOLOM SINKRON KARU READY) ==================== -->
+        <section id="tab-dataruang" class="tab-panel">
+          <div class="card" style="border-color:var(--gold);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+              <div>
+                <h2 style="margin:0;">🏥 Data Ruangan &amp; Pegawai (Per-Kolom → Sinkron ke Karu Ready)</h2>
+                <small style="color:var(--muted);">Nama Ruangan otomatis disinkronkan dengan Kode Ruangan (misal ARBEN2 → ARBEN 2). Tidak boleh ada nama ruangan atau karyawan yang duplikat.</small>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <select id="drRoomPicker" onchange="loadDataRuangTab(this.value)" style="width:auto; min-width:190px; border-color:var(--gold); font-weight:700;"></select>
+                <button type="button" class="btn btn-sm btn-info" id="btnDrNewRoom" onclick="resetDataRuangTabForNew()">➕ Ruangan Baru</button>
+                <button type="button" class="btn btn-sm btn-success" id="btnDrCleanDup" onclick="runCleanAllRoomsAndStaff()">🧹 Bersihkan Duplikat</button>
+              </div>
+            </div>
+
+            <input type="hidden" id="drEditOldCode">
+            <div class="grid-3">
+              <div>
+                <label>Kode Ruangan (Unik, tanpa spasi — misal: ARBEN2)</label>
+                <input id="drCode" placeholder="Contoh: ARBEN2" oninput="syncDrCodeToName()">
+              </div>
+              <div>
+                <label>Nama Ruangan (Otomatis Sinkron dari Kode)</label>
+                <input id="drName" placeholder="Contoh: ARBEN 2" oninput="syncDrNameToCode()">
+              </div>
+              <div>
+                <label>SMF Ruangan</label>
+                <select id="drSmf">
+                  <option value="SMF Internist">SMF Internist</option>
+                  <option value="SMF Bedah">SMF Bedah</option>
+                  <option value="SMF Anak">SMF Anak</option>
+                  <option value="SMF Kebidanan">SMF Kebidanan</option>
+                  <option value="SMF Syaraf">SMF Syaraf</option>
+                  <option value="VIP 2">VIP 2</option>
+                  <option value="VIP 3">VIP 3</option>
+                </select>
+              </div>
+              <div><label>Kelas Perawatan</label><input id="drKelas" value="I, II, III / Titipan"></div>
+              <div><label>Kapasitas TT</label><input type="number" id="drTT" min="1" max="100" value="20"></div>
+              <div><label>NIP Kepala Ruangan</label><input id="drKaruNip" placeholder="NIP Karu"></div>
+              <div><label>SIPP Kepala Ruangan</label><input id="drKaruSipp" placeholder="No. SIPP Karu"></div>
+              <div style="grid-column: span 2;">
+                <label>Daftar Penamaan Bed (1 baris = 1 bed)</label>
+                <textarea id="drBedList" style="min-height:68px;" placeholder="Kamar 1 (ISOLASI)&#10;Kamar 2 Bed A"></textarea>
+              </div>
+            </div>
+
+            <div class="drh-sec-bar" style="margin-top:14px;">
+              <h3>👥 Daftar Pegawai Ruangan (Per-Kolom — Wajib Ada Kepala Ruangan &amp; Tidak Boleh Duplikat)</h3>
+              <button type="button" class="btn btn-xs btn-gold" onclick="addDrStaffRow()">➕ Tambah Baris Pegawai</button>
+            </div>
+            <div class="table-wrap">
+              <table class="drh-dyn-table">
+                <thead>
+                  <tr>
+                    <th style="width:42px;">No</th>
+                    <th>Nama Lengkap &amp; Gelar</th>
+                    <th style="width:200px;">Jabatan</th>
+                    <th style="width:130px;">Password Login</th>
+                    <th style="width:140px;">Hak Akses</th>
+                    <th style="width:46px;">✕</th>
+                  </tr>
+                </thead>
+                <tbody id="drStaffTbody"></tbody>
+              </table>
+            </div>
+
+            <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-gold" onclick="saveDataRuangTab()">💾 Simpan Data Ruangan &amp; Sinkron ke Karu Ready</button>
+              <small style="color:var(--muted);">Otomatis memperbarui Biodata Karyawan, DRH Pegawai, Akun Login, dan Google Sheets.</small>
             </div>
           </div>
         </section>
@@ -1738,6 +1843,51 @@
 
                 <div class="bed-grid" id="supSelectedBedGrid"></div>
               </div>
+
+              <!-- CATATAN INSPEKSI / SUPERVISI RUANGAN (KHUSUS SUPERVISOR) -->
+              <div class="card" style="border-color:#38bdf8;">
+                <h2 style="margin:0 0 10px; color:#7dd3fc;">📝 Catatan Supervisi / Inspeksi — <span id="supInspRoomName">-</span></h2>
+                <div class="grid-2" style="gap:10px;">
+                  <div>
+                    <label>Petugas yang Jaga di Ruangan Saat Ini (Database Karyawan)</label>
+                    <div style="display:flex; gap:6px; margin-bottom:6px;">
+                      <select id="supInspStaffPick" style="flex:1;"></select>
+                      <button type="button" class="btn btn-sm btn-gold" onclick="addSupInspGuard()">+ Tambah</button>
+                    </div>
+                    <input id="supInspGuards" placeholder="Nama petugas jaga di ruangan (pisahkan koma)...">
+                  </div>
+                  <div>
+                    <label>Output / Penyelesaian Masalah</label>
+                    <select id="supInspOutput" onchange="onSupInspOutputChange()">
+                      <option value="DISELESAIKAN_SENDIRI">✅ Diselesaikan Sendiri di Ruangan</option>
+                      <option value="DITERUSKAN">📤 Diteruskan ke Bagian Berwenang</option>
+                    </select>
+                    <div id="supInspTujuanWrap" style="display:none; margin-top:6px;">
+                      <input id="supInspTujuan" placeholder="Tujuan Bagian Berwenang (misal: IPSRS / Bidkep / Farmasi / IT)">
+                    </div>
+                  </div>
+                  <div style="grid-column: 1 / -1;">
+                    <label>Gangguan / Kendala di Ruangan</label>
+                    <textarea id="supInspKendala" style="min-height:60px;" placeholder="Uraikan gangguan / kendala yang ditemukan saat inspeksi di ruangan ini..."></textarea>
+                  </div>
+                  <div style="grid-column: 1 / -1;">
+                    <label>Tindak Lanjut / Hasil Output</label>
+                    <input id="supInspTindakLanjut" placeholder="Jelaskan solusi yang dilakukan atau langkah koordinasi lanjutan...">
+                  </div>
+                </div>
+                <div style="margin-top:10px; display:flex; gap:8px;">
+                  <button class="btn btn-gold" onclick="saveSupInspection()">💾 Simpan Catatan Supervisi Ruangan</button>
+                </div>
+
+                <div class="table-wrap" style="margin-top:12px;">
+                  <table>
+                    <thead>
+                      <tr><th>Tgl/Shift</th><th>Petugas Jaga Ruangan</th><th>Gangguan / Kendala</th><th>Output &amp; Tindak Lanjut</th><th>Supervisor</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody id="supInspTbody"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1780,6 +1930,24 @@
       </div>
       <div style="grid-column: span 2;"><label>Risiko Jatuh</label>
         <select id="bmRJ"><option value="YA">YA (Berisiko Jatuh)</option><option value="TIDAK">TIDAK</option></select>
+      </div>
+      <div><label>Jaminan BPJS (Status)</label>
+        <select id="bmBpjsStatus"><option value="SUDAH">🟢 Sudah Ada</option><option value="PROSES">🔴 On Proses / Belum Ada</option></select>
+      </div>
+      <div><label>Surat Perintah Rawat (SPR)</label>
+        <select id="bmSprStatus"><option value="SUDAH">🟢 Sudah Ada</option><option value="BELUM">🔴 Tidak Ada / Belum Ada</option></select>
+      </div>
+      <div style="grid-column: span 2;"><label>Status Rawat (Baru / Heropname)</label>
+        <select id="bmHeropname" onchange="onBmHeropnameChange()">
+          <option value="BARU">Pasien Baru</option>
+          <option value="HEROPNAME">🔄 Heropname (Rawat Ulang)</option>
+        </select>
+      </div>
+      <div id="bmHeropnameWrap" style="display:none; grid-column: span 2;">
+        <div class="grid-2" style="gap:8px;">
+          <div><label>Tgl Terakhir Dirawat</label><input type="date" id="bmLastCareDate"></div>
+          <div><label>Diagnosa Terakhir Dirawat</label><input id="bmLastCareDx" list="dlDx" placeholder="Diagnosa rawat sebelumnya"></div>
+        </div>
       </div>
     </div>
     <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
@@ -2167,6 +2335,10 @@
       <small style="color:var(--muted); font-size:11px; display:block; margin-top:4px;">Penambahan nama Supervisor dilakukan oleh Superadmin.</small>
     </div>
     <div class="form-group">
+      <label>Pilih Ruangan Awal yang Akan Disupervisi</label>
+      <select id="supLoginRoom"></select>
+    </div>
+    <div class="form-group">
       <label>Password Supervisor</label>
       <input type="password" id="supLoginPass" placeholder="Default: 7777 atau password akun supervisor" onkeydown="if(event.key==='Enter') doSupervisorLogin()">
     </div>
@@ -2211,6 +2383,18 @@
 <div id="drhPrintSheet"></div>
 
 <div id="shiftPrintSheet"></div>
+
+
+<!-- ANIMASI PENARIKAN DATA BERTAHAP SAAT LOGIN -->
+<div id="loginSyncOverlay" style="position:fixed;inset:0;z-index:9998;background:rgba(8,11,18,0.93);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px;">
+  <div class="logout-card">
+    <div id="lsSpinner" class="logout-spinner"></div>
+    <h3 id="lsTitle" style="margin:0 0 6px; color:var(--gold); font-size:17px;">Menarik Data dari Server...</h3>
+    <p id="lsSub" style="margin:0; font-size:12.5px; color:var(--muted);">Menyinkronkan data terbaru lintas perangkat secara real-time.</p>
+    <div class="logout-bar-wrap"><div id="lsBar" class="logout-bar-fill"></div></div>
+    <div id="lsStep" style="font-size:12px; color:#7dd3fc; min-height:20px;">Memulai koneksi...</div>
+  </div>
+</div>
 
 <!-- ANIMASI LOGOUT & PENYIMPANAN MAKSIMAL KE SERVER -->
 <div id="logoutOverlay">
@@ -2661,12 +2845,55 @@ function getDefaultSettingsForRoom(roomId) {
   };
 }
 
-function deepMergeSettings(def, saved) {
+function deduplicateStaffList(list) {
+  const map = new Map();
+  (list || []).forEach(b => {
+    if (!b || !b.name) return;
+    const key = String(b.name).trim().toLowerCase();
+    if (!key) return;
+    if (!map.has(key)) map.set(key, b);
+    else {
+      // Pertahankan data DRH/STR/SIPP yang lebih lengkap jika duplikat
+      const prev = map.get(key);
+      const merged = Object.assign({}, prev, b);
+      if (prev.drh && !b.drh) merged.drh = prev.drh;
+      map.set(key, merged);
+    }
+  });
+  return Array.from(map.values());
+}
+
+function deduplicateUsersList(list) {
+  const map = new Map();
+  (list || []).forEach(u => {
+    if (!u || !u.name) return;
+    const key = String(u.name).trim().toLowerCase();
+    if (!key) return;
+    if (!map.has(key)) map.set(key, u);
+  });
+  return Array.from(map.values());
+}
+
+function deepMergeSettings(def, saved, explicitRoomId) {
+  const targetCode = (explicitRoomId || (def && def.roomCode) || (def && def.ruangan ? String(def.ruangan).toUpperCase().replace(/[^A-Z0-9]/g, '') : '')).toUpperCase();
+  // DETEKSI KONTAMINASI SILANG: Jika ruangan BUKAN MANGGIS3 tapi cache/server terisi data MANGGIS3, tolak & pulihkan default asli!
+  if (saved && targetCode && targetCode !== 'MANGGIS3') {
+    const savedRuangCode = String(saved.roomCode || saved.ruangan || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const savedKaruLow = String(saved.karu || '').toLowerCase();
+    if (savedRuangCode === 'MANGGIS3' || savedKaruLow.includes('indra permadi')) {
+      return Object.assign({}, def, { roomCode: targetCode, ruangan: formatRoomNameFromCode(targetCode) });
+    }
+  }
   // Jika MANGGIS1 / MANGGIS2 di cache masih data placeholder lama, upgrade otomatis ke contoh lengkap
   if (saved && (saved.karu === 'Kepala Ruangan MANGGIS1' || saved.karu === 'Kepala Ruangan MANGGIS2')) {
-    return Object.assign({}, def);
+    return Object.assign({}, def, { roomCode: targetCode || undefined });
   }
   const m = Object.assign({}, def, saved || {});
+  if (targetCode) {
+    m.roomCode = targetCode;
+    // Sinkronkan nama ruangan dengan kode ruangan (misal ARBEN2 -> ARBEN 2)
+    m.ruangan = formatRoomNameFromCode(targetCode);
+  }
   if (!m.cluster) m.cluster = def.cluster;
   const smfMigrateMap = {
     'Cluster IPD (Penyakit Dalam)': 'SMF Internist',
@@ -2703,6 +2930,8 @@ function deepMergeSettings(def, saved) {
       m.biodata.unshift(makeBio(m.karu.trim(), 'Kepala Ruangan (Karu)', { sipp: m.sipp || '-' }));
     }
   }
+  m.biodata = deduplicateStaffList(m.biodata);
+  m.users = deduplicateUsersList(m.users);
   return m;
 }
 
@@ -2744,7 +2973,7 @@ function getSelectedLoginRoomId() {
 }
 function getRoomSettingsCached(roomId) {
   const defSet = getDefaultSettingsForRoom(roomId || 'MANGGIS3');
-  try { return deepMergeSettings(defSet, JSON.parse(safeGet(`sim_sensus_set_${roomId}`) || '{}')); }
+  try { return deepMergeSettings(defSet, JSON.parse(safeGet(`sim_sensus_set_${roomId}`) || '{}'), roomId); }
   catch { return defSet; }
 }
 
@@ -2759,8 +2988,22 @@ async function fetchRoomFromServer(roomId, localSet) {
         method: 'GET', redirect: 'follow', cache: 'no-store'
       });
       const json = JSON.parse(await res.text());
-      if (json && json.db) return { payload: json, onlineOk: true };
       if (json && json.status === 'empty') return { payload: null, onlineOk: true };
+      if (json && json.db) {
+        // PROTEKSI ANTI-KONTAMINASI: Pastikan payload server benar-benar milik roomId ini!
+        const reqCode = String(roomId || '').toUpperCase().replace(/[^A-Z0-9_]/g, '');
+        const respCode = String(json.roomId || (json.settings && json.settings.roomCode) || (json.settings && json.settings.ruangan) || '').toUpperCase().replace(/[^A-Z0-9_]/g, '');
+        const respKaru = String((json.settings && json.settings.karu) || '').toLowerCase();
+        if (reqCode && reqCode !== 'MANGGIS3') {
+          if (respCode && respCode !== reqCode) {
+            return { payload: null, onlineOk: true, mismatch: true };
+          }
+          if (respKaru.includes('indra permadi')) {
+            return { payload: null, onlineOk: true, mismatch: true };
+          }
+        }
+        return { payload: json, onlineOk: true };
+      }
       if (json && json.status === 'unauthorized') continue;
     } catch {
       return { payload: null, onlineOk: false };
@@ -2787,15 +3030,50 @@ function syncRegistryFromMasterSettings(m3Set) {
   if (Array.isArray(m3Set.supervisorAccounts) && m3Set.supervisorAccounts.length) {
     safeSet(SUPERVISORS_ACCOUNTS_KEY, JSON.stringify(m3Set.supervisorAccounts));
   }
+  // Sinkronisasi konfigurasi & data karyawan seluruh ruangan dari master registry
+  if (m3Set.globalRoomsConfig && typeof m3Set.globalRoomsConfig === 'object') {
+    Object.keys(m3Set.globalRoomsConfig).forEach(rid => {
+      if (!rid || rid === 'MANGGIS3') return;
+      const rc = m3Set.globalRoomsConfig[rid];
+      if (!rc) return;
+      const merged = deepMergeSettings(getDefaultSettingsForRoom(rid), rc, rid);
+      safeSet(`sim_sensus_set_${rid}`, JSON.stringify(merged));
+    });
+  }
+  cleanAllRoomsAndStaffSilent();
+}
+
+function buildCompactRoomsConfigMap() {
+  const map = {};
+  getKnownRooms().forEach(rid => {
+    if (rid === 'MANGGIS3') return;
+    const cfg = getRoomSettingsCached(rid);
+    // Hilangkan foto base64 besar dari salinan master agar sinkronisasi cepat & ringan
+    const lightBio = (cfg.biodata || []).map(b => {
+      const copy = Object.assign({}, b);
+      if (copy.drh && copy.drh.foto) copy.drh = Object.assign({}, copy.drh, { foto: '' });
+      return copy;
+    });
+    map[rid] = {
+      roomCode: rid, ruangan: formatRoomNameFromCode(rid), cluster: cfg.cluster,
+      kelas: cfg.kelas, tt: cfg.tt, karu: cfg.karu, nip: cfg.nip, sipp: cfg.sipp,
+      customBeds: cfg.customBeds, biodata: lightBio, users: cfg.users
+    };
+  });
+  return map;
 }
 
 async function pushGlobalRegistryToMaster() {
+  cleanAllRoomsAndStaffSilent();
   const url = getGlobalSheetsUrl();
   const m3 = getRoomSettingsCached('MANGGIS3');
+  m3.roomCode = 'MANGGIS3';
+  m3.ruangan = 'MANGGIS 3';
   m3.globalKnownRooms = getKnownRooms();
   m3.globalDeletedRooms = getDeletedRooms();
   m3.supervisorAccounts = getSupervisorAccounts();
   m3.superadmins = getSuperadminAccounts();
+  m3.globalRoomsConfig = buildCompactRoomsConfigMap();
   safeSet('sim_sensus_set_MANGGIS3', JSON.stringify(m3));
   if (currentRoom === 'MANGGIS3' && settings) {
     settings.globalKnownRooms = m3.globalKnownRooms;
@@ -3792,14 +4070,19 @@ function _exec_submitFormMasuk() {
     dx: combineDiagnoses(['fmDx1','fmDx2','fmDx3','fmDx4'], 'fmDxJoin'), dpjp: document.getElementById('fmDpjp').value.trim() || '-',
     risikoJatuh: rjSel === 'YA' || (umur >= 60 && rjSel !== 'TIDAK'),
     bpjsStatus: (document.getElementById('fmBpjsStatus') && document.getElementById('fmBpjsStatus').value) || 'SUDAH',
-    sprStatus: (document.getElementById('fmSprStatus') && document.getElementById('fmSprStatus').value) || 'SUDAH'
+    sprStatus: (document.getElementById('fmSprStatus') && document.getElementById('fmSprStatus').value) || 'SUDAH',
+    heropname: (document.getElementById('fmHeropname') && document.getElementById('fmHeropname').value === 'HEROPNAME') || false,
+    lastCareDate: (document.getElementById('fmHeropname') && document.getElementById('fmHeropname').value === 'HEROPNAME' && document.getElementById('fmLastCareDate')) ? (document.getElementById('fmLastCareDate').value || '-') : '-',
+    lastCareDx: (document.getElementById('fmHeropname') && document.getElementById('fmHeropname').value === 'HEROPNAME' && document.getElementById('fmLastCareDx')) ? (document.getElementById('fmLastCareDx').value.trim() || '-') : '-'
   };
   db.sensus.push(item); learnMasterData(item);
   // Reset seluruh input kembali ke asal (blank)
   document.getElementById('fmTgl').value = todayStr();
   document.getElementById('fmJam').value = nowTimeStr();
   ['fmRM','fmNama','fmUmur','fmDari','fmDx1','fmDx2','fmDx3','fmDx4','fmDpjp'].forEach(id => document.getElementById(id).value = '');
-  ['fmShift','fmKls','fmJK','fmBayar','fmAsal','fmRJ','fmBpjsStatus','fmSprStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.selectedIndex = 0; });
+  ['fmShift','fmKls','fmJK','fmBayar','fmAsal','fmRJ','fmBpjsStatus','fmSprStatus','fmHeropname'].forEach(id => { const el = document.getElementById(id); if (el) el.selectedIndex = 0; });
+  ['fmLastCareDate','fmLastCareDx'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  onFmHeropnameChange();
   renderAll(); triggerAutoPush(); toast(`Pasien ${nama} masuk ${item.bed}`);
 }
 
@@ -3865,6 +4148,10 @@ function openBedModal(patientId, mode) {
   document.getElementById('bmBayar').value = p.bayar; document.getElementById('bmRJ').value = p.risikoJatuh ? 'YA' : 'TIDAK';
   const bmBpjs = document.getElementById('bmBpjsStatus'); if (bmBpjs) bmBpjs.value = p.bpjsStatus || 'SUDAH';
   const bmSpr = document.getElementById('bmSprStatus'); if (bmSpr) bmSpr.value = p.sprStatus || 'SUDAH';
+  const bmH = document.getElementById('bmHeropname'); if (bmH) bmH.value = p.heropname ? 'HEROPNAME' : 'BARU';
+  const bmLd = document.getElementById('bmLastCareDate'); if (bmLd) bmLd.value = (p.lastCareDate && p.lastCareDate !== '-') ? p.lastCareDate : '';
+  const bmLx = document.getElementById('bmLastCareDx'); if (bmLx) bmLx.value = (p.lastCareDx && p.lastCareDx !== '-') ? p.lastCareDx : '';
+  onBmHeropnameChange();
   const active = getActivePatients();
   let opts = getRoomBedList().map(label => {
     const occ = active.find(x => x.bed === label && x.id !== p.id);
@@ -3884,6 +4171,11 @@ function saveBedModal() {
   p.dx = newDx !== '-' ? newDx : p.dx; p.risikoJatuh = document.getElementById('bmRJ').value === 'YA';
   if (document.getElementById('bmBpjsStatus')) p.bpjsStatus = document.getElementById('bmBpjsStatus').value;
   if (document.getElementById('bmSprStatus')) p.sprStatus = document.getElementById('bmSprStatus').value;
+  if (document.getElementById('bmHeropname')) {
+    p.heropname = document.getElementById('bmHeropname').value === 'HEROPNAME';
+    p.lastCareDate = p.heropname ? (document.getElementById('bmLastCareDate').value || '-') : '-';
+    p.lastCareDx = p.heropname ? (document.getElementById('bmLastCareDx').value.trim() || '-') : '-';
+  }
   learnMasterData(p); closeBedModal(); renderAll(); triggerAutoPush(); toast(`Data & ${p.bed} diperbarui!`);
 }
 
@@ -4025,6 +4317,7 @@ function renderBedBoard() {
         ${p ? `<div style="font-size:12.5px; font-weight:700; margin-top:4px;">${maskText(p.nama)}</div>
                <div style="font-size:11px; color:var(--muted)">RM: ${maskText(p.rm, true)} • ${p.umur}th (${p.jk})</div>
                <div style="font-size:11px; color:var(--muted)">Kls <b>${p.kls}</b> • ${p.dx}</div>
+               ${p.heropname ? `<div style="font-size:10.5px; color:#fbbf24; margin-top:2px;">🔄 <b>Heropname</b> • Terakhir: ${p.lastCareDate||'-'} (${p.lastCareDx||'-'})</div>` : ''}
                <div style="margin-top:4px; display:flex; gap:4px; flex-wrap:wrap;"><span class="badge b-info">${p.bayar}</span><span class="badge ${(p.bpjsStatus||'SUDAH')==='SUDAH'?'b-ok':'b-err'}">BPJS: ${(p.bpjsStatus||'SUDAH')==='SUDAH'?'Sudah':'Proses'}</span><span class="badge ${(p.sprStatus||'SUDAH')==='SUDAH'?'b-ok':'b-err'}">SPR: ${(p.sprStatus||'SUDAH')==='SUDAH'?'Sudah':'Belum'}</span>${p.risikoJatuh?'<span class="badge b-warn">⚠️ Risiko Jatuh</span>':''}</div>`
             : `<div style="font-size:12px; color:var(--muted); margin-top:8px;">Kosong / Siap Pakai</div>`}
       </div>
@@ -4057,7 +4350,7 @@ function renderSensusTable() {
       <td>Kls ${r.kls}<br><small>${r.bed}</small></td><td>${maskText(r.rm,true)}</td><td>${maskText(r.nama)}</td>
       <td>${r.umur} th / ${r.jk}</td><td>${r.bayar}</td>
       <td><span class="badge ${(r.bpjsStatus||'SUDAH')==='SUDAH'?'b-ok':'b-err'}">BPJS: ${(r.bpjsStatus||'SUDAH')==='SUDAH'?'Sudah':'Proses'}</span><br><span class="badge ${(r.sprStatus||'SUDAH')==='SUDAH'?'b-ok':'b-err'}" style="margin-top:2px;">SPR: ${(r.sprStatus||'SUDAH')==='SUDAH'?'Sudah':'Belum'}</span></td>
-      <td>${formatStatusText(r)}</td><td>${r.dx}</td>
+      <td>${formatStatusText(r)}</td><td>${r.dx}${r.heropname ? `<br><span class="badge b-warn" style="margin-top:2px;">🔄 Heropname</span> <small style="color:#fde68a;">Terakhir: ${r.lastCareDate||'-'} (${r.lastCareDx||'-'})</small>` : ''}</td>
       <td>${r.risikoJatuh?'<span class="badge b-warn">Berisiko</span>':'-'}</td>
       <td><div style="display:flex;gap:4px;flex-wrap:wrap;">
         ${allowEdit?`<button class="btn btn-xs" onclick="openBedModal(${r.id},'edit')" title="Edit Data / Bed">✏️</button>`:''}
@@ -4326,7 +4619,7 @@ async function syncToSheets(silent = false) {
   const url = getGlobalSheetsUrl(); if (!url) { if (!silent) toast('URL Google Sheets belum diisi.'); return false; }
   setSyncPill('busy', '🟡 Push...');
   try {
-    const res = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'sync', roomId: currentRoom, pin: settings.serverPin || SERVER_ROOM_PINS[currentRoom] || '3333', settings, db }) });
+    const res = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'sync', roomId: currentRoom, pin: settings.serverPin || SERVER_ROOM_PINS[currentRoom] || '3333', settings: Object.assign({}, settings, { roomCode: currentRoom, ruangan: formatRoomNameFromCode(currentRoom) }), db }) });
     const json = JSON.parse(await res.text());
     if (json.status === 'ok') { setSyncPill('ok', '🟢 Tersinkron'); setSheetsStatus(`✅ Tersinkron (${currentRoom}) pada ${new Date().toLocaleTimeString()}`); if (!silent) toast('Push berhasil!'); return true; }
     else throw new Error(json.message || 'Gagal');
@@ -4414,8 +4707,8 @@ function importJSON(e) {
   reader.readAsText(file);
 }
 function exportCSV() {
-  const header = ['TGL','JAM','SHIFT','TAG','KLS','BED','RM','NAMA','UMUR','JK','BAYAR','ASAL','DARI','STATUS','KE','KET','DIBAWA_OLEH','DX','RISIKO_JATUH'];
-  const rows = db.sensus.map(r => [r.tgl,r.jam,r.shift,r.tag,r.kls,r.bed,r.rm,r.nama,r.umur,r.jk,r.bayar,r.asal,r.dari,r.status,r.ke,r.ket,r.dibawaOleh||'-',r.dx,r.risikoJatuh?'YA':'TIDAK'].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','));
+  const header = ['TGL','JAM','SHIFT','TAG','KLS','BED','RM','NAMA','UMUR','JK','BAYAR','BPJS_STATUS','SPR_STATUS','ASAL','DARI','STATUS','KE','KET','DIBAWA_OLEH','DX','HEROPNAME','TGL_TERAKHIR_DIRAWAT','DX_TERAKHIR_DIRAWAT','RISIKO_JATUH'];
+  const rows = db.sensus.map(r => [r.tgl,r.jam,r.shift,r.tag,r.kls,r.bed,r.rm,r.nama,r.umur,r.jk,r.bayar,r.bpjsStatus||'SUDAH',r.sprStatus||'SUDAH',r.asal,r.dari,r.status,r.ke,r.ket,r.dibawaOleh||'-',r.dx,r.heropname?'YA':'TIDAK',r.lastCareDate||'-',r.lastCareDx||'-',r.risikoJatuh?'YA':'TIDAK'].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','));
   const blob = new Blob(['\uFEFF' + [header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `sensus_${currentRoom}_${todayStr()}.csv`; a.click();
 }
@@ -5503,7 +5796,8 @@ function editSaRoom(rid) {
 
 async function saveMasterRoom() {
   if (currentRole !== 'superadmin') return;
-  const nama = document.getElementById('mrName').value.trim();
+  const rawCodeMr = (document.getElementById('mrCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
+  const nama = rawCodeMr ? formatRoomNameFromCode(rawCodeMr) : document.getElementById('mrName').value.trim().toUpperCase();
   const oldCode = (document.getElementById('mrEditCode').value || '').trim().toUpperCase();
   const code = (document.getElementById('mrCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
   if (!nama || !code) return toast('Nama Ruangan dan Kode Unik Ruangan wajib diisi.');
@@ -5558,8 +5852,10 @@ async function saveMasterRoom() {
   if (kIdx > -1) users[kIdx] = { name: karu, pass: karuPass, role: 'admin' };
   else users.unshift({ name: karu, pass: karuPass, role: 'admin' });
 
+  const dupMrErr = validateUniqueRoomAndStaff(code, nama, biodata.map(b => b.name), oldCode);
+  if (dupMrErr) return toast(dupMrErr);
   const newCfg = Object.assign({}, existing, {
-    ruangan: nama.toUpperCase(),
+    roomCode: code, ruangan: formatRoomNameFromCode(code),
     cluster, kelas, tt, karu,
     customBeds: customBeds.length ? customBeds : existing.customBeds,
     biodata, users
@@ -5945,6 +6241,7 @@ function renderSupervisorDashboard() {
         ${p ? `<div style="font-size:12.5px; font-weight:700; margin-top:4px;">${maskText(p.nama)}</div>
                <div style="font-size:11px; color:var(--muted)">RM: ${maskText(p.rm, true)} • ${p.umur}th (${p.jk})</div>
                <div style="font-size:11px; color:var(--muted)">Kls <b>${p.kls}</b> • ${p.dx}</div>
+               ${p.heropname ? `<div style="font-size:10.5px; color:#fbbf24; margin-top:2px;">🔄 <b>Heropname</b> • Terakhir: ${p.lastCareDate||'-'} (${p.lastCareDx||'-'})</div>` : ''}
                <div style="margin-top:4px; display:flex; gap:4px; flex-wrap:wrap;">
                  <span class="badge b-info">${p.bayar}</span>
                  <span class="badge ${(p.bpjsStatus||'SUDAH')==='SUDAH'?'b-ok':'b-err'}">BPJS: ${(p.bpjsStatus||'SUDAH')==='SUDAH'?'Sudah':'Proses'}</span>
@@ -6200,8 +6497,10 @@ async function saveSettingsRoomForm() {
   if (admName) { biodata.push(mkB(admName, 'Admin Ruangan')); users.push({ name: admName, pass: '1234', role: 'user' }); }
   if (prmName) { biodata.push(mkB(prmName, 'Pramubakti')); }
 
+  const dupSnErr = validateUniqueRoomAndStaff(code, formatRoomNameFromCode(code), biodata.map(b => b.name), oldCode);
+  if (dupSnErr) return toast(dupSnErr);
   const newCfg = Object.assign({}, existing, {
-    ruangan: nama.toUpperCase(), cluster, kelas, tt, karu, nip, sipp,
+    roomCode: code, ruangan: formatRoomNameFromCode(code), cluster, kelas, tt, karu, nip, sipp,
     customBeds: customBeds.length ? customBeds : existing.customBeds,
     biodata, users
   });
@@ -6694,6 +6993,134 @@ async function deleteSupInspection(rid, id) {
   renderSupervisorDashboard();
   toast('Catatan supervisi dihapus.');
 }
+
+
+// ==================== v24: PEMBERSIH DUPLIKAT RUANGAN/SDM & DETEKSI HEROPNAME OTOMATIS ====================
+function cleanAllRoomsAndStaffSilent() {
+  const rooms = getKnownRooms();
+  const seenRoomNames = new Set();
+  const seenGlobalStaff = new Set();
+
+  // Prioritaskan MANGGIS3 lebih dulu agar pegawai Manggis 3 tetap menjadi pemilik utama
+  const ordered = ['MANGGIS3', ...rooms.filter(r => r !== 'MANGGIS3')];
+  ordered.forEach(rid => {
+    if (!rooms.includes(rid)) return;
+    let cfg = getRoomSettingsCached(rid);
+    const syncedName = formatRoomNameFromCode(rid);
+    cfg.roomCode = rid;
+    cfg.ruangan = syncedName;
+    seenRoomNames.add(syncedName.toUpperCase());
+
+    // Bersihkan duplikat internal & lintas ruangan (kecuali jika tidak ada staff tersisa)
+    const uniqueBio = [];
+    deduplicateStaffList(cfg.biodata).forEach(b => {
+      const key = String(b.name || '').trim().toLowerCase();
+      if (!key) return;
+      if (seenGlobalStaff.has(key)) return;
+      seenGlobalStaff.add(key);
+      uniqueBio.push(b);
+    });
+    if (uniqueBio.length) cfg.biodata = uniqueBio;
+
+    // Pastikan Karu terdata
+    if (!cfg.biodata.some(b => (b.jabatan || '').toLowerCase().includes('kepala ruangan'))) {
+      const fallbackKaru = cfg.karu || ('Kepala Ruangan ' + syncedName);
+      cfg.biodata.unshift(makeBio(fallbackKaru, 'Kepala Ruangan (Karu)', { sipp: cfg.sipp || '-' }));
+    }
+    const karuObj = cfg.biodata.find(b => (b.jabatan || '').toLowerCase().includes('kepala ruangan'));
+    if (karuObj) cfg.karu = karuObj.name;
+
+    // Sinkronkan akun users agar hanya memuat pegawai ruangan ini & tanpa duplikat
+    const validNames = new Set(cfg.biodata.map(b => String(b.name || '').trim().toLowerCase()));
+    cfg.users = deduplicateUsersList((cfg.users || []).filter(u => validNames.has(String(u.name || '').trim().toLowerCase())));
+    if (karuObj && !cfg.users.some(u => u.name.toLowerCase() === karuObj.name.toLowerCase())) {
+      cfg.users.unshift({ name: karuObj.name, pass: '3333', role: 'admin' });
+    }
+
+    safeSet(`sim_sensus_set_${rid}`, JSON.stringify(cfg));
+    if (rid === currentRoom && settings) settings = cfg;
+  });
+}
+
+async function runCleanAllRoomsAndStaff() {
+  cleanAllRoomsAndStaffSilent();
+  await pushGlobalRegistryToMaster();
+  applyRoleUI();
+  renderAll();
+  if (document.getElementById('tab-dataruang').classList.contains('active')) initDataRuangTab();
+  if (currentRole === 'superadmin') { renderSaRoomsTable(); renderSuperadminCluster(); }
+  toast('✅ Nama ruangan disinkronkan dengan kode & duplikat karyawan dibersihkan!');
+}
+
+function onFmHeropnameChange() {
+  const sel = document.getElementById('fmHeropname');
+  const wrap = document.getElementById('fmHeropnameWrap');
+  if (!sel || !wrap) return;
+  wrap.style.display = sel.value === 'HEROPNAME' ? 'block' : 'none';
+}
+
+function onBmHeropnameChange() {
+  const sel = document.getElementById('bmHeropname');
+  const wrap = document.getElementById('bmHeropnameWrap');
+  if (!sel || !wrap) return;
+  wrap.style.display = sel.value === 'HEROPNAME' ? 'block' : 'none';
+}
+
+function findPatientPreviousAdmission(rm, nama) {
+  const qRm = String(rm || '').trim().toLowerCase();
+  const qNama = String(nama || '').trim().toLowerCase();
+  if (!qRm && qNama.length < 3) return null;
+
+  // Cari di database ruangan saat ini + seluruh ruangan lokal
+  let allRecords = [...(db.sensus || [])].map(r => Object.assign({ _room: settings.ruangan }, r));
+  getKnownRooms().forEach(rid => {
+    if (rid === currentRoom) return;
+    try {
+      const rdb = JSON.parse(safeGet(`sim_sensus_db_${rid}`) || '{}');
+      const rcfg = getRoomSettingsCached(rid);
+      (rdb.sensus || []).forEach(r => allRecords.push(Object.assign({ _room: rcfg.ruangan }, r)));
+    } catch {}
+  });
+
+  const matched = allRecords.filter(r => {
+    const rRm = String(r.rm || '').trim().toLowerCase();
+    const rNama = String(r.nama || '').trim().toLowerCase();
+    if (qRm && rRm === qRm) return true;
+    if (!qRm && qNama.length >= 3 && rNama === qNama) return true;
+    return false;
+  }).sort((a, b) => (b.tgl + (b.jam || '')).localeCompare(a.tgl + (a.jam || '')));
+
+  if (!matched.length) return null;
+  // Prioritaskan catatan KELUAR terakhir, jika tidak ada pakai MASUK terakhir
+  const lastKeluar = matched.find(r => r.tag === 'KELUAR');
+  return lastKeluar || matched[0];
+}
+
+function checkHeropnameHistory() {
+  const rm = (document.getElementById('fmRM') && document.getElementById('fmRM').value) || '';
+  const nama = (document.getElementById('fmNama') && document.getElementById('fmNama').value) || '';
+  const prev = findPatientPreviousAdmission(rm, nama);
+  const sel = document.getElementById('fmHeropname');
+  const hint = document.getElementById('fmHeropnameHint');
+  if (!sel || !hint) return;
+  if (prev) {
+    sel.value = 'HEROPNAME';
+    onFmHeropnameChange();
+    const dEl = document.getElementById('fmLastCareDate');
+    const dxEl = document.getElementById('fmLastCareDx');
+    if (dEl && !dEl.value) dEl.value = prev.tgl || '';
+    if (dxEl && !dxEl.value) dxEl.value = (prev.dx && prev.dx !== '-') ? prev.dx : '';
+    // Jika nama masih kosong, bantu isi otomatis dari database
+    const nmEl = document.getElementById('fmNama');
+    if (nmEl && !nmEl.value.trim() && prev.nama && prev.nama !== '-') nmEl.value = prev.nama;
+    hint.innerHTML = `<span style="color:#4ade80;">✅ Ditemukan di database (${prev._room}, ${prev.tgl}). Data bisa dilengkapi manual bila kurang.</span>`;
+  } else {
+    hint.textContent = 'Tidak ditemukan di database. Jika pasien heropname, silakan pilih Heropname dan isi manual.';
+  }
+}
+
+// Jalankan pembersihan otomatis ringan saat halaman dibuka pertama kali
+cleanAllRoomsAndStaffSilent();
 
 // Preload voices for Web Speech API
 if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); }
