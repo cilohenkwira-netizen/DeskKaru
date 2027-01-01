@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v25 — Menu Sederhana, Nama Karyawan Unik & Sistem Warning Sinkronisasi</title>
+<title>Desk Karu Ready v26 — Menu Rapi Tanpa Tumpang Tindih, Sinkron Ruangan Instan & Tab DATA KARYAWAN</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -1522,7 +1522,13 @@
         
         <!-- ==================== TAB BARU: DATA RUANGAN & SDM (PER-KOLOM SINKRON KARU READY) ==================== -->
         <section id="tab-dataruang" class="tab-panel">
-          <div class="card" style="border-color:var(--gold);">
+          <div class="sub-tabs" style="margin-bottom:12px;">
+            <button class="sub-tab active" id="drSubBtnRoom" onclick="switchDrSub('room', this)">🏥 Data Ruangan &amp; Pegawai (Per-Kolom)</button>
+            <button class="sub-tab" id="drSubBtnAkun" onclick="switchDrSub('akun', this)">🔑 Manajemen Akun Login &amp; Akses</button>
+          </div>
+
+          <div id="dr-pane-room" class="dr-pane">
+            <div class="card" style="border-color:var(--gold);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
               <div>
                 <h2 style="margin:0;">🏥 Data Ruangan &amp; Pegawai (Per-Kolom → Sinkron ke Karu Ready)</h2>
@@ -1592,92 +1598,10 @@
               <small style="color:var(--muted);">Otomatis memperbarui Biodata Karyawan, DRH Pegawai, Akun Login, dan Google Sheets.</small>
             </div>
           </div>
-        </section>
-
-        <!-- ==================== TAB 8: PENGATURAN (AKUN USERNAME TERPISAH DARI BIODATA) ==================== -->
-        <section id="tab-settings" class="tab-panel">
-          <!-- FORM KHUSUS PENGISIAN DATA RUANGAN BARU (SETARA FITUR MANGGIS 3) -->
-          <div class="card" style="border-color:#38bdf8; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 16px;">
-            <div>
-              <b style="color:#7dd3fc; font-size:13.5px;">🏥 Tambah / Edit Ruangan &amp; Pegawai Per-Kolom</b>
-              <div style="font-size:12px; color:var(--muted);">Fitur pengelolaan ruangan dan pegawai telah disatukan di tab khusus agar lebih ringkas.</div>
-            </div>
-            <button class="btn btn-sm btn-gold" onclick="switchTab('dataruang', document.getElementById('nav-dataruang'))">🏥 Buka Tab Data Ruangan &amp; SDM</button>
-          </div>
-          <div class="card" id="settingsNewRoomCard" style="display:none !important;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-              <div>
-                <h2 id="setNrFormTitle" style="margin:0; color:#7dd3fc;">🏥 Form Pengisian Data Ruangan Baru (Setara Manggis 3)</h2>
-                <small style="color:var(--muted);">Isi data ruangan baru lengkap dengan Kepala Ruangan, Katim 1 & 2, Staff, Kapasitas TT, dan Penamaan Bed.</small>
-              </div>
-              <button type="button" class="btn btn-xs" onclick="resetSetRoomForm()">🧹 Reset Form Baru</button>
-            </div>
-            <input type="hidden" id="snEditCode">
-            <div class="grid-3">
-              <div><label>Nama Ruangan</label><input id="snName" placeholder="Contoh: Manggis 4 / Melati 1" oninput="autoFillSetRoomCode()"></div>
-              <div><label>Kode Ruangan (Unik, tanpa spasi)</label><input id="snCode" placeholder="Contoh: MANGGIS4"></div>
-              <div><label>SMF Ruangan</label>
-                <select id="snCluster" onchange="onSnClusterChange()">
-                  <option value="SMF Internist">SMF Internist</option>
-                  <option value="SMF Bedah">SMF Bedah</option>
-                  <option value="SMF Anak">SMF Anak</option>
-                  <option value="SMF Kebidanan">SMF Kebidanan</option>
-                  <option value="SMF Syaraf">SMF Syaraf</option>
-                  <option value="VIP 2">VIP 2</option>
-                  <option value="VIP 3">VIP 3</option>
-                  <option value="__CUSTOM__">+ Ketik SMF Baru...</option>
-                </select>
-              </div>
-              <div id="snClusterCustomWrap" style="display:none;"><label>Nama SMF Baru</label><input id="snClusterCustom" placeholder="Contoh: SMF Jantung"></div>
-              <div><label>Nama Kepala Ruangan (Karu)</label><input id="snKaru" placeholder="Nama lengkap & gelar Karu"></div>
-              <div><label>NIP Kepala Ruangan</label><input id="snKaruNip" placeholder="NIP Karu (opsional)"></div>
-              <div><label>SIPP Kepala Ruangan</label><input id="snKaruSipp" placeholder="No. SIPP Karu (opsional)"></div>
-              <div><label>Nama Katim 1</label><input id="snKatim1" placeholder="Nama lengkap & gelar Katim 1"></div>
-              <div><label>Nama Katim 2</label><input id="snKatim2" placeholder="Nama lengkap & gelar Katim 2"></div>
-              <div><label>Password Login Karu / Katim</label><input id="snKaruPass" value="3333" placeholder="Default: 3333"></div>
-              <div><label>Nama Admin Ruangan (Opsional)</label><input id="snAdminStaff" placeholder="Nama Admin Ruangan"></div>
-              <div><label>Nama Pramubakti (Opsional)</label><input id="snPramubakti" placeholder="Nama Pramubakti"></div>
-              <div><label>Kelas Perawatan</label><input id="snKelas" value="I, II, III / Titipan" placeholder="I, II, III / Titipan"></div>
-              <div><label>Kapasitas Ruangan (Jumlah TT)</label><input type="number" id="snTT" min="1" max="100" value="20" oninput="generateSnBedPreview()"></div>
-              <div><label>Format Penamaan Bed</label>
-                <select id="snBedPattern" onchange="generateSnBedPreview()">
-                  <option value="ISOLASI_AB">Kamar 1 (ISOLASI), Kamar 2 Bed A, 2 Bed B, ...</option>
-                  <option value="KAMAR_AB">Kamar 1 Bed A, Kamar 1 Bed B, ...</option>
-                  <option value="AB">1A, 1B, 2A, 2B, ...</option>
-                  <option value="ANGKA">Bed 1, Bed 2, Bed 3, ...</option>
-                  <option value="CUSTOM">Custom (Edit Manual di Bawah)</option>
-                </select>
-              </div>
-              <div><label>Jumlah Bed Isolasi</label><input type="number" id="snIsoCount" min="0" max="20" value="1" oninput="generateSnBedPreview()"></div>
-            </div>
-
-            <div class="grid-2" style="margin-top:10px;">
-              <div>
-                <label>Daftar Nama Staff Perawat Pelaksana (1 baris = 1 nama, password otomatis 1234)</label>
-                <textarea id="snPerawatList" style="min-height:110px;" placeholder="Ns. Rina Marlina, S.Kep&#10;Yogi Pratama, A.Md.Kep&#10;Dewi Anggraeni, S.Kep., Ners"></textarea>
-              </div>
-              <div>
-                <label>Daftar Penamaan Bed Ruangan (1 baris = 1 bed — otomatis dibuat, bisa diedit)</label>
-                <textarea id="snBedList" style="min-height:110px;" placeholder="Kamar 1 (ISOLASI)&#10;Kamar 2 Bed A&#10;Kamar 2 Bed B"></textarea>
-              </div>
-            </div>
-
-            <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-gold" onclick="saveSettingsRoomForm()">💾 Simpan Data Ruangan & Sinkronkan</button>
-              <button class="btn btn-info" onclick="renderSettingsRoomsTable()">🔄 Muat Ulang Daftar Ruangan</button>
-            </div>
-
-            <div class="table-wrap" style="margin-top:14px;">
-              <table>
-                <thead>
-                  <tr><th>No</th><th>Kode & Nama Ruangan</th><th>SMF</th><th>Karu & Katim</th><th>Kapasitas & Bed</th><th>Jml SDM</th><th>Aksi</th></tr>
-                </thead>
-                <tbody id="setRoomsTbody"></tbody>
-              </table>
-            </div>
           </div>
 
-          <div class="card" style="border-color:var(--gold);">
+          <div id="dr-pane-akun" class="dr-pane" style="display:none;">
+            <div class="card" style="border-color:var(--gold);">
             <h2>🔑 Manajemen Akun Login & Akses — <span id="userRoomBadge">MANGGIS 3</span></h2>
             <p style="font-size:12px; color:var(--muted); margin-top:0;">
               Pendaftaran akun baru hanya untuk <b>Superadmin & Admin</b>. Fitur <b>Edit Akun</b> khusus <b>Superadmin</b>. Level <b>Katim</b> dapat mencetak seluruh dokumen laporan.
@@ -1727,7 +1651,11 @@
               </table>
             </div>
           </div>
+          </div>
+        </section>
 
+        <!-- ==================== TAB 8: PENGATURAN (AKUN USERNAME TERPISAH DARI BIODATA) ==================== -->
+        <section id="tab-settings" class="tab-panel">
           <div class="grid-2">
             <div class="card">
               <h2>Identitas Ruangan & Pejabat (<span id="setRoomBadge">MANGGIS3</span>)</h2>
@@ -3305,19 +3233,24 @@ async function switchGuestRoom(newRoomId) {
   if (!newRoomId) return;
   const defSet = getDefaultSettingsForRoom(newRoomId);
   let localSet = getRoomSettingsCached(newRoomId);
-  setSyncPill('busy', '🟡 Menarik data...');
-  const { payload, onlineOk } = await fetchRoomFromServer(newRoomId, localSet);
-  if (payload && payload.settings) localSet = deepMergeSettings(defSet, payload.settings);
-
-  currentRoom = newRoomId; settings = localSet;
+  // 1. Pindah & render INSTAN agar nama pegawai & data langsung berubah
+  currentRoom = newRoomId;
+  settings = localSet;
   try { db = normalizeDB(JSON.parse(safeGet(`sim_sensus_db_${newRoomId}`) || '{}')); }
   catch { db = normalizeDB({}); }
-  if (payload && payload.db) { db = normalizeDB(payload.db); saveLocalRoomData(); }
+  renderAll();
+  if (document.getElementById('tab-laporan').classList.contains('active')) renderReport();
+  toast(`Supervisi: Ruang ${settings.ruangan}`);
 
+  // 2. Tarik data terbaru dari server
+  setSyncPill('busy', '🟡 Menarik data...');
+  const { payload, onlineOk } = await fetchRoomFromServer(newRoomId, localSet);
+  if (currentRoom !== newRoomId) return;
+  if (payload && payload.settings) settings = deepMergeSettings(defSet, payload.settings, newRoomId);
+  if (payload && payload.db) { db = normalizeDB(payload.db); saveLocalRoomData(); }
   renderAll();
   if (document.getElementById('tab-laporan').classList.contains('active')) renderReport();
   setSyncPill(onlineOk ? 'ok' : '', onlineOk ? '🟢 Data Terbaru' : '⚪ Mode Lokal');
-  toast(`Supervisi: Ruang ${settings.ruangan}`);
 }
 
 
@@ -4276,7 +4209,7 @@ function switchTab(id, btn) {
   toggleSidebar(false);
   if (id === 'laporan') { onReportTypeChange(); renderReport(); }
   if (id === 'dataruang') { initDataRuangTab(); }
-    if (id === 'settings') { renderSettingsRoomsTable(); if (!document.getElementById('snBedList').value) generateSnBedPreview(); }
+    if (id === 'settings') { fillSettingsForm(); }
   if (id === 'superadmin') { renderSaRoomsTable(); renderSaSupervisorsTable(); renderSuperadminCluster(); if (!document.getElementById('mrBedList').value) generateBedNamesPreview(); }
 }
 
@@ -6040,16 +5973,31 @@ async function switchSuperadminRoom(newRoomId) {
   if (!newRoomId || currentRole !== 'superadmin') return;
   const defSet = getDefaultSettingsForRoom(newRoomId);
   let localSet = getRoomSettingsCached(newRoomId);
-  setSyncPill('busy', '🟡 Pindah Ruang...');
-  const { payload, onlineOk } = await fetchRoomFromServer(newRoomId, localSet);
-  if (payload && payload.settings) localSet = deepMergeSettings(defSet, payload.settings);
-  currentRoom = newRoomId; settings = localSet;
+  // 1. Pindah & render INSTAN dari cache ruangan agar nama pegawai & data langsung berubah
+  currentRoom = newRoomId;
+  settings = localSet;
   try { db = normalizeDB(JSON.parse(safeGet(`sim_sensus_db_${newRoomId}`) || '{}')); }
   catch { db = normalizeDB({}); }
-  if (payload && payload.db) { db = normalizeDB(payload.db); saveLocalRoomData(); }
   applyRoleUI(); fillSettingsForm(); renderAll();
-  setSyncPill(onlineOk ? 'ok' : '', onlineOk ? '🟢 Data Terbaru' : '⚪ Mode Lokal');
+  if (document.getElementById('tab-dataruang').classList.contains('active')) initDataRuangTab();
+  if (document.getElementById('tab-laporan').classList.contains('active')) renderReport();
   toast(`Aktif di Ruang ${settings.ruangan}`);
+
+  // 2. Tarik data terbaru ruangan tersebut dari server di latar belakang
+  setSyncPill('busy', '🟡 Sinkron Ruang...');
+  const { payload, onlineOk } = await fetchRoomFromServer(newRoomId, localSet);
+  if (currentRoom !== newRoomId) return; // user sudah pindah ke ruang lain
+  if (payload && payload.settings) {
+    settings = deepMergeSettings(defSet, payload.settings, newRoomId);
+  }
+  if (payload && payload.db) {
+    db = normalizeDB(payload.db);
+    saveLocalRoomData();
+  }
+  applyRoleUI(); fillSettingsForm(); renderAll();
+  if (document.getElementById('tab-dataruang').classList.contains('active')) initDataRuangTab();
+  if (document.getElementById('tab-laporan').classList.contains('active')) renderReport();
+  setSyncPill(onlineOk ? 'ok' : '', onlineOk ? '🟢 Data Terbaru' : '⚪ Mode Lokal');
 }
 
 function populateSupervisorSelects() {
@@ -7272,6 +7220,20 @@ enterSession = function(roomId, userName, role, roomSettings, serverPayload, onl
     hideSyncWarning();
   }
 };
+
+
+// ==================== v26: SUB-TAB DATA RUANGAN & AKUN LOGIN ====================
+function switchDrSub(sub, btn) {
+  document.querySelectorAll('.dr-pane').forEach(p => p.style.display = 'none');
+  if (btn && btn.parentElement) {
+    btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const pane = document.getElementById('dr-pane-' + sub);
+  if (pane) pane.style.display = 'block';
+  if (sub === 'room') initDataRuangTab();
+  if (sub === 'akun') renderUserTable();
+}
 
 // Preload voices for Web Speech API
 if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); }
