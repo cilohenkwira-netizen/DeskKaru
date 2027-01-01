@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v30 — Tombol 1-Klik Terapkan & Push Data Resmi Manggis 3</title>
+<title>Desk Karu Ready v31 — Tombol Data Resmi di Topbar & Hapus Cache Khusus DeskKaru</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -710,7 +710,7 @@
 <div id="lockScreen">
   <div class="lock-card">
     <div class="lock-logo" onclick="openHiddenSuperadminModal()" style="cursor:pointer; user-select:none;" title="Desk Karu Ready">DKR</div>
-    <h1>Desk Karu Ready</h1>
+    <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v31</span></h1>
     <p class="sub">Sistem Sensus Harian & Pelaporan Mutu Rawat Inap</p>
 
     <div class="form-group" id="loginRoomWrap">
@@ -744,6 +744,7 @@
 
     <div id="loginStatus" class="status-box" style="display:none;"></div>
 
+    <button type="button" class="btn btn-sm btn-full" style="margin-top:10px; border-color:#f59e0b; color:#fde68a;" onclick="clearDeskKaruCacheOnly()" title="Hapus cache lokal khusus aplikasi Desk Karu Ready saja (tidak memengaruhi halaman/situs lain)">🧹 Hapus Cache Khusus DeskKaru</button>
     <p class="login-note">Daftarkan Nama anda untuk memperoleh hak akses kepada admin</p>
   </div>
 </div>
@@ -757,7 +758,7 @@
       <div class="sb-brand">
         <div class="brand-badge">DKR</div>
         <div>
-          <h1>Desk Karu Ready</h1>
+          <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v31</span></h1>
           <small id="sbRoomLabel">Ruang Manggis 3</small>
         </div>
       </div>
@@ -777,6 +778,7 @@
 
       <div class="sb-footer">
         <div id="sbUserInfo" style="color:var(--text); font-weight:600; margin-bottom:6px;">-</div>
+        <button class="btn btn-sm btn-full" style="margin-bottom:6px; border-color:#f59e0b; color:#fde68a;" onclick="clearDeskKaruCacheOnly()" title="Hapus cache lokal khusus DeskKaru saja">🧹 Hapus Cache DeskKaru</button>
         <button class="btn btn-sm btn-danger btn-full" onclick="doLogout()">🔒 Keluar / Kunci</button>
       </div>
     </aside>
@@ -789,10 +791,12 @@
           <span id="hdrTitle" style="font-weight:700; color:var(--gold); font-size:15px;">Ruang Manggis 3</span>
           <select id="saTopRoomSwitcher" onchange="switchSuperadminRoom(this.value)" style="display:none; width:auto; padding:4px 8px; font-size:12px; border-color:var(--gold); color:var(--gold); font-weight:700;"></select>
           <button class="btn btn-sm btn-gold" id="btnTopSyncNow" onclick="syncCurrentRoomFromSheet()" title="Tarik data terbaru dari Google Sheets (Anti-Duplikat)">🔄 Sinkronisasi</button>
+          <button class="btn btn-sm btn-info" id="btnTopApplyOfficial" onclick="forceApplyAndPushOfficialRoomData()" style="background:#0284c7; color:#fff; border-color:#38bdf8;" title="Timpa data lama ruangan ini dengan data resmi PDF terbaru lalu langsung Push ke Google Sheets (Data Pasien & Foto tetap aman)">⚡ Terapkan &amp; Push Data Resmi</button>
           <span id="rolePill" class="pill pill-role">👑 SUPERADMIN</span>
           <span id="syncPill" class="pill">⚪ Lokal</span>
         </div>
         <div class="header-actions">
+          <button class="btn btn-sm" id="btnClearCacheTop" onclick="clearDeskKaruCacheOnly()" style="border-color:#f59e0b; color:#fde68a;" title="Hapus cache khusus halaman DeskKaru saja (tidak memengaruhi situs lain)">🧹 Cache</button>
           <button class="btn btn-sm" id="btnPrivacy" onclick="togglePrivacy()">👁️ Privasi: OFF</button>
           <button class="btn btn-sm btn-info" id="btnPullTop" onclick="handleTopPull()">⬇️ Pull</button>
           <button class="btn btn-sm btn-info" id="btnPushTop" onclick="syncToSheets(false)">☁️ Push</button>
@@ -3377,6 +3381,8 @@ function applyRoleUI() {
 
   document.getElementById('btnPullTop').style.display = isTamu ? 'none' : 'inline-flex';
   document.getElementById('btnPushTop').style.display = canInput() ? 'inline-flex' : 'none';
+  const btnTopOff = document.getElementById('btnTopApplyOfficial');
+  if (btnTopOff) btnTopOff.style.display = (!isSup && canKaruEdit()) ? 'inline-flex' : 'none';
   document.getElementById('btnJsonTop').style.display = isTamu ? 'none' : 'inline-flex';
   document.getElementById('btnRestoreTop').style.display = (canSettings() || isSup) ? 'inline-flex' : 'none';
   document.getElementById('btnCsvSensus').style.display = (isTamu || isSup) ? 'none' : 'inline-flex';
@@ -7490,6 +7496,53 @@ async function forceApplyAndPushOfficialRoomData() {
   } else {
     toast('⚠️ Data sudah tampil di aplikasi, tapi gagal Push ke server. Klik ☁️ Push lagi saat koneksi stabil.');
   }
+}
+
+
+// ==================== v31: HAPUS CACHE KHUSUS HALAMAN DESKKARU SAJA ====================
+function clearDeskKaruCacheOnly() {
+  const ok = confirm(
+    '🧹 HAPUS CACHE KHUSUS DESK KARU READY?\n\n' +
+    '• Hanya menghapus cache/memori lokal milik aplikasi Desk Karu Ready di browser ini.\n' +
+    '• TIDAK memengaruhi halaman, website, atau akun lain di browser Anda.\n' +
+    '• Data yang sudah tersimpan di Google Sheets tetap AMAN.\n' +
+    '• URL koneksi Google Sheets tetap dipertahankan.\n\n' +
+    'Lanjutkan & muat ulang halaman sekarang?'
+  );
+  if (!ok) return;
+
+  try {
+    const savedUrl = safeGet(GLOBAL_URL_KEY);
+    const toRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith('sim_sensus_') || k.startsWith('desk_karu_'))) {
+        toRemove.push(k);
+      }
+    }
+    toRemove.forEach(k => localStorage.removeItem(k));
+    if (savedUrl) localStorage.setItem(GLOBAL_URL_KEY, savedUrl);
+
+    // Bersihkan juga sessionStorage khusus DeskKaru jika ada
+    try {
+      const sRemove = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i);
+        if (k && (k.startsWith('sim_sensus_') || k.startsWith('desk_karu_'))) sRemove.push(k);
+      }
+      sRemove.forEach(k => sessionStorage.removeItem(k));
+    } catch {}
+
+    toast(`✅ Cache DeskKaru (${toRemove.length} item) dibersihkan! Memuat ulang...`);
+  } catch (e) {
+    toast('⚠️ Sebagian cache tidak dapat diakses, memuat ulang...');
+  }
+
+  // Muat ulang paksa dengan parameter anti-cache agar file index.html terbaru langsung terbaca
+  setTimeout(() => {
+    const baseUrl = window.location.href.split('?')[0].split('#')[0];
+    window.location.replace(baseUrl + '?v31_refresh=' + Date.now());
+  }, 450);
 }
 
 // Preload voices for Web Speech API
