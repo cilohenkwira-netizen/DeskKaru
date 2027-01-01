@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v37 — Perbaikan Sinkronisasi Status Pasien Keluar dari Google Sheets</title>
+<title>Desk Karu Ready v38 — Sinkronisasi Real-Time Anti-Timpa Cache & Tarik Kembali Pasien Salah Keluar</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -710,7 +710,7 @@
 <div id="lockScreen">
   <div class="lock-card">
     <div class="lock-logo" onclick="openHiddenSuperadminModal()" style="cursor:pointer; user-select:none;" title="Desk Karu Ready">DKR</div>
-    <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v37</span></h1>
+    <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v38</span></h1>
     <p class="sub">Sistem Sensus Harian & Pelaporan Mutu Rawat Inap</p>
 
     <div class="form-group" id="loginRoomWrap">
@@ -758,7 +758,7 @@
       <div class="sb-brand">
         <div class="brand-badge">DKR</div>
         <div>
-          <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v37</span></h1>
+          <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v38</span></h1>
           <small id="sbRoomLabel">Ruang Manggis 3</small>
         </div>
       </div>
@@ -964,6 +964,24 @@
                 </div>
                 <div style="margin-top:12px;">
                   <button class="btn btn-gold" onclick="submitFormKeluar()">✅ Simpan Pasien Keluar / Wafat</button>
+                </div>
+
+                <div style="margin-top:18px; padding-top:14px; border-top:1px dashed var(--border);">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                    <div>
+                      <b style="color:#fbbf24; font-size:13.5px;">↩️ Riwayat Pasien Keluar / Wafat Terbaru (Batal Salah Keluar)</b>
+                      <small style="display:block; color:var(--muted);">Jika pasien salah dikeluarkan, klik <b>↩️ Tarik Kembali Dirawat</b> agar otomatis kembali aktif di Peta Bed &amp; tersinkron real-time.</small>
+                    </div>
+                    <button type="button" class="btn btn-xs btn-info" onclick="pullFromSheets(false)">🔄 Refresh Data Server</button>
+                  </div>
+                  <div class="table-wrap" style="max-height:260px; overflow-y:auto;">
+                    <table>
+                      <thead>
+                        <tr><th>Tgl / Jam Keluar</th><th>Tag &amp; Status</th><th>Bed Sebelumnya</th><th>No. RM</th><th>Nama Pasien</th><th>Aksi</th></tr>
+                      </thead>
+                      <tbody id="recentExitTbody"></tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
 
@@ -3025,6 +3043,10 @@ function isExitSensusRecord(r) {
   if (tag === 'KELUAR' || tag === 'WAFAT' || tag === 'MENINGGAL' || tag === 'PULANG') return true;
   const st = String(r.status || '').trim().toUpperCase();
   if (!st || st === 'DIRAWAT' || st === 'AKTIF' || st === 'MASUK' || st === '-') return false;
+  if (tag === 'MASUK') {
+    // Pada baris #MASUK, jangan anggap PINDAH sebagai keluar (bisa pindahan masuk)
+    return /^(KELUAR|PULANG|APS|RUJUK|LARI|WAFAT|MENINGGAL|DOA)/.test(st);
+  }
   return /^(KELUAR|PULANG|APS|PINDAH|RUJUK|LARI|WAFAT|MENINGGAL|DOA|PP)/.test(st);
 }
 function normalizeSensusRecord(r) {
@@ -3039,13 +3061,87 @@ function normalizeSensusRecord(r) {
 function filterValidSensusDate(list) {
   return (list || []).map(normalizeSensusRecord).filter(r => !r || !r.tgl || String(r.tgl) >= PATIENT_CUTOFF_DATE);
 }
+function normalizeDeletedIds(del) {
+  const cols = ['sensus','jatuh','idpasien','alat','disiplin','mutu','risiko','supervisi'];
+  const out = {};
+  cols.forEach(c => {
+    const arr = (del && Array.isArray(del[c])) ? del[c] : [];
+    out[c] = Array.from(new Set(arr.map(x => String(x)))).slice(-250);
+  });
+  return out;
+}
 function normalizeDB(d) {
-  return {
-    sensus: filterValidSensusDate((d && d.sensus) || []),
-    jatuh: (d && d.jatuh) || [], idpasien: (d && d.idpasien) || [],
-    alat: (d && d.alat) || [], disiplin: (d && d.disiplin) || [], mutu: (d && d.mutu) || [],
-    risiko: (d && d.risiko) || [], supervisi: (d && d.supervisi) || []
+  const delIds = normalizeDeletedIds(d && d.deletedIds);
+  const delSensus = new Set(delIds.sensus);
+  const cleanSensus = filterValidSensusDate((d && d.sensus) || []).filter(r =>
+    r && !delSensus.has(String(r.id)) && (!r.sig || !delSensus.has(String(r.sig)))
+  );
+  const filterCol = (col) => {
+    const delSet = new Set(delIds[col] || []);
+    return ((d && d[col]) || []).filter(r => r && !delSet.has(String(r.id)));
   };
+  return {
+    sensus: cleanSensus,
+    jatuh: filterCol('jatuh'), idpasien: filterCol('idpasien'),
+    alat: filterCol('alat'), disiplin: filterCol('disiplin'), mutu: filterCol('mutu'),
+    risiko: filterCol('risiko'), supervisi: filterCol('supervisi'),
+    deletedIds: delIds
+  };
+}
+function recordDeletedId(col, itemOrId) {
+  if (!db.deletedIds) db.deletedIds = normalizeDeletedIds(null);
+  if (!db.deletedIds[col]) db.deletedIds[col] = [];
+  if (itemOrId && typeof itemOrId === 'object') {
+    if (itemOrId.id != null) db.deletedIds[col].push(String(itemOrId.id));
+    if (itemOrId.sig) db.deletedIds[col].push(String(itemOrId.sig));
+  } else if (itemOrId != null) {
+    db.deletedIds[col].push(String(itemOrId));
+  }
+  db.deletedIds[col] = Array.from(new Set(db.deletedIds[col])).slice(-250);
+}
+function mergeDatabaseSafely(localRaw, serverRaw) {
+  const loc = normalizeDB(localRaw);
+  const srv = normalizeDB(serverRaw);
+  const cols = ['sensus','jatuh','idpasien','alat','disiplin','mutu','risiko','supervisi'];
+  const mergedDel = {};
+  cols.forEach(c => {
+    mergedDel[c] = Array.from(new Set([...(srv.deletedIds[c] || []), ...(loc.deletedIds[c] || [])])).slice(-250);
+  });
+  const out = { deletedIds: mergedDel };
+  cols.forEach(c => {
+    const delSet = new Set(mergedDel[c]);
+    const map = new Map();
+    const putItem = (item) => {
+      if (!item) return;
+      if (delSet.has(String(item.id)) || (item.sig && delSet.has(String(item.sig)))) return;
+      const key = (item.id != null) ? `ID_${item.id}` : `SIG_${item.sig || Math.random()}`;
+      const prev = map.get(key);
+      if (!prev) {
+        map.set(key, item);
+      } else {
+        const tPrev = Number(prev.updatedAt || prev.createdAt || prev.id || 0);
+        const tNew = Number(item.updatedAt || item.createdAt || item.id || 0);
+        if (tNew >= tPrev) map.set(key, item);
+      }
+    };
+    (srv[c] || []).forEach(putItem);
+    (loc[c] || []).forEach(putItem);
+    // Untuk sensus, cegah duplikat sig yang identik
+    if (c === 'sensus') {
+      const sigMap = new Map();
+      Array.from(map.values()).forEach(it => {
+        const sk = it.sig ? `${it.tag}_${it.sig}` : `ID_${it.id}`;
+        const prev = sigMap.get(sk);
+        if (!prev || Number(it.updatedAt || it.createdAt || it.id || 0) >= Number(prev.updatedAt || prev.createdAt || prev.id || 0)) {
+          sigMap.set(sk, it);
+        }
+      });
+      out[c] = Array.from(sigMap.values());
+    } else {
+      out[c] = Array.from(map.values());
+    }
+  });
+  return normalizeDB(out);
 }
 
 function getRoomStaffNames() {
@@ -3599,12 +3695,25 @@ function startRealtimeAutoPull() {
     if (currentRole === 'supervisor') {
       syncAllRoomsForSupervisor(true);
     } else if (settings && settings.autoSync !== false) {
-      if (window._isPushingNow || _hasUnsyncedLocal || autoPushTimer || (Date.now() - (window._lastLocalMutationAt || 0) < 15000)) {
+      if (window._isPushingNow || _hasUnsyncedLocal || autoPushTimer || (Date.now() - (window._lastLocalMutationAt || 0) < 8000)) {
         return;
       }
       pullFromSheets(true);
     }
-  }, 45000);
+  }, 15000);
+}
+if (!window._dkrVisibilityBound) {
+  window._dkrVisibilityBound = true;
+  const onReturnFocus = () => {
+    if (!currentRoom || document.hidden) return;
+    if (document.querySelector('.modal-backdrop.open')) return;
+    if (Date.now() - (window._lastFocusPullAt || 0) < 5000) return;
+    window._lastFocusPullAt = Date.now();
+    if (currentRole === 'supervisor') syncAllRoomsForSupervisor(true);
+    else if (settings && settings.autoSync !== false && !window._isPushingNow && !_hasUnsyncedLocal) pullFromSheets(true);
+  };
+  document.addEventListener('visibilitychange', onReturnFocus);
+  window.addEventListener('focus', onReturnFocus);
 }
 
 function stopRealtimeAutoPull() {
@@ -3690,6 +3799,20 @@ function triggerAutoPush() {
       autoPushTimer = null;
       syncToSheets(true);
     }, 650);
+  }
+}
+function triggerRealtimePush() {
+  _hasUnsyncedLocal = true;
+  window._lastLocalMutationAt = Date.now();
+  saveLocalRoomData();
+  if (settings && settings.autoSync !== false && getGlobalSheetsUrl() && canInput()) {
+    clearTimeout(autoPushTimer);
+    autoPushTimer = null;
+    if (window._isPushingNow) {
+      window._pendingPushAgain = true;
+    } else {
+      syncToSheets(true);
+    }
   }
 }
 
@@ -4172,6 +4295,7 @@ function switchFormType(type, btn) {
   document.querySelectorAll('.form-pane').forEach(p => p.style.display = 'none');
   btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
   document.getElementById('f-' + type).style.display = 'block'; btn.classList.add('active');
+  if (type === 'keluar') { renderRecentExitsTable(); if (settings && settings.autoSync !== false && !window._isPushingNow && !_hasUnsyncedLocal && (Date.now() - (window._lastTabPullAt || 0) > 5000)) { window._lastTabPullAt = Date.now(); pullFromSheets(true); } }
 }
 function onFkTagChange() {
   const isWafat = document.getElementById('fkTag').value === 'WAFAT';
@@ -4216,7 +4340,7 @@ function _exec_submitFormMasuk() {
   ['fmShift','fmKls','fmJK','fmBayar','fmAsal','fmRJ','fmBpjsStatus','fmSprStatus','fmHeropname'].forEach(id => { const el = document.getElementById(id); if (el) el.selectedIndex = 0; });
   ['fmLastCareDate','fmLastCareDx'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   onFmHeropnameChange();
-  renderAll(); triggerAutoPush(); toast(`Pasien ${nama} masuk ${item.bed}`);
+  item.createdAt = Date.now(); item.updatedAt = Date.now(); renderAll(); triggerRealtimePush(); toast(`Pasien ${nama} masuk ${item.bed} (Sinkron Real-Time)`);
 }
 
 function _exec_submitFormKeluar() {
@@ -4242,7 +4366,7 @@ function _exec_submitFormKeluar() {
   document.getElementById('fkTgl').value = todayStr(); document.getElementById('fkJam').value = nowTimeStr();
   ['fkKe','fkDibawaLain','fkDx'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('fkTag').value = 'KELUAR'; document.getElementById('fkStatus').selectedIndex = 0; onFkTagChange();
-  renderAll(); triggerAutoPush(); toast(`Pasien ${p.nama} tercatat ${tag}`);
+  item.updatedAt = Date.now(); renderAll(); triggerRealtimePush(); toast(`Pasien ${p.nama} tercatat ${tag} (Sinkron Real-Time)`);
 }
 
 function _exec_submitFormJatuh() {
@@ -4330,7 +4454,7 @@ function saveBedModal() {
     p.lastCareDate = p.heropname ? (document.getElementById('bmLastCareDate').value || '-') : '-';
     p.lastCareDx = p.heropname ? (document.getElementById('bmLastCareDx').value.trim() || '-') : '-';
   }
-  learnMasterData(p); closeBedModal(); renderAll(); triggerAutoPush(); toast(`Data & ${p.bed} diperbarui!`);
+  p.updatedAt = Date.now(); learnMasterData(p); closeBedModal(); renderAll(); triggerRealtimePush(); toast(`Data & ${p.bed} diperbarui (Real-Time)!`);
 }
 
 // ==================== WA PARSER ====================
@@ -4394,6 +4518,7 @@ function switchTab(id, btn) {
   toggleSidebar(false);
   if (id === 'laporan') { onReportTypeChange(); renderReport(); }
   if (id === 'settings') { fillSettingsForm(); initDataRuangTab(); }
+  if (id === 'bedboard' && settings && settings.autoSync !== false && !window._isPushingNow && !_hasUnsyncedLocal && (Date.now() - (window._lastTabPullAt || 0) > 5000)) { window._lastTabPullAt = Date.now(); pullFromSheets(true); }
   if (id === 'superadmin') { renderSaRoomsTable(); renderSaSupervisorsTable(); renderSuperadminCluster(); if (!document.getElementById('mrBedList').value) generateBedNamesPreview(); }
 }
 
@@ -4500,6 +4625,7 @@ function renderAll() {
   populateMasterDropdowns();
   renderBedBoard();
   renderSensusTable();
+  renderRecentExitsTable();
   renderAlatAndStats();
   renderKaruTables();
   renderUserTable();
@@ -4609,7 +4735,7 @@ function delItem(col, id) {
     title: 'Konfirmasi Hapus Data',
     prompt: 'Anda yakin data ini mau dihapus, atau dibatalkan?',
     summary: `Kategori: ${col.toUpperCase()}`,
-    onDelete: () => { db[col] = db[col].filter(x => x.id !== id); renderAll(); triggerAutoPush(); toast('Data dihapus.'); }
+    onDelete: () => { const target = (db[col] || []).find(x => x.id === id); recordDeletedId(col, target || id); db[col] = db[col].filter(x => x.id !== id); renderAll(); triggerRealtimePush(); toast('Data dihapus & disinkronkan.'); }
   });
 }
 
@@ -4865,15 +4991,28 @@ function setSheetsStatus(msg) { const el = document.getElementById('sheetsStatus
 async function syncToSheets(silent = false) {
   const url = getGlobalSheetsUrl(); if (!url) { if (!silent) toast('URL Google Sheets belum diisi.'); return false; }
   window._isPushingNow = true;
-  setSyncPill('busy', '🟡 Push...');
+  setSyncPill('busy', '🟡 Sinkron Real-Time...');
   try {
+    // LANGKAH 1 (ANTI-TIMPA CACHE): Tarik data terbaru dari server lalu gabungkan (Smart Merge) sebelum Push!
+    if (!window._skipPreMergeOnce) {
+      const { payload: srvPayload } = await fetchRoomFromServer(currentRoom, settings);
+      if (srvPayload && srvPayload.db) {
+        db = mergeDatabaseSafely(db, srvPayload.db);
+        saveLocalRoomData();
+      }
+    }
+    window._skipPreMergeOnce = false;
+
+    // LANGKAH 2: Kirim hasil gabungan terbaru ke Google Sheets
     const res = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'sync', roomId: currentRoom, pin: settings.serverPin || SERVER_ROOM_PINS[currentRoom] || '3333', settings: Object.assign({}, settings, { roomCode: currentRoom, ruangan: formatRoomNameFromCode(currentRoom) }), db }) });
     const json = JSON.parse(await res.text());
     if (json.status === 'ok') {
       window._lastLocalMutationAt = Date.now();
-      setSyncPill('ok', '🟢 Tersinkron');
+      saveLocalRoomData();
+      renderAll();
+      setSyncPill('ok', '🟢 Tersinkron Real-Time');
       setSheetsStatus(`✅ Tersinkron (${currentRoom}) pada ${new Date().toLocaleTimeString()}`);
-      if (!silent) toast('Push berhasil!');
+      if (!silent) toast('Sinkronisasi & Push berhasil!');
       return true;
     } else throw new Error(json.message || 'Gagal');
   } catch (e) {
@@ -4883,6 +5022,10 @@ async function syncToSheets(silent = false) {
     return false;
   } finally {
     window._isPushingNow = false;
+    if (window._pendingPushAgain) {
+      window._pendingPushAgain = false;
+      setTimeout(() => syncToSheets(true), 250);
+    }
   }
 }
 function handleTopPull() {
@@ -4901,23 +5044,13 @@ async function pullFromSheets(silent = false) {
     if (json.status === 'empty') { setSyncPill('ok', '🟢 Tersinkron'); if (!silent) toast('Sheets ruangan masih kosong'); return; }
     if (json.db) {
       const serverDb = normalizeDB(json.db);
-      // Proteksi anti-hilang: pertahankan catatan #KELUAR / #WAFAT lokal terbaru (< 5 menit) jika server belum sempat menyimpan
-      const nowMs = Date.now();
-      const recentLocalExits = (db.sensus || []).filter(r =>
-        (r.tag === 'KELUAR' || r.tag === 'WAFAT') &&
-        ((r.createdAt && (nowMs - r.createdAt) < 300000) || (r.id && (nowMs - Number(r.id)) < 300000))
-      );
-      let needRePush = false;
-      recentLocalExits.forEach(ex => {
-        const exists = serverDb.sensus.some(sr => sr.id === ex.id || (ex.sig && sr.sig === ex.sig));
-        if (!exists) { serverDb.sensus.push(ex); needRePush = true; }
-      });
-      db = serverDb;
+      // Jika ada perubahan lokal yang belum tersinkron, lakukan Smart Merge; jika sudah sinkron, pakai data server terbaru
+      db = _hasUnsyncedLocal ? mergeDatabaseSafely(db, serverDb) : serverDb;
       if (json.settings) settings = deepMergeSettings(getDefaultSettingsForRoom(currentRoom), json.settings);
       saveLocalRoomData(); applyRoleUI(); fillSettingsForm(); renderAll();
       setSyncPill('ok', '🟢 Data Terbaru');
       setSheetsStatus(`✅ Data terbaru ditarik pada ${new Date().toLocaleTimeString()}`);
-      if (needRePush && canInput()) triggerAutoPush();
+      if (_hasUnsyncedLocal && canInput()) triggerRealtimePush();
       if (!silent) toast('Pull berhasil!');
     }
   } catch (e) { setSyncPill('err', '🔴 Gagal Pull'); setSheetsStatus('❌ Gagal Pull: ' + e.message); }
@@ -4996,7 +5129,7 @@ function exportCSV() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `sensus_${currentRoom}_${todayStr()}.csv`; a.click();
 }
 function loadSampleData() { document.getElementById('waInput').value = getWaTemplates().map(t => t.text).join('\n\n'); toast('Contoh 6 format WA dimuat.'); }
-function clearAllData() { if (currentRole !== 'superadmin' || !confirm(`Hapus SEMUA data ruang ${settings.ruangan}?`)) return; db = normalizeDB({}); renderAll(); triggerAutoPush(); toast('Data ruangan direset.'); }
+function clearAllData() { if (currentRole !== 'superadmin' || !confirm(`Hapus SEMUA data ruang ${settings.ruangan}?`)) return; window._skipPreMergeOnce = true; db = normalizeDB({}); renderAll(); triggerRealtimePush(); toast('Data ruangan direset.'); }
 
 
 // ==================== REKAP LAPORAN SHIFT (PAGI / SORE / MALAM) ====================
@@ -8076,6 +8209,109 @@ function toggleAllSettingsDropdowns(open) {
 function openSettingsDataRuang() {
   switchTab('settings', document.getElementById('nav-settings'));
   toggleSettingsDrop('dataruang', true);
+}
+
+
+// ==================== v38: TARIK KEMBALI PASIEN SALAH KELUAR (UNDO DISCHARGE) ====================
+function renderRecentExitsTable() {
+  const tb = document.getElementById('recentExitTbody');
+  if (!tb || !db || !Array.isArray(db.sensus)) return;
+  const activeRmSet = new Set(getActivePatients().map(p => normalizeRmKey(p.rm)).filter(Boolean));
+  const exits = [...db.sensus]
+    .filter(r => isExitSensusRecord(r))
+    .sort((a, b) => (`${normalizeTglStr(b.tgl)} ${normalizeJamStr(b.jam)}`).localeCompare(`${normalizeTglStr(a.tgl)} ${normalizeJamStr(a.jam)}`))
+    .slice(0, 20);
+  const allowRestore = canInput();
+  tb.innerHTML = exits.length ? exits.map(r => {
+    const rmKey = normalizeRmKey(r.rm);
+    const alreadyActive = rmKey && activeRmSet.has(rmKey);
+    return `<tr>
+      <td>${r.tgl || '-'}<br><small style="color:var(--muted)">${r.jam || '-'} (${r.shift || '-'})</small></td>
+      <td><span class="badge ${r.tag === 'WAFAT' ? 'b-err' : 'b-info'}">#${r.tag}</span><br><small>${formatStatusText(r)}</small></td>
+      <td><b>${r.bed || '-'}</b><br><small>Kls ${r.kls || '-'}</small></td>
+      <td>${maskText(r.rm, true)}</td>
+      <td><b>${maskText(r.nama)}</b><br><small style="color:var(--muted)">${r.dx || '-'}</small></td>
+      <td>${alreadyActive
+        ? '<span class="badge b-ok">Sudah Dirawat</span>'
+        : (allowRestore
+            ? `<button type="button" class="btn btn-xs btn-gold" onclick="restoreExitedPatient(${r.id})">↩️ Tarik Kembali Dirawat</button>`
+            : '-')}
+      </td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="6" style="text-align:center; color:var(--muted);">Belum ada riwayat pasien keluar / wafat.</td></tr>';
+}
+
+function restoreExitedPatient(exitId) {
+  if (!canInput()) return toast('Anda tidak memiliki izin menarik kembali pasien.');
+  const exitRec = (db.sensus || []).find(x => String(x.id) === String(exitId));
+  if (!exitRec) return toast('Data pasien keluar tidak ditemukan.');
+
+  // Cek apakah bed lamanya masih kosong atau sudah terisi pasien lain
+  const active = getActivePatients();
+  const prevBed = exitRec.bed || 'TITIPAN';
+  const bedOccupiedBy = active.find(p => p.bed === prevBed && normalizeRmKey(p.rm) !== normalizeRmKey(exitRec.rm));
+  const targetBed = bedOccupiedBy ? 'TITIPAN' : prevBed;
+  const bedNote = bedOccupiedBy
+    ? `\n⚠️ Catatan: Bed lama (${prevBed}) sudah terisi oleh ${bedOccupiedBy.nama}. Pasien akan masuk ke Bed TITIPAN (bisa dipindah bed setelahnya).`
+    : `\nBed tujuan: ${targetBed} (Kosong).`;
+
+  openVoiceConfirm({
+    mode: 'save',
+    yesLabel: '↩️ Ya, Tarik Kembali Dirawat',
+    title: 'Konfirmasi Tarik Kembali Pasien',
+    prompt: `Tarik kembali pasien "${exitRec.nama}" menjadi pasien DIRAWAT aktif?`,
+    speech: `Konfirmasi tarik kembali pasien atas nama ${exitRec.nama} menjadi pasien dirawat kembali.`,
+    summary: `Pasien: ${exitRec.nama} (RM: ${exitRec.rm})\nRiwayat Keluar: #${exitRec.tag} (${exitRec.tgl} ${exitRec.jam})${bedNote}`,
+    onSave: () => {
+      // 1. Hapus baris KELUAR/WAFAT dan tandai di deletedIds agar tidak dibangkitkan cache perangkat lain
+      recordDeletedId('sensus', exitRec);
+      db.sensus = db.sensus.filter(x => String(x.id) !== String(exitRec.id));
+
+      // 2. Cari baris #MASUK aslinya; jika ada pastikan status DIRAWAT & bed valid, jika tidak ada buat ulang baris #MASUK
+      const rmKey = normalizeRmKey(exitRec.rm);
+      let masukRec = db.sensus.find(x => x.tag === 'MASUK' && (
+        (exitRec.masukId && String(x.id) === String(exitRec.masukId)) ||
+        (rmKey && normalizeRmKey(x.rm) === rmKey)
+      ));
+      if (masukRec) {
+        masukRec.status = 'DIRAWAT';
+        masukRec.bed = targetBed;
+        masukRec.updatedAt = Date.now();
+      } else {
+        db.sensus.push({
+          id: Date.now() + Math.floor(Math.random() * 10000),
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          sig: `MASUK_${exitRec.rm}_${exitRec.tglMasuk || todayStr()}_RESTORE`,
+          tag: 'MASUK',
+          tgl: exitRec.tglMasuk || todayStr(),
+          jam: exitRec.jam || nowTimeStr(),
+          shift: exitRec.shift || 'P',
+          kls: exitRec.kls || '3',
+          bed: targetBed,
+          rm: exitRec.rm,
+          nama: exitRec.nama,
+          umur: exitRec.umur || 0,
+          jk: exitRec.jk || 'L',
+          bayar: exitRec.bayar || 'BPJS',
+          asal: exitRec.asal || 'IGD',
+          dari: exitRec.dari || '-',
+          tglMasuk: exitRec.tglMasuk || todayStr(),
+          status: 'DIRAWAT',
+          ke: '-', ket: '-', dibawaOleh: '-',
+          dx: exitRec.dx || '-',
+          dpjp: exitRec.dpjp || '-',
+          risikoJatuh: !!exitRec.risikoJatuh,
+          bpjsStatus: exitRec.bpjsStatus || 'SUDAH',
+          sprStatus: exitRec.sprStatus || 'SUDAH'
+        });
+      }
+
+      renderAll();
+      triggerRealtimePush();
+      toast(`✅ ${exitRec.nama} berhasil ditarik kembali menjadi pasien DIRAWAT (${targetBed})!`);
+    }
+  });
 }
 
 // Preload voices for Web Speech API
