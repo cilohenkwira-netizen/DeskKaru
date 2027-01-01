@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v36 — Perbaikan Pasien Keluar/Wafat Permanen & Anti-Timpa Auto-Pull</title>
+<title>Desk Karu Ready v37 — Perbaikan Sinkronisasi Status Pasien Keluar dari Google Sheets</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -710,7 +710,7 @@
 <div id="lockScreen">
   <div class="lock-card">
     <div class="lock-logo" onclick="openHiddenSuperadminModal()" style="cursor:pointer; user-select:none;" title="Desk Karu Ready">DKR</div>
-    <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v36</span></h1>
+    <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v37</span></h1>
     <p class="sub">Sistem Sensus Harian & Pelaporan Mutu Rawat Inap</p>
 
     <div class="form-group" id="loginRoomWrap">
@@ -758,7 +758,7 @@
       <div class="sb-brand">
         <div class="brand-badge">DKR</div>
         <div>
-          <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v36</span></h1>
+          <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v37</span></h1>
           <small id="sbRoomLabel">Ruang Manggis 3</small>
         </div>
       </div>
@@ -3006,8 +3006,38 @@ function deepMergeSettings(def, saved, explicitRoomId) {
 }
 
 const PATIENT_CUTOFF_DATE = '2026-12-30';
+function normalizeTglStr(tgl) {
+  if (!tgl) return '';
+  const s = String(tgl).trim();
+  const iso = s.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (iso) return iso[1];
+  const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if (dmy) return `${dmy[3]}-${dmy[2].padStart(2,'0')}-${dmy[1].padStart(2,'0')}`;
+  const dt = new Date(s);
+  if (!isNaN(dt.getTime())) {
+    return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+  }
+  return s;
+}
+function isExitSensusRecord(r) {
+  if (!r) return false;
+  const tag = String(r.tag || '').replace(/^#/, '').trim().toUpperCase();
+  if (tag === 'KELUAR' || tag === 'WAFAT' || tag === 'MENINGGAL' || tag === 'PULANG') return true;
+  const st = String(r.status || '').trim().toUpperCase();
+  if (!st || st === 'DIRAWAT' || st === 'AKTIF' || st === 'MASUK' || st === '-') return false;
+  return /^(KELUAR|PULANG|APS|PINDAH|RUJUK|LARI|WAFAT|MENINGGAL|DOA|PP)/.test(st);
+}
+function normalizeSensusRecord(r) {
+  if (!r || typeof r !== 'object') return r;
+  const copy = Object.assign({}, r);
+  copy.tgl = normalizeTglStr(copy.tgl);
+  if (copy.tglMasuk) copy.tglMasuk = normalizeTglStr(copy.tglMasuk);
+  copy.tag = String(copy.tag || '').replace(/^#/, '').trim().toUpperCase() || (isExitSensusRecord(copy) ? 'KELUAR' : 'MASUK');
+  if (copy.status) copy.status = String(copy.status).trim().toUpperCase();
+  return copy;
+}
 function filterValidSensusDate(list) {
-  return (list || []).filter(r => !r || !r.tgl || String(r.tgl) >= PATIENT_CUTOFF_DATE);
+  return (list || []).map(normalizeSensusRecord).filter(r => !r || !r.tgl || String(r.tgl) >= PATIENT_CUTOFF_DATE);
 }
 function normalizeDB(d) {
   return {
@@ -4395,34 +4425,45 @@ function normalizeRmKey(rm) {
 function normalizeJamStr(jam) {
   const s = String(jam || '00:00').trim();
   const m = s.match(/^(\d{1,2}):(\d{2})/);
-  return m ? `${m[1].padStart(2,'0')}:${m[2]}` : s;
+  if (m) return `${m[1].padStart(2,'0')}:${m[2]}`;
+  // Handle Google Sheets Date ISO time string (misal 1899-12-30T07:30:00.000Z)
+  if (s.includes('T')) {
+    const dt = new Date(s);
+    if (!isNaN(dt.getTime())) {
+      return `${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+    }
+  }
+  return '00:00';
 }
 function resolveActivePatientsFromList(sensusList) {
-  const list = Array.isArray(sensusList) ? [...sensusList] : [];
-  const tagOrder = t => (t === 'MASUK' ? 0 : 1);
+  const list = Array.isArray(sensusList) ? sensusList.filter(Boolean).map(normalizeSensusRecord) : [];
+  const exitedMasukIds = new Set(list.filter(r => isExitSensusRecord(r) && r.masukId).map(r => String(r.masukId)));
+  const isExit = r => isExitSensusRecord(r);
   list.sort((a, b) => {
-    const ka = `${a.tgl || ''} ${normalizeJamStr(a.jam)}`;
-    const kb = `${b.tgl || ''} ${normalizeJamStr(b.jam)}`;
+    const ka = `${normalizeTglStr(a.tgl)} ${normalizeJamStr(a.jam)}`;
+    const kb = `${normalizeTglStr(b.tgl)} ${normalizeJamStr(b.jam)}`;
     const cmp = ka.localeCompare(kb);
     if (cmp !== 0) return cmp;
-    const to = tagOrder(a.tag) - tagOrder(b.tag);
+    const to = (isExit(a) ? 1 : 0) - (isExit(b) ? 1 : 0);
     if (to !== 0) return to;
     return (Number(a.id) || 0) - (Number(b.id) || 0);
   });
   const map = new Map();
   list.forEach(r => {
-    if (!r) return;
     const key = normalizeRmKey(r.rm) || `ID_${r.id}`;
-    if (r.tag === 'MASUK') {
-      map.set(key, r);
-    } else if (r.tag === 'KELUAR' || r.tag === 'WAFAT') {
+    if (isExit(r)) {
       map.delete(key);
-      // Hapus juga jika cocok dengan masukId atau (nama + bed) saat RM kosong/berbeda format
       for (const [k, v] of map.entries()) {
-        if ((r.masukId && v.id === r.masukId) ||
-            (r.nama && v.nama && String(r.nama).trim().toLowerCase() === String(v.nama).trim().toLowerCase() && r.bed && v.bed === r.bed)) {
-          map.delete(k);
-        }
+        const sameId = r.masukId && String(v.id) === String(r.masukId);
+        const sameNameBed = r.nama && v.nama &&
+          String(r.nama).trim().toLowerCase() === String(v.nama).trim().toLowerCase() &&
+          (!r.bed || r.bed === '-' || !v.bed || v.bed === '-' || String(r.bed).trim().toLowerCase() === String(v.bed).trim().toLowerCase());
+        if (sameId || sameNameBed) map.delete(k);
+      }
+    } else if (r.tag === 'MASUK') {
+      // Jangan masukkan lagi jika baris MASUK ini sudah punya pasangan KELUAR lewat masukId
+      if (!exitedMasukIds.has(String(r.id))) {
+        map.set(key, r);
       }
     }
   });
