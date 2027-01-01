@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v31 — Tombol Data Resmi di Topbar & Hapus Cache Khusus DeskKaru</title>
+<title>Desk Karu Ready v35 — Pantauan Karu, Pengaturan Dropdown Terpadu & Kewenangan DRH Superadmin</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -598,7 +598,7 @@
   /* INPUT DATA 2-COLUMN SPLIT + HIGH CONTRAST SHIFT REPORT */
   .input-split {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.95fr);
+    grid-template-columns: 1fr;
     gap: 16px;
     align-items: start;
   }
@@ -710,7 +710,7 @@
 <div id="lockScreen">
   <div class="lock-card">
     <div class="lock-logo" onclick="openHiddenSuperadminModal()" style="cursor:pointer; user-select:none;" title="Desk Karu Ready">DKR</div>
-    <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v31</span></h1>
+    <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v35</span></h1>
     <p class="sub">Sistem Sensus Harian & Pelaporan Mutu Rawat Inap</p>
 
     <div class="form-group" id="loginRoomWrap">
@@ -758,7 +758,7 @@
       <div class="sb-brand">
         <div class="brand-badge">DKR</div>
         <div>
-          <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v31</span></h1>
+          <h1>Desk Karu Ready <span class="badge b-gold" style="font-size:11px; vertical-align:middle;">v35</span></h1>
           <small id="sbRoomLabel">Ruang Manggis 3</small>
         </div>
       </div>
@@ -768,10 +768,9 @@
         <button class="tab-btn" id="nav-bedboard" onclick="switchTab('bedboard', this)">🛏️ Peta Bed & Sensus</button>
         <button class="tab-btn" id="nav-penyakit" onclick="switchTab('penyakit', this)">🩺 10 Besar Penyakit & Jaminan</button>
         <button class="tab-btn" id="nav-alat" onclick="switchTab('alat', this)">🔧 Kerusakan Alat</button>
-        <button class="tab-btn" id="nav-karu" onclick="switchTab('karu', this)">📋 Karu Ready</button>
+        <button class="tab-btn" id="nav-karu" onclick="switchTab('karu', this)">📋 Pantauan Karu</button>
         <button class="tab-btn" id="nav-laporan" onclick="switchTab('laporan', this)">🖨️ Laporan Cetak</button>
         <button class="tab-btn" id="nav-superadmin" onclick="switchTab('superadmin', this)" style="display:none;">👑 Superadmin (SMF & Supervisor)</button>
-        <button class="tab-btn" id="nav-dataruang" onclick="switchTab('dataruang', this)" style="display:none;">🏥 Data Ruangan & SDM</button>
         <button class="tab-btn" id="nav-settings" onclick="switchTab('settings', this)">⚙️ Pengaturan</button>
         <button class="tab-btn" id="nav-supervisor" onclick="switchTab('supervisor', this)" style="display:none;">🛡️ Monitoring & Laporan Supervisor</button>
       </nav>
@@ -1033,81 +1032,99 @@
             </div>
           </div>
 
-          <!-- PANEL KANAN: REKAP LAPORAN SHIFT (KONTRAS & MENCOLOK) -->
-          <div id="shiftReportCard" class="shift-report-card">
-            <div class="shift-report-banner">
-              <span>⚡ REKAP LAPORAN SHIFT</span>
-              <span id="srShiftBadge" style="background:#111;color:#fbbf24;padding:2px 8px;border-radius:999px;font-size:11px;">SHIFT SORE</span>
-            </div>
-
-            <div class="shift-mini-grid">
-              <div>
-                <label>Tanggal Laporan</label>
-                <input type="date" id="srTgl" onchange="renderShiftReport()">
-              </div>
-              <div>
-                <label>Pilih Shift</label>
-                <select id="srShift" onchange="renderShiftReport()">
-                  <option value="Pagi">Shift Pagi</option>
-                  <option value="Sore">Shift Sore</option>
-                  <option value="Malam">Shift Malam</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="shift-mini-grid">
-              <div>
-                <label>TT Kosong Pria</label>
-                <input type="number" id="srKosongPria" min="0" value="0" oninput="renderShiftReport()">
-              </div>
-              <div>
-                <label>TT Kosong Wanita</label>
-                <input type="number" id="srKosongWanita" min="0" value="0" oninput="renderShiftReport()">
-              </div>
-            </div>
-
-            <div class="shift-mini-grid">
-              <div>
-                <label>Kapasitas Kelas 1 (TT)</label>
-                <input type="number" id="srCapKls1" min="0" value="9" oninput="saveShiftCapAndRender()">
-              </div>
-              <div>
-                <label>Kapasitas Kelas 2 (TT)</label>
-                <input type="number" id="srCapKls2" min="0" value="12" oninput="saveShiftCapAndRender()">
-              </div>
-            </div>
-
-            <div class="form-group" style="margin-bottom:8px;">
-              <label>Rencana Pulang (Prakiraan Manual)</label>
-              <input id="srRencanaPulang" placeholder="Contoh: 2 pasien / Nihil" oninput="renderShiftReport()">
-            </div>
-
-            <div class="form-group" style="margin-bottom:8px;">
-              <label>Keterangan Lain (Manual)</label>
-              <textarea id="srKetLain" style="min-height:54px;" placeholder="Catatan tambahan shift (opsional)..." oninput="renderShiftReport()"></textarea>
-            </div>
-
-            <div class="form-group" style="margin-bottom:6px;">
-              <label>Yang Berjaga Saat Shift Ini</label>
-              <div style="display:flex; gap:6px; margin-bottom:6px;">
-                <select id="srStaffPick" style="flex:1;"></select>
-                <button class="btn btn-sm btn-gold" type="button" onclick="addShiftGuard()">+ Tambah</button>
-              </div>
-              <input id="srPetugasJaga" placeholder="Nama petugas jaga shift (pisahkan koma)..." oninput="renderShiftReport()">
-            </div>
-
-            <div id="srPreview" class="shift-preview-box"></div>
-
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-copy-bright" style="flex:1; justify-content:center;" onclick="copyShiftReport()">📋 Copy Laporan</button>
-              <button class="btn btn-print-bright" id="btnPrintShift" style="flex:1; justify-content:center;" onclick="printShiftReport()">🖨️ Print Laporan</button>
-            </div>
-          </div>
-          </div>
+                    </div>
         </section>
 
         <!-- ==================== TAB 2: PETA BED & SENSUS ==================== -->
         <section id="tab-bedboard" class="tab-panel">
+          <!-- MANAJEMEN RUANGAN SUPERVISI (KHUSUS MODE TAMU) -->
+          <div id="guestBedRoomManager" class="card no-print" style="display:none; border-color:var(--info); background:linear-gradient(165deg, #0d1b2a 0%, #131720 100%);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0; color:#7dd3fc;">🏥 Manajemen Ruangan Supervisi</h2>
+                <small style="color:var(--muted);">Pilih ruangan di bawah ini untuk melihat Peta Bed &amp; Data Pasien secara langsung.</small>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <select id="guestBedRoomSelect" onchange="switchGuestRoom(this.value)" style="width:auto; min-width:190px; border-color:#38bdf8; font-weight:700;"></select>
+                <button type="button" class="btn btn-sm btn-gold" onclick="syncAllRoomsForGuest()">🔄 Sinkron Semua Ruangan</button>
+              </div>
+            </div>
+            <div id="guestRoomChipsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:8px;"></div>
+          </div>
+
+          <!-- DROPDOWN REKAP LAPORAN SHIFT (DI PETA BED — KLIK JIKA DIBUTUHKAN) -->
+          <div id="shiftReportCard" class="shift-report-card no-print" style="padding:12px 14px;">
+            <div class="shift-report-banner" onclick="toggleShiftReportDropdown()" style="cursor:pointer; margin-bottom:0; user-select:none;" title="Klik untuk buka / tutup Rekap Laporan Shift">
+              <span>⚡ REKAP LAPORAN SHIFT <small style="font-weight:600; opacity:0.85;">(Klik untuk Buka / Isi)</small></span>
+              <span style="display:flex; align-items:center; gap:6px;">
+                <span id="srShiftBadge" style="background:#111;color:#fbbf24;padding:2px 8px;border-radius:999px;font-size:11px;">SHIFT SORE</span>
+                <span id="srToggleArrow" style="background:#111;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;">▾ Buka</span>
+              </span>
+            </div>
+
+            <div id="shiftReportBody" style="display:none; margin-top:12px;">
+              <div class="grid-3" style="gap:8px; margin-bottom:8px;">
+                <div>
+                  <label>Tanggal Laporan</label>
+                  <input type="date" id="srTgl" onchange="renderShiftReport()">
+                </div>
+                <div>
+                  <label>Pilih Shift</label>
+                  <select id="srShift" onchange="renderShiftReport()">
+                    <option value="Pagi">Shift Pagi</option>
+                    <option value="Sore">Shift Sore</option>
+                    <option value="Malam">Shift Malam</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Rencana Pulang (Prakiraan Manual)</label>
+                  <input id="srRencanaPulang" placeholder="Contoh: 2 pasien / Nihil" oninput="renderShiftReport()">
+                </div>
+              </div>
+
+              <div class="grid-4" style="gap:8px; margin-bottom:8px;">
+                <div>
+                  <label>TT Kosong Pria</label>
+                  <input type="number" id="srKosongPria" min="0" value="0" oninput="renderShiftReport()">
+                </div>
+                <div>
+                  <label>TT Kosong Wanita</label>
+                  <input type="number" id="srKosongWanita" min="0" value="0" oninput="renderShiftReport()">
+                </div>
+                <div>
+                  <label>Kapasitas Kelas 1 (TT)</label>
+                  <input type="number" id="srCapKls1" min="0" value="9" oninput="saveShiftCapAndRender()">
+                </div>
+                <div>
+                  <label>Kapasitas Kelas 2 (TT)</label>
+                  <input type="number" id="srCapKls2" min="0" value="12" oninput="saveShiftCapAndRender()">
+                </div>
+              </div>
+
+              <div class="grid-2" style="gap:8px; margin-bottom:8px;">
+                <div>
+                  <label>Keterangan Lain (Manual)</label>
+                  <textarea id="srKetLain" style="min-height:54px;" placeholder="Catatan tambahan shift (opsional)..." oninput="renderShiftReport()"></textarea>
+                </div>
+                <div>
+                  <label>Yang Berjaga Saat Shift Ini</label>
+                  <div style="display:flex; gap:6px; margin-bottom:6px;">
+                    <select id="srStaffPick" style="flex:1;"></select>
+                    <button class="btn btn-sm btn-gold" type="button" onclick="addShiftGuard()">+ Tambah</button>
+                  </div>
+                  <input id="srPetugasJaga" placeholder="Nama petugas jaga shift (pisahkan koma)..." oninput="renderShiftReport()">
+                </div>
+              </div>
+
+              <div id="srPreview" class="shift-preview-box"></div>
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-copy-bright" style="flex:1; justify-content:center;" onclick="copyShiftReport()">📋 Copy Laporan</button>
+                <button class="btn btn-print-bright" id="btnPrintShift" style="flex:1; justify-content:center;" onclick="printShiftReport()">🖨️ Print Laporan</button>
+              </div>
+            </div>
+          </div>
+
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
               <h2 style="margin:0;">Peta Status Bed Real-Time (<span id="bedMapRoomTitle">MANGGIS 3</span>)</h2>
@@ -1116,7 +1133,7 @@
             <div class="bed-grid" id="bedGrid"></div>
           </div>
 
-          <div class="card">
+          <div id="logSensusCard" class="card">
             <h2>Log Sensus Harian (#MASUK, #KELUAR, #WAFAT)</h2>
             <div class="toolbar">
               <div><label>Cari (Nama/RM/DX)</label><input id="filterSearch" oninput="renderSensusTable()" placeholder="Ketik kata kunci..."></div>
@@ -1150,7 +1167,7 @@
             <div class="card">
               <h2>🩺 10 Besar Penyakit</h2>
               <div class="table-wrap">
-                <table><thead><tr><th>No</th><th>Diagnosa</th><th>Jumlah</th></tr></thead><tbody id="topDxTbody"></tbody></table>
+                <table><thead><tr><th>No</th><th>Diagnosa</th><th>Kode ICD-X</th><th>Jumlah</th></tr></thead><tbody id="topDxTbody"></tbody></table>
               </div>
             </div>
             <div class="card">
@@ -1165,7 +1182,10 @@
         <!-- ==================== TAB 4: KERUSAKAN ALAT ==================== -->
         <section id="tab-alat" class="tab-panel">
           <div class="card">
-            <h2>🔧 Tiket Kerusakan Alat & Fasilitas (#ALAT → Bab V Laporan Bulanan)</h2>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <h2 style="margin:0;">🔧 Tiket Kerusakan Alat &amp; Fasilitas (#ALAT → Bab V Laporan Bulanan)</h2>
+              <button type="button" class="btn btn-sm btn-gold" id="btnPrintAlatDirect" onclick="printAlatReportDirect()">🖨️ Print Laporan Kerusakan Alat</button>
+            </div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Tgl</th><th>Jenis</th><th>Nama Alat/Fasilitas</th><th>Lokasi/Bed</th><th>Gejala & Penyebab</th><th>RTL / Tujuan</th><th>Urgensi</th><th>Status</th><th>Aksi</th></tr></thead>
@@ -1212,12 +1232,11 @@
           </div>
         </div>
 
-          <div class="card">
+          <div id="karuMainCard" class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-              <h2 style="margin:0;">📋 Karu Ready — <span id="karuRoomTitle">MANGGIS 3</span></h2>
+              <h2 style="margin:0;">📋 Pantauan Karu — <span id="karuRoomTitle">MANGGIS 3</span></h2>
               <div class="sub-tabs" style="margin:0;">
                 <button class="sub-tab active" onclick="switchKaruSub('biodata', this)">👥 Biodata Karyawan</button>
-                <button class="sub-tab" onclick="switchKaruSub('drh', this)">📄 DRH Pegawai</button>
                 <button class="sub-tab" onclick="switchKaruSub('disiplin', this)">⚖️ Disiplin & Punishment</button>
                 <button class="sub-tab" onclick="switchKaruSub('mutu', this)">📊 Indikator Mutu</button>
                 <button class="sub-tab" onclick="switchKaruSub('risiko', this)">🛡️ Manajemen Risiko</button>
@@ -1229,37 +1248,16 @@
               <div id="karuBiodataFormWrap" style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#0d1017; border:1px solid var(--border); padding:10px 12px; border-radius:8px;">
                   <div>
-                    <b style="color:var(--gold); font-size:13px;">🔐 Password Akses DRH untuk Tamu</b>
-                    <small style="display:block; color:var(--muted);">Pengisian biodata disatupintukan di <b>DRH Pegawai</b>. Klik tombol di kanan untuk tambah pegawai baru.</small>
+                    <b style="color:var(--gold); font-size:13px;">👥 Manajemen Biodata Karyawan</b>
+                    <small style="display:block; color:var(--muted);">Klik <b>📄 Buka / Isi DRH</b> pada kartu pegawai untuk melengkapi biodata, atau tambah pegawai baru di samping.</small>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                    <input id="setDrhPassword" style="width:140px;" placeholder="Password DRH">
-                    <button class="btn btn-sm btn-gold" onclick="saveDrhPassword()">💾 Simpan</button>
                     <button class="btn btn-sm btn-success" onclick="openNewEmployeeDrh()">➕ Tambah Pegawai Baru (DRH)</button>
                     <button class="btn btn-sm btn-info" id="btnApplyOfficialM3" onclick="forceApplyAndPushOfficialRoomData()" title="Timpa data lama dengan data resmi PDF terbaru lalu langsung Push ke Google Sheets (Data Pasien & Foto tetap aman)">⚡ Terapkan &amp; Push Data Resmi</button>
                   </div>
                 </div>
               </div>
               <div id="biodataCardGrid" class="bio-card-grid"></div>
-            </div>
-
-            <!-- SUB 1B: TAB KHUSUS DRH PEGAWAI (NAVIGASI KARU) -->
-            <div id="karu-drh" class="karu-pane" style="display:none;">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-                <div>
-                  <h3 style="margin:0;">📄 Daftar Riwayat Hidup (DRH) Semua Pegawai Ruangan</h3>
-                  <small style="color:var(--muted);">Klik foto kecil untuk melihat biodata singkat, atau klik tombol <b>📄 DRH</b> di setiap nama pegawai (Tamu cukup 1x masukkan password per sesi login).</small>
-                </div>
-                <span id="drhUnlockBadge" class="badge b-warn" style="display:none;">🔒 DRH Terkunci (Klik tombol DRH)</span>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>No</th><th>Foto & Nama Karyawan</th><th>Jabatan</th><th>NIK / NIP</th><th>No. HP</th><th>Status DRH</th><th>Aksi DRH</th></tr>
-                  </thead>
-                  <tbody id="drhListTbody"></tbody>
-                </table>
-              </div>
             </div>
 
             <!-- SUB 2: DISIPLIN & PUNISHMENT (LAPORAN INDISIPLINER TERTULIS) -->
@@ -1399,8 +1397,15 @@
                   <option value="alat">9. Laporan Kerusakan Alat & Fasilitas Ruangan</option>
                 </select>
               </div>
-              <div><label>Bulan (Laporan Bulanan)</label><input type="month" id="reportMonth" onchange="renderReport()"></div>
-              <div><label>Tanggal (Khusus Sensus Harian)</label><input type="date" id="reportDate" onchange="renderReport()"></div>
+              <div>
+                <label>Periode Laporan</label>
+                <select id="reportPeriodMode" onchange="onReportPeriodModeChange()">
+                  <option value="bulanan">📅 Bulanan (1 Bulan Penuh)</option>
+                  <option value="harian">📆 Harian (Per Tanggal)</option>
+                </select>
+              </div>
+              <div id="reportMonthWrap"><label>Pilih Bulan</label><input type="month" id="reportMonth" onchange="renderReport()"></div>
+              <div id="reportDateWrap" style="display:none;"><label>Pilih Tanggal</label><input type="date" id="reportDate" onchange="renderReport()"></div>
               <div id="punishmentSelectWrap" style="display:none; min-width:240px;">
                 <label>Pilih Catatan Indisipliner</label>
                 <select id="reportPunishmentId" onchange="renderReport()"></select>
@@ -1423,7 +1428,7 @@
               <div class="sub-tabs" style="margin:0;">
                 <button class="sub-tab active" onclick="switchSaSub('sdm', this)">🏛️ Rekap SDM per SMF</button>
                 <button class="sub-tab" onclick="switchSaSub('supervisors', this)">🛡️ User Supervisor</button>
-                <button class="btn btn-sm btn-gold" onclick="switchTab('dataruang', document.getElementById('nav-dataruang'))">🏥 Buka Data Ruangan &amp; SDM</button>
+                <button class="btn btn-sm btn-gold" onclick="openSettingsDataRuang()">🏥 Buka Data Ruangan &amp; SDM</button>
               </div>
             </div>
 
@@ -1527,103 +1532,130 @@
         </section>
 
         
-        <!-- ==================== TAB BARU: DATA RUANGAN & SDM (PER-KOLOM SINKRON KARU READY) ==================== -->
-        <section id="tab-dataruang" class="tab-panel">
-          <div class="card" style="border-color:var(--gold);">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-              <div>
-                <h2 style="margin:0;">🏥 Data Ruangan, Pegawai &amp; Akun Login — <span id="userRoomBadge">MANGGIS 3</span></h2>
-                <small style="color:var(--muted);">Satu tempat ringkas untuk konfigurasi ruangan dan akun login. <b>Edit Nama, Jabatan &amp; Biodata hanya dilakukan melalui DRH Pegawai</b> agar data tidak bentrok/duplikat.</small>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <select id="drRoomPicker" onchange="loadDataRuangTab(this.value)" style="width:auto; min-width:190px; border-color:var(--gold); font-weight:700;"></select>
-                <button type="button" class="btn btn-sm btn-gold" onclick="syncCurrentRoomFromSheet()">🔄 Sinkronisasi</button>
-                <button type="button" class="btn btn-sm btn-info" id="btnDrApplyOfficial" onclick="forceApplyAndPushOfficialRoomData()" title="Timpa data lama ruangan ini dengan data resmi terbaru lalu langsung Push ke Google Sheets">⚡ Terapkan &amp; Push Data Resmi</button>
-                <button type="button" class="btn btn-sm btn-info" id="btnDrNewRoom" onclick="resetDataRuangTabForNew()">➕ Ruangan Baru</button>
-                <button type="button" class="btn btn-sm btn-success" id="btnDrCleanDup" onclick="runCleanAllRoomsAndStaff()">🧹 Bersihkan Duplikat</button>
-              </div>
+        <!-- ==================== TAB 8: PENGATURAN TERPADU (DROPDOWN MINIMALIS + DATA RUANGAN & SDM) ==================== -->
+        <section id="tab-settings" class="tab-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0; color:var(--gold); font-size:16px;">⚙️ Pengaturan &amp; Data Ruangan (<span id="setRoomBadge">MANGGIS3</span>)</h2>
+              <small style="color:var(--muted);">Klik judul bagian di bawah ini untuk membuka atau menutup panel agar tampilan tetap ringkas.</small>
             </div>
-
-            <input type="hidden" id="drEditOldCode">
-            <div class="grid-3">
-              <div>
-                <label>Kode Ruangan (Unik, tanpa spasi — misal: ARBEN2)</label>
-                <input id="drCode" placeholder="Contoh: ARBEN2" oninput="syncDrCodeToName()">
-              </div>
-              <div>
-                <label>Nama Ruangan (Otomatis Sinkron dari Kode)</label>
-                <input id="drName" placeholder="Contoh: ARBEN 2" oninput="syncDrNameToCode()">
-              </div>
-              <div>
-                <label>SMF Ruangan</label>
-                <select id="drSmf">
-                  <option value="SMF Internist">SMF Internist</option>
-                  <option value="SMF Bedah">SMF Bedah</option>
-                  <option value="SMF Anak">SMF Anak</option>
-                  <option value="SMF Kebidanan">SMF Kebidanan</option>
-                  <option value="SMF Syaraf">SMF Syaraf</option>
-                  <option value="VIP 2">VIP 2</option>
-                  <option value="VIP 3">VIP 3</option>
-                </select>
-              </div>
-              <div><label>Kelas Perawatan</label><input id="drKelas" value="I, II, III / Titipan"></div>
-              <div><label>Kapasitas TT</label><input type="number" id="drTT" min="1" max="100" value="20" oninput="generateDrBedPreview()"></div>
-              <div>
-                <label>Format Penamaan Bed (Otomatis / Pesanan)</label>
-                <select id="drBedPattern" onchange="generateDrBedPreview()">
-                  <option value="CUSTOM">✏️ Custom (Edit Manual di Bawah)</option>
-                  <option value="ISOLASI_AB">Kamar 1 (ISOLASI), Kamar 2 Bed A/B, ...</option>
-                  <option value="KAMAR_AB">Kamar 1 Bed A, Kamar 1 Bed B, ...</option>
-                  <option value="AB">1A, 1B, 2A, 2B, ...</option>
-                  <option value="VIP">VIP 01, VIP 02, ...</option>
-                  <option value="ANGKA">Bed 1, Bed 2, Bed 3, ...</option>
-                </select>
-              </div>
-              <div><label>Jumlah Bed Isolasi</label><input type="number" id="drIsoCount" min="0" max="20" value="1" oninput="generateDrBedPreview()"></div>
-              <div><label>NIP Kepala Ruangan</label><input id="drKaruNip" placeholder="NIP Karu"></div>
-              <div><label>SIPP Kepala Ruangan</label><input id="drKaruSipp" placeholder="No. SIPP Karu"></div>
-              <div style="grid-column: 1 / -1;">
-                <label>Daftar Penamaan Bed (1 baris = 1 bed — otomatis berubah saat pilih format, atau ketik manual sesuai pesanan)</label>
-                <textarea id="drBedList" style="min-height:84px;" placeholder="Kamar 1 (ISOLASI)&#10;Kamar 2 Bed A&#10;Kamar 2 Bed B"></textarea>
-              </div>
-            </div>
-
-            <div class="drh-sec-bar" style="margin-top:14px;">
-              <h3>👥 Daftar Pegawai &amp; Akun Login (Nama &amp; Jabatan Terkunci — Edit via DRH)</h3>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <input id="drStaffSearch" oninput="filterDrStaffTable()" placeholder="🔍 Cari nama pegawai..." style="width:180px; padding:4px 8px; font-size:12px;">
-                <button type="button" class="btn btn-xs btn-success" onclick="openNewEmployeeDrh()">➕ Tambah Pegawai (via DRH)</button>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table class="drh-dyn-table">
-                <thead>
-                  <tr>
-                    <th style="width:38px;">No</th>
-                    <th>Nama Lengkap &amp; Gelar (Edit di DRH)</th>
-                    <th style="width:185px;">Jabatan (Edit di DRH)</th>
-                    <th style="width:125px;">Password Login</th>
-                    <th style="width:140px;">Hak Akses / Level</th>
-                    <th style="width:115px;">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="drStaffTbody"></tbody>
-              </table>
-            </div>
-
-            <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <button class="btn btn-gold" onclick="saveDataRuangTab()">💾 Simpan Data Ruangan &amp; Akun Login</button>
-              <small style="color:var(--muted);">Otomatis tersimpan ke Google Sheets (tab <b>DATA KARYAWAN</b>) tanpa duplikat.</small>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-xs" onclick="toggleAllSettingsDropdowns(true)">▾ Buka Semua</button>
+              <button type="button" class="btn btn-xs" onclick="toggleAllSettingsDropdowns(false)">▴ Tutup Semua</button>
             </div>
           </div>
-        </section>
 
-        <!-- ==================== TAB 8: PENGATURAN (AKUN USERNAME TERPISAH DARI BIODATA) ==================== -->
-        <section id="tab-settings" class="tab-panel">
-          <div class="grid-2">
-            <div class="card">
-              <h2>Identitas Ruangan & Pejabat (<span id="setRoomBadge">MANGGIS3</span>)</h2>
-              <div class="grid-2">
+          <!-- DROPDOWN 1: DATA RUANGAN, PEGAWAI & AKUN LOGIN -->
+          <div class="card" style="border-color:var(--gold); padding:12px 16px;">
+            <div onclick="toggleSettingsDrop('dataruang')" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+              <div>
+                <h2 style="margin:0;">🏥 Data Ruangan, Pegawai &amp; Akun Login — <span id="userRoomBadge">MANGGIS 3</span></h2>
+                <small style="color:var(--muted);">Konfigurasi ruangan, Kepala Ruangan, penamaan bed, serta akun login pegawai.</small>
+              </div>
+              <span id="setDropArrow-dataruang" class="badge b-gold" style="font-size:12px; padding:4px 9px;">▾ Buka</span>
+            </div>
+
+            <div id="setDropBody-dataruang" style="display:none; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                <small style="color:var(--muted);"><b>Edit Nama, Jabatan &amp; Biodata hanya dilakukan melalui DRH Pegawai</b> agar data tidak bentrok/duplikat.</small>
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <select id="drRoomPicker" onchange="loadDataRuangTab(this.value)" style="width:auto; min-width:190px; border-color:var(--gold); font-weight:700;"></select>
+                  <button type="button" class="btn btn-sm btn-gold" onclick="syncCurrentRoomFromSheet()">🔄 Sinkronisasi</button>
+                  <button type="button" class="btn btn-sm btn-info" id="btnDrApplyOfficial" onclick="forceApplyAndPushOfficialRoomData()" title="Timpa data lama ruangan ini dengan data resmi terbaru lalu langsung Push ke Google Sheets">⚡ Terapkan &amp; Push Data Resmi</button>
+                  <button type="button" class="btn btn-sm btn-info" id="btnDrNewRoom" onclick="resetDataRuangTabForNew()">➕ Ruangan Baru</button>
+                  <button type="button" class="btn btn-sm btn-success" id="btnDrCleanDup" onclick="runCleanAllRoomsAndStaff()">🧹 Bersihkan Duplikat</button>
+                </div>
+              </div>
+
+              <input type="hidden" id="drEditOldCode">
+              <div class="grid-3">
+                <div>
+                  <label>Kode Ruangan (Unik, tanpa spasi — misal: ARBEN2)</label>
+                  <input id="drCode" placeholder="Contoh: ARBEN2" oninput="syncDrCodeToName()">
+                </div>
+                <div>
+                  <label>Nama Ruangan (Otomatis Sinkron dari Kode)</label>
+                  <input id="drName" placeholder="Contoh: ARBEN 2" oninput="syncDrNameToCode()">
+                </div>
+                <div>
+                  <label>Kepala Ruangan (Karu)</label>
+                  <input id="drKaruName" placeholder="Nama Kepala Ruangan" style="border-color:rgba(212,175,55,0.5); color:var(--gold); font-weight:600;">
+                </div>
+                <div>
+                  <label>SMF Ruangan</label>
+                  <select id="drSmf">
+                    <option value="SMF Internist">SMF Internist</option>
+                    <option value="SMF Bedah">SMF Bedah</option>
+                    <option value="SMF Anak">SMF Anak</option>
+                    <option value="SMF Kebidanan">SMF Kebidanan</option>
+                    <option value="SMF Syaraf">SMF Syaraf</option>
+                    <option value="VIP 2">VIP 2</option>
+                    <option value="VIP 3">VIP 3</option>
+                  </select>
+                </div>
+                <div><label>Kelas Perawatan</label><input id="drKelas" value="I, II, III / Titipan"></div>
+                <div><label>Kapasitas TT</label><input type="number" id="drTT" min="1" max="100" value="20" oninput="generateDrBedPreview()"></div>
+                <div>
+                  <label>Format Penamaan Bed (Otomatis / Pesanan)</label>
+                  <select id="drBedPattern" onchange="generateDrBedPreview()">
+                    <option value="CUSTOM">✏️ Custom (Edit Manual di Bawah)</option>
+                    <option value="ISOLASI_AB">Kamar 1 (ISOLASI), Kamar 2 Bed A/B, ...</option>
+                    <option value="KAMAR_AB">Kamar 1 Bed A, Kamar 1 Bed B, ...</option>
+                    <option value="AB">1A, 1B, 2A, 2B, ...</option>
+                    <option value="VIP">VIP 01, VIP 02, ...</option>
+                    <option value="ANGKA">Bed 1, Bed 2, Bed 3, ...</option>
+                  </select>
+                </div>
+                <div><label>Jumlah Bed Isolasi</label><input type="number" id="drIsoCount" min="0" max="20" value="1" oninput="generateDrBedPreview()"></div>
+                <div><label>NIP Kepala Ruangan</label><input id="drKaruNip" placeholder="NIP Karu"></div>
+                <div><label>SIPP Kepala Ruangan</label><input id="drKaruSipp" placeholder="No. SIPP Karu"></div>
+                <div style="grid-column: 1 / -1;">
+                  <label>Daftar Penamaan Bed (1 baris = 1 bed — otomatis berubah saat pilih format, atau ketik manual sesuai pesanan)</label>
+                  <textarea id="drBedList" style="min-height:84px;" placeholder="Kamar 1 (ISOLASI)&#10;Kamar 2 Bed A&#10;Kamar 2 Bed B"></textarea>
+                </div>
+              </div>
+
+              <div class="drh-sec-bar" style="margin-top:14px;">
+                <h3>👥 Daftar Pegawai &amp; Akun Login (Nama &amp; Jabatan Terkunci — Edit via DRH)</h3>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <input id="drStaffSearch" oninput="filterDrStaffTable()" placeholder="🔍 Cari nama pegawai..." style="width:180px; padding:4px 8px; font-size:12px;">
+                  <button type="button" class="btn btn-xs btn-success" onclick="openNewEmployeeDrh()">➕ Tambah Pegawai (via DRH)</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="drh-dyn-table">
+                  <thead>
+                    <tr>
+                      <th style="width:38px;">No</th>
+                      <th>Nama Lengkap &amp; Gelar (Edit di DRH)</th>
+                      <th style="width:185px;">Jabatan (Edit di DRH)</th>
+                      <th style="width:125px;">Password Login</th>
+                      <th style="width:140px;">Hak Akses / Level</th>
+                      <th style="width:115px;">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="drStaffTbody"></tbody>
+                </table>
+              </div>
+
+              <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button class="btn btn-gold" onclick="saveDataRuangTab()">💾 Simpan Data Ruangan &amp; Akun Login</button>
+                <small style="color:var(--muted);">Otomatis tersimpan ke Google Sheets (tab <b>DATA KARYAWAN</b>) tanpa duplikat.</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- DROPDOWN 2: IDENTITAS RUANGAN & PEJABAT -->
+          <div class="card" style="padding:12px 16px;">
+            <div onclick="toggleSettingsDrop('identitas')" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+              <div>
+                <h2 style="margin:0;">🏷️ Identitas Ruangan, Pejabat &amp; Rencana Diklat</h2>
+                <small style="color:var(--muted);">Nama RS, kota TTD, jumlah TT, pasien awal bulan, Kepala Ruangan, NIP/SIPP, dan diklat.</small>
+              </div>
+              <span id="setDropArrow-identitas" class="badge b-info" style="font-size:12px; padding:4px 9px;">▾ Buka</span>
+            </div>
+            <div id="setDropBody-identitas" style="display:none; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
+              <div class="grid-3">
                 <div><label>Nama Rumah Sakit</label><input id="setRS"></div>
                 <div><label>Nama Ruangan</label><input id="setRuangan"></div>
                 <div><label>SMF Ruangan</label><input id="setCluster" list="dlCluster" placeholder="SMF Internist"></div>
@@ -1641,11 +1673,20 @@
               </div>
               <div style="margin-top:12px;"><button class="btn btn-gold" onclick="saveSettings()">💾 Simpan Pengaturan Ruangan</button></div>
             </div>
+          </div>
 
-            <div class="card">
-              <h2>Master Data Dropdown (Otomatis Bertambah dari Input)</h2>
+          <!-- DROPDOWN 3: MASTER DATA DROPDOWN -->
+          <div class="card" style="padding:12px 16px;">
+            <div onclick="toggleSettingsDrop('master')" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+              <div>
+                <h2 style="margin:0;">📋 Master Data Dropdown (Kelas, Penjamin, Diagnosa &amp; DPJP)</h2>
+                <small style="color:var(--muted);">Daftar pilihan cepat di form input pasien (otomatis bertambah dari input).</small>
+              </div>
+              <span id="setDropArrow-master" class="badge b-info" style="font-size:12px; padding:4px 9px;">▾ Buka</span>
+            </div>
+            <div id="setDropBody-master" style="display:none; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
               <div class="grid-2">
-                <div><label>Master Kelas (termasuk 3 & Titipan)</label><textarea id="setMasterKelas" style="min-height:95px;"></textarea></div>
+                <div><label>Master Kelas (termasuk 3 &amp; Titipan)</label><textarea id="setMasterKelas" style="min-height:95px;"></textarea></div>
                 <div><label>Master Pembayaran / Penjamin</label><textarea id="setMasterBayar" style="min-height:95px;"></textarea></div>
               </div>
               <div style="margin-top:10px;"><label>Master Diagnosa</label><textarea id="setMasterDx" style="min-height:105px;"></textarea></div>
@@ -1654,14 +1695,21 @@
             </div>
           </div>
 
-          <div class="grid-2">
-            <div class="card">
-              <h2>Auto-Sync Google Sheets</h2>
+          <!-- DROPDOWN 4: AUTO-SYNC GOOGLE SHEETS -->
+          <div class="card" style="padding:12px 16px;">
+            <div onclick="toggleSettingsDrop('sync')" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+              <div>
+                <h2 style="margin:0;">☁️ Auto-Sync Google Sheets</h2>
+                <small style="color:var(--muted);">Pengaturan URL Web App Google Apps Script serta Push / Pull manual.</small>
+              </div>
+              <span id="setDropArrow-sync" class="badge b-info" style="font-size:12px; padding:4px 9px;">▾ Buka</span>
+            </div>
+            <div id="setDropBody-sync" style="display:none; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
               <label>Google Apps Script Web App URL</label>
               <input id="setSheetsUrl" placeholder="https://script.google.com/macros/s/...../exec">
               <div class="check-row" style="margin-top:10px;">
                 <input type="checkbox" id="setAutoSync" checked onchange="saveSettings()">
-                <label for="setAutoSync">Aktifkan Auto-Push & Auto-Pull Otomatis</label>
+                <label for="setAutoSync">Aktifkan Auto-Push &amp; Auto-Pull Otomatis</label>
               </div>
               <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
                 <button class="btn btn-gold" onclick="saveSettings()">💾 Simpan URL</button>
@@ -1670,14 +1718,36 @@
               </div>
               <div id="sheetsStatus" class="status-box">Status: Siap.</div>
             </div>
+          </div>
 
-            <div class="card" id="superadminPanel" style="display:none; border-color:var(--gold);">
-              <h2>👑 Kontrol Superadmin: Batasan Akses Admin</h2>
-              <div class="check-row"><input type="checkbox" id="permAdminBed"><label for="permAdminBed">Izinkan Admin Edit & Pindah Bed Pasien</label></div>
-              <div class="check-row"><input type="checkbox" id="permAdminDelete"><label for="permAdminDelete">Izinkan Admin Hapus Data Sensus / Alat / Mutu</label></div>
-              <div class="check-row"><input type="checkbox" id="permAdminSettings"><label for="permAdminSettings">Izinkan Admin Mengubah Pengaturan & Akun</label></div>
-              <div class="check-row"><input type="checkbox" id="permAdminPrint"><label for="permAdminPrint">Izinkan Admin Cetak / Ekspor Laporan</label></div>
-              <button class="btn btn-gold" style="margin-top:10px;" onclick="saveRbacSettings()">🔐 Simpan Batasan Admin</button>
+          <!-- DROPDOWN 5: KONTROL SUPERADMIN (BATASAN ADMIN + PASSWORD DRH TAMU) -->
+          <div class="card" id="superadminPanel" style="display:none; border-color:var(--gold); padding:12px 16px;">
+            <div onclick="toggleSettingsDrop('superadmin')" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+              <div>
+                <h2 style="margin:0;">👑 Kontrol Superadmin: Batasan Admin &amp; Password DRH Tamu</h2>
+                <small style="color:var(--muted);">Kewenangan eksklusif Superadmin untuk mengatur hak akses Admin dan Password DRH Tamu.</small>
+              </div>
+              <span id="setDropArrow-superadmin" class="badge b-gold" style="font-size:12px; padding:4px 9px;">▾ Buka</span>
+            </div>
+            <div id="setDropBody-superadmin" style="display:none; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
+              <div class="grid-2">
+                <div>
+                  <h3 style="margin-top:0;">🛡️ Batasan Akses Admin / Karu</h3>
+                  <div class="check-row"><input type="checkbox" id="permAdminBed"><label for="permAdminBed">Izinkan Admin Edit &amp; Pindah Bed Pasien</label></div>
+                  <div class="check-row"><input type="checkbox" id="permAdminDelete"><label for="permAdminDelete">Izinkan Admin Hapus Data Sensus / Alat / Mutu</label></div>
+                  <div class="check-row"><input type="checkbox" id="permAdminSettings"><label for="permAdminSettings">Izinkan Admin Mengubah Pengaturan &amp; Akun</label></div>
+                  <div class="check-row"><input type="checkbox" id="permAdminPrint"><label for="permAdminPrint">Izinkan Admin Cetak / Ekspor Laporan</label></div>
+                  <button class="btn btn-gold" style="margin-top:10px;" onclick="saveRbacSettings()">🔐 Simpan Batasan Admin</button>
+                </div>
+                <div style="background:#0d1017; border:1px solid var(--border); border-radius:8px; padding:12px;">
+                  <h3 style="margin-top:0;">🔐 Password Akses DRH untuk Tamu (Kewenangan Superadmin)</h3>
+                  <p style="font-size:12px; color:var(--muted); margin-top:0;">Password ini digunakan oleh Mode Tamu untuk membuka Daftar Riwayat Hidup (DRH) pegawai di ruangan ini.</p>
+                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <input id="setDrhPassword" placeholder="Masukkan password DRH..." style="flex:1; min-width:160px;">
+                    <button class="btn btn-gold" onclick="saveDrhPassword()">💾 Simpan Password DRH</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1685,10 +1755,10 @@
         <!-- ==================== TAB 9: KHUSUS SUPERVISOR (KIRI: RINGKASAN TT & SORTIR | KANAN: PETA BED & PASIEN) ==================== -->
         <section id="tab-supervisor" class="tab-panel">
           <div class="sup-split">
-            <!-- KOLOM KIRI: RINGKASAN TT TERSEDIA & SORTIR RUANGAN (RINGKAS) -->
+            <!-- KOLOM KIRI: TOTAL TEMPAT TIDUR RSU & SORTIR RUANGAN -->
             <div class="sup-summary-panel">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-                <h2 style="margin:0; color:#7dd3fc; font-size:14.5px;">🏥 RINGKASAN TT RSU</h2>
+                <h2 style="margin:0; color:#7dd3fc; font-size:14px;">🏥 TOTAL TEMPAT TIDUR RSU</h2>
                 <span id="supActiveRoomsBadge" class="badge b-ok">0 Ruang</span>
               </div>
 
@@ -1699,9 +1769,9 @@
                   <label style="font-size:11px; color:var(--muted);">Sortir Ruangan</label>
                   <select id="supSortBy" onchange="renderSupervisorDashboard()" style="padding:5px 7px; font-size:12px;">
                     <option value="name">Nama Ruangan (A-Z)</option>
-                    <option value="kosong_desc">TT Kosong Terbanyak</option>
-                    <option value="terisi_desc">TT Terisi Terbanyak</option>
-                    <option value="tt_desc">Kapasitas TT Terbanyak</option>
+                    <option value="kosong_desc">Tempat Tidur Kosong Terbanyak</option>
+                    <option value="terisi_desc">Tempat Tidur Terisi Terbanyak</option>
+                    <option value="tt_desc">Kapasitas Tempat Tidur Terbanyak</option>
                   </select>
                 </div>
                 <div>
@@ -1726,12 +1796,9 @@
                     </select>
                   </div>
                 </div>
-                <div class="form-group" style="margin-bottom:6px;">
+                <div class="form-group" style="margin-bottom:8px;">
                   <label style="font-size:11px;">Supervisor Bertugas</label>
                   <select id="supPicName" onchange="renderSupervisorDashboard()" style="padding:5px 7px; font-size:12px;"></select>
-                </div>
-                <div class="form-group" style="margin-bottom:8px;">
-                  <input id="supNote" placeholder="Catatan jaga (opsional)..." oninput="renderSupervisorDashboard()" style="padding:5px 7px; font-size:12px;">
                 </div>
                 <div style="display:flex; gap:6px;">
                   <button class="btn btn-xs btn-copy-bright" style="flex:1; justify-content:center; padding:7px;" onclick="copySupervisorReport()">📋 Copy</button>
@@ -1745,11 +1812,10 @@
               <div class="card" style="border-color:var(--gold);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
                   <div>
-                    <h2 style="margin:0;">🛏️ Peta Bed & Pasien — <span id="supSelectedRoomTitle">Ruang Manggis 3</span></h2>
-                    <small id="supSelectedRoomMeta" style="color:var(--muted);">Klik ruangan di sebelah kiri atau pilih di dropdown.</small>
+                    <h2 style="margin:0;">🛏️ Peta Bed &amp; Pasien — <span id="supSelectedRoomTitle">Ruang Manggis 3</span></h2>
+                    <small id="supSelectedRoomMeta" style="color:var(--muted);">Klik ruangan di panel sebelah kiri untuk memantau peta bed &amp; pasien.</small>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                    <select id="supFilterRoom" onchange="renderSupervisorDashboard()" style="width:auto; min-width:190px; font-weight:700; border-color:var(--gold);"></select>
                     <button class="btn btn-sm btn-info" onclick="syncAllRoomsForSupervisor()">⬇️ Pull Server</button>
                     <button class="btn btn-sm btn-success" onclick="exportSupervisorAllRoomsJSON()">💾 JSON</button>
                     <label class="btn btn-sm" style="margin:0; cursor:pointer;">📂 Tarik JSON<input type="file" accept=".json" style="display:none" onchange="importJSON(event)"></label>
@@ -1784,12 +1850,28 @@
                     </div>
                   </div>
                   <div style="grid-column: 1 / -1;">
-                    <label>Gangguan / Kendala di Ruangan</label>
-                    <textarea id="supInspKendala" style="min-height:60px;" placeholder="Uraikan gangguan / kendala yang ditemukan saat inspeksi di ruangan ini..."></textarea>
+                    <label>Gangguan / Kendala di Ruangan (Pilih Template Cepat atau Tulis Sendiri)</label>
+                    <select id="supInspKendalaTpl" onchange="onSupInspKendalaTplChange()" style="margin-bottom:6px; border-color:#38bdf8;">
+                      <option value="">-- Pilih Template Gangguan / Kendala --</option>
+                      <option value="Aman / Tidak ada gangguan atau kendala di ruangan">1. Aman / Tidak ada gangguan atau kendala di ruangan</option>
+                      <option value="Kerusakan fasilitas / sarana prasarana ruangan (AC, air, listrik, bed pasien)">2. Kerusakan fasilitas / sarana prasarana ruangan (AC, air, listrik, bed pasien)</option>
+                      <option value="Keterbatasan SDM / beban kerja tinggi / membutuhkan bantuan tenaga jaga shift">3. Keterbatasan SDM / beban kerja tinggi / membutuhkan bantuan tenaga jaga shift</option>
+                      <option value="Kendala pelayanan pasien / alur masuk-keluar / administrasi BPJS &amp; SPR">4. Kendala pelayanan pasien / alur masuk-keluar / administrasi BPJS &amp; SPR</option>
+                      <option value="__MANUAL__">✏️ Tulis Sendiri (Ketik Manual di Bawah)</option>
+                    </select>
+                    <textarea id="supInspKendala" style="min-height:60px;" placeholder="Pilih template di atas atau ketik manual gangguan / kendala di ruangan..."></textarea>
                   </div>
                   <div style="grid-column: 1 / -1;">
-                    <label>Tindak Lanjut / Hasil Output</label>
-                    <input id="supInspTindakLanjut" placeholder="Jelaskan solusi yang dilakukan atau langkah koordinasi lanjutan...">
+                    <label>Tindak Lanjut / Hasil Output (Pilih Template Cepat atau Tulis Sendiri)</label>
+                    <select id="supInspTindakLanjutTpl" onchange="onSupInspTindakLanjutTplChange()" style="margin-bottom:6px; border-color:#38bdf8;">
+                      <option value="">-- Pilih Template Tindak Lanjut --</option>
+                      <option value="Situasi ruangan kondusif, monitoring rutin tetap dilanjutkan">1. Situasi ruangan kondusif, monitoring rutin tetap dilanjutkan</option>
+                      <option value="Sudah dikoordinasikan dengan IPSRS / Teknisi untuk perbaikan segera">2. Sudah dikoordinasikan dengan IPSRS / Teknisi untuk perbaikan segera</option>
+                      <option value="Dilakukan pengaturan ulang alokasi tenaga &amp; koordinasi dengan Karu / Bidkep">3. Dilakukan pengaturan ulang alokasi tenaga &amp; koordinasi dengan Karu / Bidkep</option>
+                      <option value="Dilakukan edukasi keluarga pasien &amp; koordinasi dengan Admisi / Case Manager / DPJP">4. Dilakukan edukasi keluarga pasien &amp; koordinasi dengan Admisi / Case Manager / DPJP</option>
+                      <option value="__MANUAL__">✏️ Tulis Sendiri (Ketik Manual di Bawah)</option>
+                    </select>
+                    <input id="supInspTindakLanjut" placeholder="Pilih template di atas atau ketik manual tindak lanjut / hasil output...">
                   </div>
                 </div>
                 <div style="margin-top:10px; display:flex; gap:8px;">
@@ -1815,38 +1897,52 @@
 
 <!-- MODAL EDIT & PINDAH BED -->
 <div id="bedModal" class="modal-backdrop">
-  <div class="modal-box">
+  <div class="modal-box modal-lg">
     <div class="modal-head">
       <h3 id="bedModalTitle">Edit / Pindah Bed Pasien</h3>
       <button class="btn btn-sm btn-danger" onclick="closeBedModal()">✕</button>
     </div>
     <input type="hidden" id="bmId">
-    <div class="grid-2">
-      <div><label>Pindah ke Kamar / Bed</label><select id="bmBed"></select></div>
-      <div><label>Kelas</label><select id="bmKls"></select></div>
-      <div><label>Nama Pasien</label><input id="bmNama"></div>
-      <div><label>No. RM</label><input id="bmRM"></div>
-      <div><label>Umur (th)</label><input type="number" id="bmUmur"></div>
-      <div><label>Pembayaran</label><select id="bmBayar"></select></div>
-      <div style="grid-column: span 2;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <label style="margin:0;">Diagnosa (1 s/d 4)</label>
-          <select id="bmDxJoin" style="width:auto; padding:3px 7px; font-size:11.5px;">
-            <option value=" cc ">cc</option>
-            <option value=" dan ">dan</option>
-            <option value=" + ">+</option>
-            <option value=" / ">/</option>
-          </select>
+    <div class="grid-3">
+      <div><label>Tanggal Masuk</label><input type="date" id="bmTgl"></div>
+      <div><label>Jam Masuk</label><input type="time" id="bmJam"></div>
+      <div><label>Shift</label><select id="bmShift"><option value="P">P (Pagi)</option><option value="S">S (Sore)</option><option value="M">M (Malam)</option></select></div>
+      <div><label>Kelas (Termasuk Kls 3 / Titipan)</label><select id="bmKls"></select></div>
+      <div><label>Kamar / Bed (Pindah Bed)</label><select id="bmBed"></select></div>
+      <div><label>No. RM</label><input id="bmRM" placeholder="No. RM"></div>
+      <div><label>Nama Pasien</label><input id="bmNama" placeholder="Nama lengkap pasien"></div>
+      <div><label>Umur (Tahun — ≥60 otomatis Risiko Jatuh)</label><input type="number" id="bmUmur" min="0" max="120"></div>
+      <div><label>Jenis Kelamin</label><select id="bmJK"><option value="L">L (Laki-laki)</option><option value="P">P (Perempuan)</option></select></div>
+      <div><label>Pembayaran / Penjamin</label><select id="bmBayar"></select></div>
+      <div><label>Asal Masuk</label><select id="bmAsal"><option value="IGD">IGD</option><option value="POLI">POLI</option><option value="PINDAH">PINDAH (Dari Ruang Lain)</option></select></div>
+      <div><label>Dari Ruang (jika Pindah)</label><input id="bmDari" list="dlRuang" placeholder="Kosongkan jika bukan pindahan"></div>
+      <div style="grid-column: 1 / -1; background:#0d1017; border:1px solid var(--border); border-radius:8px; padding:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <label style="margin:0; color:var(--gold);">Diagnosa Pasien (Bisa diisi 1 s/d 4 Diagnosa)</label>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <small style="color:var(--muted);">Penghubung:</small>
+            <select id="bmDxJoin" style="width:auto; padding:4px 8px; font-size:12px;">
+              <option value=" cc ">cc</option>
+              <option value=" dan ">dan</option>
+              <option value=" + ">+</option>
+              <option value=" / ">/</option>
+            </select>
+          </div>
         </div>
-        <div class="grid-2" style="gap:6px;">
-          <input id="bmDx1" list="dlDx" placeholder="Diagnosa 1">
-          <input id="bmDx2" list="dlDx" placeholder="Diagnosa 2">
-          <input id="bmDx3" list="dlDx" placeholder="Diagnosa 3">
-          <input id="bmDx4" list="dlDx" placeholder="Diagnosa 4">
+        <div class="grid-2" style="gap:8px;">
+          <input id="bmDx1" list="dlDx" placeholder="Diagnosa 1 (Utama)">
+          <input id="bmDx2" list="dlDx" placeholder="Diagnosa 2 (Opsional)">
+          <input id="bmDx3" list="dlDx" placeholder="Diagnosa 3 (Opsional)">
+          <input id="bmDx4" list="dlDx" placeholder="Diagnosa 4 (Opsional)">
         </div>
       </div>
-      <div style="grid-column: span 2;"><label>Risiko Jatuh</label>
-        <select id="bmRJ"><option value="YA">YA (Berisiko Jatuh)</option><option value="TIDAK">TIDAK</option></select>
+      <div><label>DPJP (Pilih atau ketik baru)</label><input id="bmDpjp" list="dlDpjp" placeholder="Pilih dari daftar / ketik baru"></div>
+      <div><label>Kriteria Risiko Jatuh</label>
+        <select id="bmRJ">
+          <option value="AUTO">AUTO (Otomatis jika Umur ≥ 60 th)</option>
+          <option value="YA">YA (Berisiko Jatuh)</option>
+          <option value="TIDAK">TIDAK</option>
+        </select>
       </div>
       <div><label>Jaminan BPJS (Status)</label>
         <select id="bmBpjsStatus"><option value="SUDAH">🟢 Sudah Ada</option><option value="PROSES">🔴 On Proses / Belum Ada</option></select>
@@ -1860,9 +1956,9 @@
           <option value="HEROPNAME">🔄 Heropname (Rawat Ulang)</option>
         </select>
       </div>
-      <div id="bmHeropnameWrap" style="display:none; grid-column: span 2;">
+      <div id="bmHeropnameWrap" style="display:none; grid-column: 1 / -1; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.45); border-radius:8px; padding:10px;">
         <div class="grid-2" style="gap:8px;">
-          <div><label>Tgl Terakhir Dirawat</label><input type="date" id="bmLastCareDate"></div>
+          <div><label>Tanggal Terakhir Dirawat</label><input type="date" id="bmLastCareDate"></div>
           <div><label>Diagnosa Terakhir Dirawat</label><input id="bmLastCareDx" list="dlDx" placeholder="Diagnosa rawat sebelumnya"></div>
         </div>
       </div>
@@ -1870,6 +1966,34 @@
     <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
       <button class="btn" onclick="closeBedModal()">Batal</button>
       <button class="btn btn-gold" onclick="saveBedModal()">💾 Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDIT KERUSAKAN ALAT -->
+<div id="alatModal" class="modal-backdrop">
+  <div class="modal-box modal-lg">
+    <div class="modal-head">
+      <h3>✏️ Edit Laporan Kerusakan Alat &amp; Fasilitas</h3>
+      <button class="btn btn-sm btn-danger" onclick="closeAlatModal()">✕</button>
+    </div>
+    <input type="hidden" id="eaId">
+    <div class="grid-3">
+      <div><label>Tanggal</label><input type="date" id="eaTgl"></div>
+      <div><label>Shift</label><select id="eaShift"><option value="P">P (Pagi)</option><option value="S">S (Sore)</option><option value="M">M (Malam)</option></select></div>
+      <div><label>Jenis</label><select id="eaJenis"><option value="MEDIS">MEDIS</option><option value="NON-MEDIS">NON-MEDIS</option><option value="FASILITAS">FASILITAS</option></select></div>
+      <div><label>Nama Alat / Fasilitas</label><input id="eaNama" placeholder="Nama alat / fasilitas"></div>
+      <div><label>Lokasi / Kamar / Bed</label><input id="eaBed" placeholder="Contoh: Kamar 2 Bed A"></div>
+      <div><label>Urgensi</label><select id="eaUrgensi"><option value="TINGGI">TINGGI</option><option value="SEDANG">SEDANG</option><option value="RENDAH">RENDAH</option></select></div>
+      <div style="grid-column: span 2;"><label>Gejala / Permasalahan</label><input id="eaGejala" placeholder="Keluhan kerusakan"></div>
+      <div><label>Status</label><select id="eaStatus"><option value="BELUM">BELUM</option><option value="PROSES">PROSES</option><option value="SELESAI">SELESAI</option></select></div>
+      <div><label>Penyebab</label><input id="eaPenyebab" placeholder="Dugaan penyebab"></div>
+      <div><label>Tujuan</label><input id="eaTujuan" placeholder="Contoh: IPSRS"></div>
+      <div><label>RTL / Tindak Lanjut</label><input id="eaRtl" placeholder="Rencana tindak lanjut"></div>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+      <button class="btn" onclick="closeAlatModal()">Batal</button>
+      <button class="btn btn-gold" onclick="saveAlatModal()">💾 Simpan Perubahan Alat</button>
     </div>
   </div>
 </div>
@@ -2243,19 +2367,15 @@
       <h3 style="color:#7dd3fc;">🛡️ Login Supervisor Jaga</h3>
       <button class="btn btn-sm btn-danger" onclick="closeSupervisorLoginModal()">✕</button>
     </div>
-    <p style="font-size:12.5px; color:var(--muted); margin-top:0;">Akses khusus Supervisor untuk memantau peta bed, kapasitas, TT kosong, dan nama pasien di seluruh ruangan beserta Laporan Jaga.</p>
+    <p style="font-size:12.5px; color:var(--muted); margin-top:0;">Akses khusus Supervisor untuk memantau peta bed, kapasitas, tempat tidur kosong, dan nama pasien di seluruh ruangan beserta Laporan Jaga.</p>
     <div class="form-group">
-      <label>Pilih Nama Supervisor Terdaftar</label>
+      <label>Username / Nama Supervisor</label>
       <select id="supLoginName"></select>
       <small style="color:var(--muted); font-size:11px; display:block; margin-top:4px;">Penambahan nama Supervisor dilakukan oleh Superadmin.</small>
     </div>
     <div class="form-group">
-      <label>Pilih Ruangan Awal yang Akan Disupervisi</label>
-      <select id="supLoginRoom"></select>
-    </div>
-    <div class="form-group">
-      <label>Password Supervisor</label>
-      <input type="password" id="supLoginPass" placeholder="Default: 7777 atau password akun supervisor" onkeydown="if(event.key==='Enter') doSupervisorLogin()">
+      <label>Password</label>
+      <input type="password" id="supLoginPass" autocomplete="new-password" placeholder="Masukkan password..." onkeydown="if(event.key==='Enter') doSupervisorLogin()">
     </div>
     <div id="supLoginErr" style="color:#f87171; font-size:12px; margin-bottom:8px; display:none;"></div>
     <div style="display:flex; gap:8px; justify-content:flex-end;">
@@ -3270,6 +3390,7 @@ function splitDiagnoses(dxStr) {
 
 function renderGuestTeamSummary() {
   if (currentRole !== 'tamu') return;
+  renderGuestRoomManager();
   const rooms = getKnownRooms();
   document.getElementById('guestRoomSwitcher').innerHTML = rooms.map(rid => {
     const cfg = getRoomSettingsCached(rid);
@@ -3356,10 +3477,12 @@ function applyRoleUI() {
   };
   document.getElementById('rolePill').textContent = labels[currentRole] || currentRole.toUpperCase();
 
-  // Navigasi tunggal khusus Supervisor
-  ['nav-input','nav-bedboard','nav-penyakit','nav-alat','nav-laporan'].forEach(id => {
+  // Navigasi khusus Supervisor & Mode Tamu (Tamu tidak melihat Input Data)
+  ['nav-bedboard','nav-penyakit','nav-alat','nav-laporan'].forEach(id => {
     const el = document.getElementById(id); if (el) el.style.display = isSup ? 'none' : 'flex';
   });
+  const navInpEl = document.getElementById('nav-input');
+  if (navInpEl) navInpEl.style.display = (isSup || isTamu) ? 'none' : 'flex';
   document.getElementById('nav-karu').style.display = (!isSup && canKaruView()) ? 'flex' : 'none';
   const navDr = document.getElementById('nav-dataruang'); if (navDr) navDr.style.display = (!isSup && canSettings()) ? 'flex' : 'none';
     document.getElementById('nav-settings').style.display = (!isSup && canSettings()) ? 'flex' : 'none';
@@ -3377,6 +3500,8 @@ function applyRoleUI() {
   document.getElementById('nav-supervisor').style.display = isSup ? 'flex' : 'none';
 
   document.getElementById('guestSupervisiPanel').style.display = isTamu ? 'block' : 'none';
+  const kMain = document.getElementById('karuMainCard'); if (kMain) kMain.style.display = isTamu ? 'none' : 'block';
+  const gBedMgr = document.getElementById('guestBedRoomManager'); if (gBedMgr) gBedMgr.style.display = isTamu ? 'block' : 'none';
   document.getElementById('inputAreaWrap').style.display = canInput() ? 'block' : 'none';
 
   document.getElementById('btnPullTop').style.display = isTamu ? 'none' : 'inline-flex';
@@ -3386,6 +3511,8 @@ function applyRoleUI() {
   document.getElementById('btnJsonTop').style.display = isTamu ? 'none' : 'inline-flex';
   document.getElementById('btnRestoreTop').style.display = (canSettings() || isSup) ? 'inline-flex' : 'none';
   document.getElementById('btnCsvSensus').style.display = (isTamu || isSup) ? 'none' : 'inline-flex';
+  const logSensusEl = document.getElementById('logSensusCard');
+  if (logSensusEl) logSensusEl.style.display = (currentRole === 'user' || currentRole === 'admin') ? 'none' : 'block';
   document.getElementById('printReportWrap').style.display = canPrint() ? 'block' : 'none';
   const btnPS = document.getElementById('btnPrintShift'); if (btnPS) btnPS.style.display = canPrint() ? 'inline-flex' : 'none';
 
@@ -3425,6 +3552,9 @@ function applyRoleUI() {
 
   if (isSup) {
     switchTab('supervisor', document.getElementById('nav-supervisor'));
+  } else if (isTamu) {
+    const inpActive = document.getElementById('tab-input').classList.contains('active');
+    if (inpActive) switchTab('bedboard', document.getElementById('nav-bedboard'));
   }
 }
 
@@ -4106,9 +4236,17 @@ function _exec_submitFormAlat() {
 function openBedModal(patientId, mode) {
   if (!canEditBed()) return;
   const p = db.sensus.find(x => x.id === patientId); if (!p) return;
-  document.getElementById('bedModalTitle').textContent = mode === 'move' ? `🔄 Pindah Bed: ${p.nama}` : `✏️ Edit Pasien: ${p.nama}`;
-  document.getElementById('bmId').value = p.id; document.getElementById('bmNama').value = p.nama; document.getElementById('bmRM').value = p.rm;
+  document.getElementById('bedModalTitle').textContent = mode === 'move' ? `🔄 Pindah Bed: ${p.nama}` : `✏️ Edit Data Lengkap Pasien: ${p.nama}`;
+  document.getElementById('bmId').value = p.id;
+  if (document.getElementById('bmTgl')) document.getElementById('bmTgl').value = p.tgl || todayStr();
+  if (document.getElementById('bmJam')) document.getElementById('bmJam').value = p.jam || nowTimeStr();
+  if (document.getElementById('bmShift')) document.getElementById('bmShift').value = p.shift || 'P';
+  document.getElementById('bmNama').value = p.nama; document.getElementById('bmRM').value = p.rm;
   document.getElementById('bmUmur').value = p.umur; document.getElementById('bmKls').value = p.kls;
+  if (document.getElementById('bmJK')) document.getElementById('bmJK').value = p.jk || 'L';
+  if (document.getElementById('bmAsal')) document.getElementById('bmAsal').value = p.asal || 'IGD';
+  if (document.getElementById('bmDari')) document.getElementById('bmDari').value = (p.dari && p.dari !== '-') ? p.dari : '';
+  if (document.getElementById('bmDpjp')) document.getElementById('bmDpjp').value = (p.dpjp && p.dpjp !== '-') ? p.dpjp : '';
   const dxParts = splitDiagnoses(p.dx);
   ['bmDx1','bmDx2','bmDx3','bmDx4'].forEach((id, i) => { document.getElementById(id).value = dxParts[i] || ''; });
   document.getElementById('bmBayar').value = p.bayar; document.getElementById('bmRJ').value = p.risikoJatuh ? 'YA' : 'TIDAK';
@@ -4130,11 +4268,24 @@ function openBedModal(patientId, mode) {
 function closeBedModal() { document.getElementById('bedModal').classList.remove('open'); }
 function saveBedModal() {
   const p = db.sensus.find(x => x.id === Number(document.getElementById('bmId').value)); if (!p) return;
+  if (document.getElementById('bmTgl') && document.getElementById('bmTgl').value) {
+    p.tgl = document.getElementById('bmTgl').value;
+    p.tglMasuk = p.tgl;
+  }
+  if (document.getElementById('bmJam') && document.getElementById('bmJam').value) p.jam = document.getElementById('bmJam').value;
+  if (document.getElementById('bmShift')) p.shift = document.getElementById('bmShift').value;
   p.bed = document.getElementById('bmBed').value; p.kls = document.getElementById('bmKls').value;
   p.nama = document.getElementById('bmNama').value.trim() || p.nama; p.rm = document.getElementById('bmRM').value.trim() || p.rm;
-  p.umur = parseInt(document.getElementById('bmUmur').value, 10) || p.umur; p.bayar = document.getElementById('bmBayar').value;
+  p.umur = parseInt(document.getElementById('bmUmur').value, 10) || p.umur;
+  if (document.getElementById('bmJK')) p.jk = document.getElementById('bmJK').value;
+  p.bayar = document.getElementById('bmBayar').value;
+  if (document.getElementById('bmAsal')) p.asal = document.getElementById('bmAsal').value;
+  if (document.getElementById('bmDari')) p.dari = document.getElementById('bmDari').value.trim() || '-';
+  if (document.getElementById('bmDpjp')) p.dpjp = document.getElementById('bmDpjp').value.trim() || '-';
   const newDx = combineDiagnoses(['bmDx1','bmDx2','bmDx3','bmDx4'], 'bmDxJoin');
-  p.dx = newDx !== '-' ? newDx : p.dx; p.risikoJatuh = document.getElementById('bmRJ').value === 'YA';
+  p.dx = newDx !== '-' ? newDx : p.dx;
+  const rjVal = document.getElementById('bmRJ').value;
+  p.risikoJatuh = rjVal === 'YA' || (rjVal === 'AUTO' && p.umur >= 60);
   if (document.getElementById('bmBpjsStatus')) p.bpjsStatus = document.getElementById('bmBpjsStatus').value;
   if (document.getElementById('bmSprStatus')) p.sprStatus = document.getElementById('bmSprStatus').value;
   if (document.getElementById('bmHeropname')) {
@@ -4205,8 +4356,7 @@ function switchTab(id, btn) {
   if (btn) btn.classList.add('active');
   toggleSidebar(false);
   if (id === 'laporan') { onReportTypeChange(); renderReport(); }
-  if (id === 'dataruang') { initDataRuangTab(); }
-    if (id === 'settings') { fillSettingsForm(); }
+  if (id === 'settings') { fillSettingsForm(); initDataRuangTab(); }
   if (id === 'superadmin') { renderSaRoomsTable(); renderSaSupervisorsTable(); renderSuperadminCluster(); if (!document.getElementById('mrBedList').value) generateBedNamesPreview(); }
 }
 
@@ -4329,11 +4479,24 @@ function renderSensusTable() {
 function renderAlatAndStats() {
   const dxMap = {}; db.sensus.filter(x => x.tag==='MASUK' && x.dx && x.dx!=='-').forEach(x => { splitDiagnoses(x.dx).forEach(d => { dxMap[d]=(dxMap[d]||0)+1; }); });
   const topDx = Object.entries(dxMap).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  document.getElementById('topDxTbody').innerHTML = topDx.map((d,i)=>`<tr><td>${i+1}</td><td>${d[0]}</td><td><b>${d[1]}</b></td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted)">Belum ada data.</td></tr>';
+  const canEditIcd = canInput();
+  document.getElementById('topDxTbody').innerHTML = topDx.map((d,i)=>{
+    const icd = lookupIcdX(d[0]);
+    const escDx = d[0].replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    return `<tr>
+      <td>${i+1}</td>
+      <td>${d[0]}</td>
+      <td><span class="badge ${icd === '-' ? 'b-warn' : 'b-gold'}">${icd}</span>${canEditIcd ? ` <button type="button" class="btn btn-xs" style="padding:1px 5px;font-size:10px;" onclick="editCustomIcdX('${escDx}')" title="Ubah / Isi Kode ICD-X">✏️</button>` : ''}</td>
+      <td><b>${d[1]}</b></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted)">Belum ada data.</td></tr>';
 
   const payMap = {}, masukList = db.sensus.filter(x => x.tag==='MASUK');
   masukList.forEach(x => { payMap[x.bayar]=(payMap[x.bayar]||0)+1; });
   document.getElementById('penjaminTbody').innerHTML = Object.entries(payMap).map(([k,v])=>`<tr><td>${k}</td><td><b>${v}</b></td><td>${masukList.length?((v/masukList.length)*100).toFixed(1):0}%</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted)">Belum ada data.</td></tr>';
+
+  const btnPA = document.getElementById('btnPrintAlatDirect');
+  if (btnPA) btnPA.style.display = canPrint() ? 'inline-flex' : 'none';
 
   const allowEdit = canEditBed(), allowDel = canDelete();
   document.getElementById('alatTbody').innerHTML = db.alat.map(a => `
@@ -4343,7 +4506,11 @@ function renderAlatAndStats() {
       <td>${a.rtl}<br><small style="color:var(--muted)">Tujuan: ${a.tujuan}</small></td>
       <td><span class="badge ${a.urgensi==='TINGGI'?'b-err':a.urgensi==='SEDANG'?'b-warn':'b-ok'}">${a.urgensi}</span></td>
       <td>${allowEdit?`<select onchange="updateAlatStatus(${a.id},this.value)" style="width:auto;padding:4px 6px;font-size:11.5px;"><option value="BELUM" ${a.status==='BELUM'?'selected':''}>BELUM</option><option value="PROSES" ${a.status==='PROSES'?'selected':''}>PROSES</option><option value="SELESAI" ${a.status==='SELESAI'?'selected':''}>SELESAI</option></select>`:a.status}</td>
-      <td>${allowDel?`<button class="btn btn-xs btn-danger" onclick="delItem('alat',${a.id})">✕</button>`:'-'}</td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap;">
+        ${allowEdit?`<button class="btn btn-xs" onclick="openAlatModal(${a.id})" title="Edit Laporan Alat">✏️</button>`:''}
+        ${allowDel?`<button class="btn btn-xs btn-danger" onclick="delItem('alat',${a.id})" title="Hapus">✕</button>`:''}
+        ${(!allowEdit && !allowDel)?'-':''}
+      </div></td>
     </tr>`).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted)">Belum ada laporan kerusakan alat.</td></tr>';
 }
 
@@ -4360,10 +4527,28 @@ function delItem(col, id) {
 }
 
 // ==================== LAPORAN CETAK (9 JENIS LENGKAP) ====================
+function onReportPeriodModeChange() {
+  const mode = (document.getElementById('reportPeriodMode') && document.getElementById('reportPeriodMode').value) || 'bulanan';
+  const mWrap = document.getElementById('reportMonthWrap');
+  const dWrap = document.getElementById('reportDateWrap');
+  if (mWrap) mWrap.style.display = mode === 'bulanan' ? 'block' : 'none';
+  if (dWrap) dWrap.style.display = mode === 'harian' ? 'block' : 'none';
+  renderReport();
+}
+
 function onReportTypeChange() {
   const type = document.getElementById('reportType').value;
   const wrap = document.getElementById('punishmentSelectWrap');
   wrap.style.display = type === 'punishment' ? 'block' : 'none';
+  const pmEl = document.getElementById('reportPeriodMode');
+  if (pmEl) {
+    if (type === 'bulanan' || type === 'mutu') pmEl.value = 'bulanan';
+    const mode = pmEl.value || 'bulanan';
+    const mWrap = document.getElementById('reportMonthWrap');
+    const dWrap = document.getElementById('reportDateWrap');
+    if (mWrap) mWrap.style.display = mode === 'bulanan' ? 'block' : 'none';
+    if (dWrap) dWrap.style.display = mode === 'harian' ? 'block' : 'none';
+  }
   if (type === 'punishment') {
     const list = db.disiplin.filter(d => !d.status.includes('BAIK'));
     document.getElementById('reportPunishmentId').innerHTML = list.length
@@ -4374,29 +4559,36 @@ function onReportTypeChange() {
 }
 
 function renderReport() {
-  const type = document.getElementById('reportType').value, month = document.getElementById('reportMonth').value || todayStr().slice(0,7), date = document.getElementById('reportDate').value || todayStr();
+  const type = document.getElementById('reportType').value;
+  const periodMode = (document.getElementById('reportPeriodMode') && document.getElementById('reportPeriodMode').value) || 'bulanan';
+  const date = document.getElementById('reportDate').value || todayStr();
+  const month = (periodMode === 'harian' ? date.slice(0,7) : (document.getElementById('reportMonth').value || todayStr().slice(0,7)));
   const [yr, mo] = month.split('-'), monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'], moName = monthNames[parseInt(mo,10)-1] || mo;
+  const isBulananMode = (periodMode === 'bulanan');
+  const matchPeriod = (tglStr) => isBulananMode ? String(tglStr || '').startsWith(month) : (String(tglStr || '') === date);
+  const periodLabel = isBulananMode ? `Bulan ${moName} ${yr}` : `Tanggal ${date}`;
   const box = document.getElementById('reportContainer');
 
   if (type === 'sensus') {
-    const mHari = db.sensus.filter(x => x.tgl===date && x.tag==='MASUK'), kHari = db.sensus.filter(x => x.tgl===date && (x.tag==='KELUAR'||x.tag==='WAFAT'));
+    const mHari = db.sensus.filter(x => matchPeriod(x.tgl) && x.tag==='MASUK'), kHari = db.sensus.filter(x => matchPeriod(x.tgl) && (x.tag==='KELUAR'||x.tag==='WAFAT'));
     const masukSO = mHari.filter(x => x.asal!=='PINDAH'), masukPindah = mHari.filter(x => x.asal==='PINDAH');
     const keluarPindah = kHari.filter(x => x.status==='PINDAH'), keluarPulang = kHari.filter(x => x.status==='PULANG'), keluarAPS = kHari.filter(x => x.status==='APS'), keluarLari = kHari.filter(x => x.status==='LARI');
     const matiK48 = kHari.filter(x => x.tag==='WAFAT' && String(x.ket).includes('<48')), matiL48 = kHari.filter(x => x.tag==='WAFAT' && !String(x.ket).includes('<48'));
     const totalHidup = keluarPulang.length + keluarAPS.length + keluarLari.length, totalKeluar = totalHidup + keluarPindah.length + matiK48.length + matiL48.length;
     // Hitung pasien awal REAL pada tanggal laporan dari catatan input sensus sebelum tanggal tersebut
+    const cutoffPrior = isBulananMode ? (month + '-01') : date;
     const prevMap = new Map();
-    [...db.sensus].filter(x => x.tgl < date).sort((a,b)=>(a.tgl+a.jam).localeCompare(b.tgl+b.jam)).forEach(r => {
+    [...db.sensus].filter(x => x.tgl < cutoffPrior).sort((a,b)=>(a.tgl+a.jam).localeCompare(b.tgl+b.jam)).forEach(r => {
       if (r.tag === 'MASUK') prevMap.set(r.rm, r);
       else if (r.tag === 'KELUAR' || r.tag === 'WAFAT') prevMap.delete(r.rm);
     });
-    const hasPriorInput = db.sensus.some(x => x.tgl < date);
+    const hasPriorInput = db.sensus.some(x => x.tgl < cutoffPrior);
     const pasienAwal = hasPriorInput ? prevMap.size : (db.sensus.length > 0 ? 0 : (Number(settings.pasienAwal)||0));
     const totalDirawat = pasienAwal + masukSO.length + masukPindah.length;
     const masihDirawat = Math.max(0, totalDirawat - totalKeluar);
     box.innerHTML = `
-      <div style="display:flex; justify-content:space-between; font-size:11px;"><div><b>${settings.rs}</b><br>Tanggal: ${date} (s/d jam 24.00)</div><div style="text-align:right;">Formulir Bp 1a<br>Ruang: <b>${settings.ruangan}</b> | Kls: ${settings.kelas} | TT: <b>${settings.tt}</b></div></div>
-      <h2>SENSUS HARIAN PASIEN RAWAT INAP</h2>
+      <div style="display:flex; justify-content:space-between; font-size:11px;"><div><b>${settings.rs}</b><br>${isBulananMode ? `Periode: <b>${moName} ${yr}</b> (Rekap 1 Bulan Penuh)` : `Tanggal: ${date} (s/d jam 24.00)`}</div><div style="text-align:right;">Formulir Bp 1a<br>Ruang: <b>${settings.ruangan}</b> | Kls: ${settings.kelas} | TT: <b>${settings.tt}</b></div></div>
+      <h2>${isBulananMode ? 'REKAP SENSUS PASIEN RAWAT INAP BULANAN' : 'SENSUS HARIAN PASIEN RAWAT INAP'}</h2>
       <table><thead><tr><th colspan="4">MASUK DARI IGD/POLI (SO)</th><th colspan="3">PINDAHAN MASUK</th></tr><tr><th>No</th><th>Nama Pasien</th><th>Kls</th><th>No. RM</th><th>Nama Pasien</th><th>Dari Ruang</th><th>No. RM</th></tr></thead>
       <tbody>${Array.from({length:Math.max(3,masukSO.length,masukPindah.length)},(_,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${masukSO[i]?maskText(masukSO[i].nama):''}</td><td style="text-align:center">${masukSO[i]?masukSO[i].kls:''}</td><td>${masukSO[i]?maskText(masukSO[i].rm,true):''}</td><td>${masukPindah[i]?maskText(masukPindah[i].nama):''}</td><td>${masukPindah[i]?masukPindah[i].dari:''}</td><td>${masukPindah[i]?maskText(masukPindah[i].rm,true):''}</td></tr>`).join('')}</tbody></table>
       <table><thead><tr><th colspan="8">PASIEN KELUAR / DIPINDAHKAN / MENINGGAL</th></tr><tr><th>No</th><th>Nama Pasien</th><th>No. RM</th><th>Umur</th><th>Kls</th><th>Tgl Masuk</th><th>Status / Keterangan</th><th>Diagnosa</th></tr></thead>
@@ -4430,7 +4622,9 @@ function renderReport() {
   } else if (type === 'jatuh') {
     const days = new Date(Number(yr), Number(mo), 0).getDate();
     let totBaru=0, totAsses=0, totRisiko=0, totCegah=0, totJatuh=0, rows='';
-    for (let d=1; d<=days; d++) {
+    const startDay = isBulananMode ? 1 : parseInt(date.slice(8,10), 10);
+    const endDay = isBulananMode ? days : startDay;
+    for (let d=startDay; d<=endDay; d++) {
       const ds = `${month}-${String(d).padStart(2,'0')}`, baru = db.sensus.filter(x => x.tgl===ds && x.tag==='MASUK').length;
       const dirawat = db.sensus.filter(x => x.tag==='MASUK' && x.tgl<=ds).filter(m => !db.sensus.find(k => (k.tag==='KELUAR'||k.tag==='WAFAT') && k.rm===m.rm && k.tgl<ds));
       const asses = dirawat.length, risiko = dirawat.filter(x => x.risikoJatuh).length, logJ = db.jatuh.find(x => x.tgl===ds);
@@ -4438,12 +4632,12 @@ function renderReport() {
       totBaru+=baru; totAsses+=asses; totRisiko+=risiko; totCegah+=cegah; totJatuh+=jatuh;
       rows += `<tr><td style="text-align:center">${d}</td><td style="text-align:center">${baru||''}</td><td style="text-align:center">${asses||''}</td><td style="text-align:center">${risiko||''}</td><td style="text-align:center">${cegah||''}</td><td style="text-align:center">${jatuh||''}</td><td>${ket}</td></tr>`;
     }
-    box.innerHTML = `<h2>MONITORING DAN EVALUASI RISIKO PASIEN JATUH</h2><h3>${settings.rs}</h3><p style="text-align:center; margin:4px 0;">RUANG: <b>${settings.ruangan}</b> | Bulan: <b>${moName} ${yr}</b></p>
+    box.innerHTML = `<h2>MONITORING DAN EVALUASI RISIKO PASIEN JATUH</h2><h3>${settings.rs}</h3><p style="text-align:center; margin:4px 0;">RUANG: <b>${settings.ruangan}</b> | Periode: <b>${periodLabel}</b></p>
       <table><thead><tr><th>Tgl</th><th>Jml Pasien Baru</th><th>Jml Di-Asesmen</th><th>Jml Berisiko Jatuh (≥60th / Berat)</th><th>Jml Pencegahan</th><th>Jml Jatuh</th><th>Keterangan</th></tr></thead>
       <tbody>${rows}<tr style="font-weight:700; background:#f1f5f9;"><td style="text-align:center">Jumlah</td><td style="text-align:center">${totBaru}</td><td style="text-align:center">${totAsses}</td><td style="text-align:center">${totRisiko}</td><td style="text-align:center">${totCegah}</td><td style="text-align:center">${totJatuh}</td><td></td></tr></tbody></table>
       <div class="sign-block"><div class="sign-box">${settings.kota}, ${days}/${mo}/${yr}<br>Kepala Ruangan ${settings.ruangan}<div class="sign-space"></div><b><u>${settings.karu}</u></b><br>SIP. ${settings.sipp}</div></div>`;
   } else if (type === 'idpasien') {
-    const logs = db.idpasien.filter(x => x.tgl.startsWith(month));
+    const logs = db.idpasien.filter(x => matchPeriod(x.tgl));
     const rows = getRoomStaffNames().map((nama, idx) => {
       const pLogs = logs.filter(l => l.petugas.toUpperCase().includes(nama.split(',')[0].toUpperCase()));
       const tgls = pLogs.map(l => parseInt(l.tgl.slice(8,10),10)).sort((a,b)=>a-b).join(', ');
@@ -4461,14 +4655,14 @@ function renderReport() {
       <tbody>${list.length ? list.map((m, i) => `<tr><td style="text-align:center">${i+1}</td><td style="text-align:center">${m.kelompok}</td><td>${m.nama}</td><td style="text-align:center">${m.num}</td><td style="text-align:center">${m.den}</td><td style="text-align:center"><b>${m.capaian.toFixed(1)}%</b></td><td style="text-align:center">${m.target}%</td><td style="text-align:center">${m.capaian>=m.target?'TERCAPAI':'BELUM'}</td><td>${m.rtl}</td></tr>`).join('') : '<tr><td colspan="9" style="text-align:center">Belum ada data indikator mutu pada bulan ini.</td></tr>'}</tbody></table>
       <div class="sign-block"><div class="sign-box">${settings.kota}, ${todayStr()}<br>Kepala Ruangan ${settings.ruangan}<div class="sign-space"></div><b><u>${settings.karu}</u></b><br>NIP: ${settings.nip}</div></div>`;
   } else if (type === 'risiko') {
-    const list = db.risiko.filter(x => x.tgl.startsWith(month));
+    const list = db.risiko.filter(x => matchPeriod(x.tgl));
     box.innerHTML = `<h2>LAPORAN MANAJEMEN RISIKO & REGISTER INSIDEN RUANGAN</h2><h3>${settings.rs}</h3>
       <p style="text-align:center; margin:4px 0 12px;">Ruang: <b>${settings.ruangan}</b> | Periode: <b>${moName} ${yr}</b></p>
       <table><thead><tr><th>No</th><th>Tanggal</th><th>Kategori</th><th>Uraian Risiko / Insiden</th><th>Akar Penyebab</th><th>D x P</th><th>Grading</th><th>Upaya Mitigasi / RTL</th><th>PIC</th><th>Status</th></tr></thead>
       <tbody>${list.length ? list.map((r, i) => `<tr><td style="text-align:center">${i+1}</td><td>${r.tgl}</td><td>${r.kategori}</td><td>${r.uraian}</td><td>${r.penyebab}</td><td style="text-align:center">${r.dampak}x${r.prob}=${r.skor}</td><td style="text-align:center"><b>${r.grading}</b></td><td>${r.rtl}</td><td>${r.pic}</td><td style="text-align:center">${r.status}</td></tr>`).join('') : '<tr><td colspan="10" style="text-align:center">Belum ada data manajemen risiko pada bulan ini.</td></tr>'}</tbody></table>
       <div class="sign-block"><div class="sign-box">${settings.kota}, ${todayStr()}<br>Kepala Ruangan ${settings.ruangan}<div class="sign-space"></div><b><u>${settings.karu}</u></b><br>NIP: ${settings.nip}</div></div>`;
   } else if (type === 'disiplin') {
-    const list = db.disiplin.filter(x => x.tgl.startsWith(month));
+    const list = db.disiplin.filter(x => matchPeriod(x.tgl));
     const totPatuh = list.filter(x => x.status.includes('BAIK')).length;
     const totPunish = list.length - totPatuh;
     box.innerHTML = `<h2>LAPORAN REKAP MONITORING KEDISIPLINAN KARYAWAN</h2><h3>${settings.rs}</h3>
@@ -4481,7 +4675,7 @@ function renderReport() {
     const id = Number(document.getElementById('reportPunishmentId').value);
     const rec = db.disiplin.find(d => d.id === id) || db.disiplin.find(d => !d.status.includes('BAIK'));
     if (!rec) {
-      box.innerHTML = `<h2>FORMULIR LAPORAN INDISIPLINER TERTULIS (PUNISHMENT)</h2><p style="text-align:center; margin-top:20px;">Belum ada data indisipliner/punishment yang tercatat di menu <b>Karu Ready → Disiplin & Punishment</b>.</p>`;
+      box.innerHTML = `<h2>FORMULIR LAPORAN INDISIPLINER TERTULIS (PUNISHMENT)</h2><p style="text-align:center; margin-top:20px;">Belum ada data indisipliner/punishment yang tercatat di menu <b>Pantauan Karu → Disiplin & Punishment</b>.</p>`;
       return;
     }
     const bio = (settings.biodata || []).find(b => b.name.toLowerCase() === rec.petugas.toLowerCase()) || { jabatan: 'Staf Ruangan', ktp: '-', sipp: '-' };
@@ -4512,9 +4706,9 @@ function renderReport() {
       </div>
       <p style="font-size:10.5px; margin-top:20px;"><i>Tembusan: 1. Kepala Bidang Keperawatan &nbsp; 2. Bagian SDM / Kepegawaian &nbsp; 3. Arsip Ruangan</i></p>`;
   } else if (type === 'alat') {
-    const list = db.alat.filter(x => x.tgl.startsWith(month));
+    const list = db.alat.filter(x => matchPeriod(x.tgl));
     box.innerHTML = `<h2>LAPORAN KERUSAKAN ALAT & FASILITAS RUANGAN</h2><h3>${settings.rs}</h3>
-      <p style="text-align:center; margin:4px 0 12px;">Ruang: <b>${settings.ruangan}</b> | Periode: <b>${moName} ${yr}</b></p>
+      <p style="text-align:center; margin:4px 0 12px;">Ruang: <b>${settings.ruangan}</b> | Periode: <b>${periodLabel}</b></p>
       <table><thead><tr><th>No</th><th>Tanggal</th><th>Jenis</th><th>Nama Alat / Fasilitas</th><th>Lokasi / Bed</th><th>Gejala & Penyebab</th><th>Urgensi</th><th>RTL / Tujuan</th><th>Status</th></tr></thead>
       <tbody>${list.length ? list.map((a, i) => `<tr><td style="text-align:center">${i+1}</td><td>${a.tgl}</td><td>${a.jenis}</td><td><b>${a.nama}</b></td><td>${a.bed}</td><td>${a.gejala} (Penyebab: ${a.penyebab})</td><td style="text-align:center">${a.urgensi}</td><td>${a.rtl}</td><td style="text-align:center">${a.status}</td></tr>`).join('') : '<tr><td colspan="9" style="text-align:center">Tidak ada laporan kerusakan alat bulan ini.</td></tr>'}</tbody></table>
       <div class="sign-block"><div class="sign-box">${settings.kota}, ${todayStr()}<br>Kepala Ruangan ${settings.ruangan}<div class="sign-space"></div><b><u>${settings.karu}</u></b><br>NIP: ${settings.nip}</div></div>`;
@@ -5181,7 +5375,7 @@ function renderPctBadge(pct) {
 }
 
 function saveDrhPassword() {
-  if (!canKaruEdit()) return;
+  if (currentRole !== 'superadmin') return toast('Pengaturan Password DRH hanya kewenangan Superadmin.');
   settings.drhPassword = document.getElementById('setDrhPassword').value.trim() || 'drh2026';
   triggerAutoPush();
   toast('Password akses DRH untuk Tamu disimpan!');
@@ -5976,7 +6170,7 @@ async function switchSuperadminRoom(newRoomId) {
   try { db = normalizeDB(JSON.parse(safeGet(`sim_sensus_db_${newRoomId}`) || '{}')); }
   catch { db = normalizeDB({}); }
   applyRoleUI(); fillSettingsForm(); renderAll();
-  if (document.getElementById('tab-dataruang').classList.contains('active')) initDataRuangTab();
+  if (document.getElementById('tab-settings').classList.contains('active')) initDataRuangTab();
   if (document.getElementById('tab-laporan').classList.contains('active')) renderReport();
   toast(`Aktif di Ruang ${settings.ruangan}`);
 
@@ -5992,7 +6186,7 @@ async function switchSuperadminRoom(newRoomId) {
     saveLocalRoomData();
   }
   applyRoleUI(); fillSettingsForm(); renderAll();
-  if (document.getElementById('tab-dataruang').classList.contains('active')) initDataRuangTab();
+  if (document.getElementById('tab-settings').classList.contains('active')) initDataRuangTab();
   if (document.getElementById('tab-laporan').classList.contains('active')) renderReport();
   setSyncPill(onlineOk ? 'ok' : '', onlineOk ? '🟢 Data Terbaru' : '⚪ Mode Lokal');
 }
@@ -6021,16 +6215,10 @@ function getRoomBedListFor(roomId, cfg) {
 
 function openSupervisorLoginModal() {
   populateSupervisorSelects();
-  const sRoom = document.getElementById('supLoginRoom');
-  if (sRoom) {
-    sRoom.innerHTML = getKnownRooms().map(rid => {
-      const cfg = getRoomSettingsCached(rid);
-      return `<option value="${rid}">Ruang ${cfg.ruangan} (${cfg.cluster || 'SMF'})</option>`;
-    }).join('');
-  }
   document.getElementById('supLoginPass').value = '';
   document.getElementById('supLoginErr').style.display = 'none';
   document.getElementById('supLoginModal').classList.add('open');
+  setTimeout(() => { const el = document.getElementById('supLoginPass'); if (el) el.focus(); }, 60);
 }
 function closeSupervisorLoginModal() { document.getElementById('supLoginModal').classList.remove('open'); }
 
@@ -6048,7 +6236,7 @@ async function doSupervisorLogin() {
     return;
   }
 
-  const chosenSupRoom = (document.getElementById('supLoginRoom') && document.getElementById('supLoginRoom').value) || 'MANGGIS3';
+  const chosenSupRoom = getKnownRooms()[0] || 'MANGGIS3';
   closeSupervisorLoginModal();
   await stagedServerPullForLogin(chosenSupRoom, true);
   const localSet = getRoomSettingsCached(chosenSupRoom);
@@ -6137,9 +6325,11 @@ function collectAllRoomsSupervisorData() {
   });
 }
 
+let _supSelectedRoomId = null;
+
 function selectSupervisorRoom(rid) {
-  const sel = document.getElementById('supFilterRoom');
-  if (sel) { sel.value = rid; renderSupervisorDashboard(); }
+  _supSelectedRoomId = rid;
+  renderSupervisorDashboard();
 }
 
 function renderSupervisorDashboard() {
@@ -6147,16 +6337,13 @@ function renderSupervisorDashboard() {
   const all = collectAllRoomsSupervisorData();
   const dataRooms = all.filter(r => r.hasData);
 
-  // Dropdown pilih ruangan
-  const selF = document.getElementById('supFilterRoom');
-  const prevF = selF.value;
-  selF.innerHTML = all.map(r => `<option value="${r.rid}">Ruang ${r.ruangan} (${r.terisi}/${r.tt} TT)</option>`).join('');
-  if (prevF && all.some(r => r.rid === prevF)) selF.value = prevF;
-  else selF.value = (dataRooms[0] ? dataRooms[0].rid : (all[0] ? all[0].rid : 'MANGGIS3'));
+  if (!_supSelectedRoomId || !all.some(r => r.rid === _supSelectedRoomId)) {
+    _supSelectedRoomId = (dataRooms[0] ? dataRooms[0].rid : (all[0] ? all[0].rid : 'MANGGIS3'));
+  }
 
-  const selected = all.find(r => r.rid === selF.value) || all[0];
+  const selected = all.find(r => r.rid === _supSelectedRoomId) || all[0];
 
-  // 1. KOLOM KIRI: RINGKASAN TOTAL TT RSU (RINGKAS — HANYA RUANGAN AKTIF INPUT)
+  // 1. KOLOM KIRI: TOTAL TEMPAT TIDUR RSU (HANYA RUANGAN AKTIF INPUT)
   const totTT = dataRooms.reduce((s, r) => s + r.tt, 0);
   const totOcc = dataRooms.reduce((s, r) => s + r.terisi, 0);
   const totEmpty = dataRooms.reduce((s, r) => s + r.kosong, 0);
@@ -6165,7 +6352,7 @@ function renderSupervisorDashboard() {
   if (badgeEl) badgeEl.textContent = `${dataRooms.length} Ruang Aktif`;
 
   document.getElementById('supKpiBar').innerHTML = `
-    <div class="sup-mini-stat"><div class="lbl">Total TT</div><div class="val">${totTT}</div></div>
+    <div class="sup-mini-stat"><div class="lbl">Total Tempat Tidur</div><div class="val">${totTT}</div></div>
     <div class="sup-mini-stat"><div class="lbl">Terisi</div><div class="val" style="color:#38bdf8;">${totOcc}</div></div>
     <div class="sup-mini-stat"><div class="lbl">Tersedia</div><div class="val" style="color:#4ade80;">${totEmpty}</div></div>`;
 
@@ -6187,7 +6374,7 @@ function renderSupervisorDashboard() {
         <span style="font-size:11.5px; font-weight:700; color:#4ade80;">Kosong: ${r.kosong}</span>
       </div>
       <div style="font-size:11px; color:var(--muted); margin-top:2px;">
-        TT: <b style="color:var(--text)">${r.tt}</b> &nbsp;•&nbsp; Terisi: <b style="color:#7dd3fc">${r.terisi}</b>
+        Tempat Tidur: <b style="color:var(--text)">${r.tt}</b> &nbsp;•&nbsp; Terisi: <b style="color:#7dd3fc">${r.terisi}</b>
       </div>
     </div>`;
   }).join('') || '<div style="color:var(--muted); font-size:12px; text-align:center; padding:8px;">Ruangan tidak ditemukan.</div>';
@@ -6200,9 +6387,9 @@ function renderSupervisorDashboard() {
   document.getElementById('supSelectedRoomStats').innerHTML = `
     <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
       <div style="display:flex; flex-wrap:wrap; gap:6px;">
-        <span class="badge b-gold" style="font-size:12px; padding:4px 9px;">Jumlah TT: ${selected.tt}</span>
-        <span class="badge b-info" style="font-size:12px; padding:4px 9px;">TT Terisi: ${selected.terisi}</span>
-        <span class="badge b-ok" style="font-size:12px; padding:4px 9px;">TT Tersedia: ${selected.kosong}</span>
+        <span class="badge b-gold" style="font-size:12px; padding:4px 9px;">Jumlah Tempat Tidur: ${selected.tt}</span>
+        <span class="badge b-info" style="font-size:12px; padding:4px 9px;">Tempat Tidur Terisi: ${selected.terisi}</span>
+        <span class="badge b-ok" style="font-size:12px; padding:4px 9px;">Tempat Tidur Tersedia: ${selected.kosong}</span>
       </div>
       <div style="font-size:12px; color:var(--muted);">
         <b>Kls 1:</b> ${sk.k1Occ}/${sk.cap1} (Kosong ${sk.k1Empty}) &nbsp;|&nbsp;
@@ -6260,18 +6447,17 @@ function buildSupervisorReportText() {
     `LAPORAN JAGA SUPERVISOR — ${settings.rs}`,
     `Tanggal : ${formatTanggalIndo(tgl)}`,
     `Shift : ${shift}`,
-    `Total Kapasitas RSU (${dataRooms.length} Ruang Aktif Input) : ${totTT} TT | Terisi : ${totOcc} TT | Tersedia : ${totEmpty} TT`,
+    `Total Tempat Tidur RSU (${dataRooms.length} Ruang Aktif Input) : ${totTT} Tempat Tidur | Terisi : ${totOcc} | Tersedia : ${totEmpty}`,
     `========================================`
   ];
   (dataRooms.length ? dataRooms : all).forEach((r, i) => {
     const k = r.kelasInfo;
-    lines.push(`${i + 1}. Ruang ${r.ruangan} — Jumlah TT: ${r.tt} | Terisi: ${r.terisi} | Tersedia: ${r.kosong}`);
+    lines.push(`${i + 1}. Ruang ${r.ruangan} — Jumlah Tempat Tidur: ${r.tt} | Terisi: ${r.terisi} | Tersedia: ${r.kosong}`);
     lines.push(`   Kls 1: ${k.k1Occ}/${k.cap1} (Kosong ${k.k1Empty}) | Kls 2: ${k.k2Occ}/${k.cap2} (Kosong ${k.k2Empty})`);
     if (r.active.length) r.active.forEach(p => lines.push(`   • ${p.bed} (Kls ${p.kls}): ${maskText(p.nama)}`));
     else lines.push(`   • (Semua bed kosong)`);
   });
   lines.push(`========================================`);
-  lines.push(`Catatan Jaga : ${note}`);
   lines.push(``);
   lines.push(`Penanggung Jawab Supervisor:`);
   lines.push(`${pic}`);
@@ -6308,7 +6494,7 @@ function printSupervisorReport() {
       <div style="font-size:11.5px;">Tanggal: <b>${formatTanggalIndo(tgl)}</b> | Shift: <b>${shift}</b> | Ruangan Aktif: <b>${dataRooms.length} Ruangan</b></div>
     </div>
     <table>
-      <thead><tr><th>No</th><th>Nama Ruangan</th><th>Jumlah TT</th><th>Terisi</th><th>Tersedia</th><th>Rincian Kelas (Terisi / Kosong)</th><th>Daftar Pasien Aktif (Bed — Nama)</th></tr></thead>
+      <thead><tr><th>No</th><th>Nama Ruangan</th><th>Jumlah Tempat Tidur</th><th>Terisi</th><th>Tersedia</th><th>Rincian Kelas (Terisi / Kosong)</th><th>Daftar Pasien Aktif (Bed — Nama)</th></tr></thead>
       <tbody>
         ${listToPrint.map((r, i) => {
           const k = r.kelasInfo;
@@ -6331,7 +6517,6 @@ function printSupervisorReport() {
         </tr>
       </tbody>
     </table>
-    <p><b>Catatan Jaga:</b> ${note}</p>
     <div style="margin-top:24px; display:flex; justify-content:flex-end;">
       <div style="text-align:center; min-width:220px;">
         ${settings.kota}, ${formatTanggalIndo(tgl)}<br>
@@ -6751,6 +6936,8 @@ function loadDataRuangTab(rid) {
   document.getElementById('drCode').value = rid;
   document.getElementById('drCode').disabled = (currentRole !== 'superadmin');
   document.getElementById('drName').value = cfg.ruangan || formatRoomNameFromCode(rid);
+  const drKaruEl = document.getElementById('drKaruName');
+  if (drKaruEl) drKaruEl.value = cfg.karu || '';
   const smfSel = document.getElementById('drSmf');
   if (Array.from(smfSel.options).some(o => o.value === cfg.cluster)) smfSel.value = cfg.cluster;
   else smfSel.selectedIndex = 0;
@@ -6776,7 +6963,7 @@ function resetDataRuangTabForNew() {
   if (currentRole !== 'superadmin') return;
   document.getElementById('drEditOldCode').value = '';
   document.getElementById('drCode').disabled = false;
-  ['drCode','drName','drKaruNip','drKaruSipp','drBedList'].forEach(id => document.getElementById(id).value = '');
+  ['drCode','drName','drKaruName','drKaruNip','drKaruSipp','drBedList'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   document.getElementById('drKelas').value = 'I, II, III / Titipan';
   document.getElementById('drTT').value = '20';
   const bpNew = document.getElementById('drBedPattern'); if (bpNew) bpNew.value = 'ISOLASI_AB';
@@ -6804,7 +6991,9 @@ async function saveDataRuangTab() {
     role: tr.querySelector('.dr-s-role').value
   })).filter(r => r.name);
 
+  const drKaruTyped = (document.getElementById('drKaruName') && document.getElementById('drKaruName').value.trim()) || '';
   const karuRow = rows.find(r => r.jabatan.toLowerCase().includes('kepala ruangan'));
+  if (karuRow && drKaruTyped && drKaruTyped !== karuRow.name) { karuRow.name = drKaruTyped; }
   if (!karuRow) return toast('❌ Wajib ada minimal 1 pegawai dengan jabatan Kepala Ruangan (Karu)!');
 
   const errDup = validateUniqueRoomAndStaff(code, nama, rows.map(r => r.name), oldCode);
@@ -6957,7 +7146,7 @@ async function saveSupInspection() {
     } catch {}
   }
 
-  ['supInspGuards','supInspKendala','supInspTujuan','supInspTindakLanjut'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  ['supInspGuards','supInspKendala','supInspTujuan','supInspTindakLanjut','supInspKendalaTpl','supInspTindakLanjutTpl'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   document.getElementById('supInspOutput').selectedIndex = 0;
   onSupInspOutputChange();
   renderSupervisorDashboard();
@@ -7038,7 +7227,7 @@ async function runCleanAllRoomsAndStaff() {
   await pushGlobalRegistryToMaster();
   applyRoleUI();
   renderAll();
-  if (document.getElementById('tab-dataruang').classList.contains('active')) initDataRuangTab();
+  if (document.getElementById('tab-settings').classList.contains('active')) initDataRuangTab();
   if (currentRole === 'superadmin') { renderSaRoomsTable(); renderSuperadminCluster(); }
   toast('✅ Nama ruangan disinkronkan dengan kode & duplikat karyawan dibersihkan!');
 }
@@ -7287,7 +7476,7 @@ async function syncCurrentRoomFromSheet() {
   applyRoleUI();
   fillSettingsForm();
   renderAll();
-  if (document.getElementById('tab-dataruang').classList.contains('active')) initDataRuangTab();
+  if (document.getElementById('tab-settings').classList.contains('active')) initDataRuangTab();
   if (document.getElementById('tab-laporan').classList.contains('active')) renderReport();
   hideSyncWarning();
   setSyncPill('ok', '🟢 Tersinkron');
@@ -7481,7 +7670,7 @@ async function forceApplyAndPushOfficialRoomData() {
   applyRoleUI();
   fillSettingsForm();
   renderAll();
-  if (document.getElementById('tab-dataruang').classList.contains('active')) initDataRuangTab();
+  if (document.getElementById('tab-settings').classList.contains('active')) initDataRuangTab();
 
   // Langsung Push ke Google Sheets
   if (!getGlobalSheetsUrl()) {
@@ -7543,6 +7732,232 @@ function clearDeskKaruCacheOnly() {
     const baseUrl = window.location.href.split('?')[0].split('#')[0];
     window.location.replace(baseUrl + '?v31_refresh=' + Date.now());
   }, 450);
+}
+
+
+// ==================== v32: MANAJEMEN RUANGAN SUPERVISI DI PETA BED & SENSUS (MODE TAMU) ====================
+function renderGuestRoomManager() {
+  if (currentRole !== 'tamu') return;
+  const rooms = getKnownRooms();
+  const sel = document.getElementById('guestBedRoomSelect');
+  if (sel) {
+    sel.innerHTML = rooms.map(rid => {
+      const cfg = getRoomSettingsCached(rid);
+      return `<option value="${rid}" ${rid === currentRoom ? 'selected' : ''}>Ruang ${cfg.ruangan}</option>`;
+    }).join('');
+  }
+  const grid = document.getElementById('guestRoomChipsGrid');
+  if (grid) {
+    grid.innerHTML = rooms.map(rid => {
+      const cfg = (rid === currentRoom) ? settings : getRoomSettingsCached(rid);
+      let rdb = normalizeDB({});
+      if (rid === currentRoom) rdb = db;
+      else { try { rdb = normalizeDB(JSON.parse(safeGet(`sim_sensus_db_${rid}`) || '{}')); } catch {} }
+      const activeCnt = getActivePatientsFromDb(rdb).length;
+      const tt = Number(cfg.tt) || 20;
+      const kosong = Math.max(0, tt - activeCnt);
+      const isSel = (rid === currentRoom);
+      return `<div onclick="switchGuestRoom('${rid}')" style="cursor:pointer; padding:9px 11px; border-radius:8px; border:1.5px solid ${isSel ? 'var(--gold)' : 'var(--border)'}; background:${isSel ? 'rgba(212,175,55,0.12)' : '#0d1017'}; transition:.15s;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <b style="color:${isSel ? 'var(--gold)' : 'var(--text)'}; font-size:12.5px;">${cfg.ruangan}</b>
+          <span class="badge ${isSel ? 'b-gold' : 'b-info'}">${activeCnt}/${tt} TT</span>
+        </div>
+        <div style="font-size:11px; color:var(--muted); margin-top:3px; display:flex; justify-content:space-between;">
+          <span>${cfg.cluster || 'SMF'}</span>
+          <span style="color:#4ade80; font-weight:700;">Kosong: ${kosong}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+async function syncAllRoomsForGuest() {
+  if (!getGlobalSheetsUrl()) return toast('URL Google Sheets belum diatur.');
+  setSyncPill('busy', '🟡 Sinkron Semua Ruang...');
+  toast('⏳ Menarik data pasien semua ruangan...');
+  const rooms = getKnownRooms();
+  let okCount = 0;
+  await Promise.all(rooms.map(async rid => {
+    const localSet = getRoomSettingsCached(rid);
+    const { payload, onlineOk } = await fetchRoomFromServer(rid, localSet);
+    if (onlineOk) okCount++;
+    if (payload && payload.settings) {
+      const merged = deepMergeSettings(getDefaultSettingsForRoom(rid), payload.settings, rid);
+      safeSet(`sim_sensus_set_${rid}`, JSON.stringify(merged));
+      if (rid === currentRoom) settings = merged;
+    }
+    if (payload && payload.db) {
+      const ndb = normalizeDB(payload.db);
+      safeSet(`sim_sensus_db_${rid}`, JSON.stringify(ndb));
+      if (rid === currentRoom) db = ndb;
+    }
+  }));
+  renderAll();
+  setSyncPill(okCount > 0 ? 'ok' : 'err', okCount > 0 ? `🟢 ${okCount} Ruang Tersinkron` : '🔴 Gagal Sync');
+  toast(`✅ Sinkronisasi selesai (${okCount}/${rooms.length} ruangan diperbarui)!`);
+}
+
+
+// ==================== v33: TEMPLATE CEPAT GANGGUAN & TINDAK LANJUT SUPERVISOR ====================
+function onSupInspKendalaTplChange() {
+  const sel = document.getElementById('supInspKendalaTpl');
+  const ta = document.getElementById('supInspKendala');
+  if (!sel || !ta) return;
+  if (sel.value === '__MANUAL__') {
+    ta.value = '';
+    ta.focus();
+  } else if (sel.value) {
+    ta.value = sel.value;
+  }
+}
+
+function onSupInspTindakLanjutTplChange() {
+  const sel = document.getElementById('supInspTindakLanjutTpl');
+  const inp = document.getElementById('supInspTindakLanjut');
+  if (!sel || !inp) return;
+  if (sel.value === '__MANUAL__') {
+    inp.value = '';
+    inp.focus();
+  } else if (sel.value) {
+    inp.value = sel.value;
+  }
+}
+
+
+// ==================== v34: DROPDOWN REKAP SHIFT, ICD-X 10 PENYAKIT, EDIT & PRINT ALAT ====================
+function toggleShiftReportDropdown() {
+  const body = document.getElementById('shiftReportBody');
+  const arrow = document.getElementById('srToggleArrow');
+  if (!body) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (arrow) arrow.textContent = isOpen ? '▾ Buka' : '▴ Tutup';
+  if (!isOpen) renderShiftReport();
+}
+
+const ICD_X_BUILTIN = [
+  ['diabetes melitus tipe 2', 'E11.9'], ['dm tipe 2', 'E11.9'], ['dm tipe 1', 'E10.9'], ['diabetes', 'E14.9'],
+  ['hipertensi emergency', 'I16.1'], ['hipertensi urgensi', 'I16.0'], ['hipertensi', 'I10'], ['ht', 'I10'],
+  ['chf', 'I50.9'], ['gagal jantung', 'I50.9'], ['dekompensasi kordis', 'I50.0'],
+  ['ckd stage v', 'N18.5'], ['ckd', 'N18.9'], ['gagal ginjal kronik', 'N18.9'], ['aki', 'N17.9'], ['gagal ginjal akut', 'N17.9'],
+  ['pneumonia', 'J18.9'], ['bronkopneumonia', 'J18.0'], ['ppok', 'J44.9'], ['copd', 'J44.9'], ['asma', 'J45.9'],
+  ['tb paru', 'A15.0'], ['tuberkulosis', 'A15.0'], ['efusi pleura', 'J90'],
+  ['sepsis', 'A41.9'], ['syok septik', 'R57.2'],
+  ['dhf', 'A91'], ['dbd', 'A91'], ['dengue', 'A90'], ['demam tifoid', 'A01.0'], ['typhoid', 'A01.0'],
+  ['gastroenteritis', 'A09'], ['gea', 'A09'], ['diare', 'A09'],
+  ['dispepsia', 'K30'], ['gastritis', 'K29.7'], ['gerd', 'K21.9'], ['melena', 'K92.1'], ['hematemesis', 'K92.0'],
+  ['sirosis hepatis', 'K74.6'], ['hepatitis', 'B19.9'], ['kolelitiasis', 'K80.2'],
+  ['ensefalopati metabolik', 'G93.4'], ['ensefalopati', 'G93.4'],
+  ['stroke iskemik', 'I63.9'], ['stroke hemoragik', 'I61.9'], ['stroke', 'I64'], ['cva', 'I64'],
+  ['anemia berat', 'D64.9'], ['anemia', 'D64.9'], ['leukemia', 'C95.9'],
+  ['isk', 'N39.0'], ['infeksi saluran kemih', 'N39.0'], ['uti', 'N39.0'], ['nefrolitiasis', 'N20.0'],
+  ['apendisitis', 'K35.8'], ['hernia', 'K40.9'], ['ileus', 'K56.7'], ['fraktur', 'T14.2'],
+  ['febris', 'R50.9'], ['demam', 'R50.9'], ['kejang demam', 'R56.0'], ['vertigo', 'R42'],
+  ['hipoglikemia', 'E16.2'], ['hiperglikemia', 'R73.9'], ['hipokalemia', 'E87.6'], ['hiponatremia', 'E87.1'],
+  ['acs', 'I24.9'], ['stemi', 'I21.3'], ['nstemi', 'I21.4'], ['angina', 'I20.9'], ['cad', 'I25.1'],
+  ['preeklamsia', 'O14.9'], ['partus', 'O80'], ['abortus', 'O06.9']
+];
+
+function lookupIcdX(dxName) {
+  if (!dxName) return '-';
+  const raw = String(dxName).trim();
+  // 1. Cek custom ICD-X yang disimpan di settings
+  if (settings && settings.icdMap && settings.icdMap[raw.toLowerCase()]) {
+    return settings.icdMap[raw.toLowerCase()];
+  }
+  // 2. Jika user sudah menuliskan kode ICD-X di dalam teks diagnosa (misal "E11.9 - DM Tipe 2")
+  const inlineMatch = raw.match(/\b([A-TV-Z]\d{2}(?:\.\d{1,2})?)\b/);
+  if (inlineMatch) return inlineMatch[1];
+  // 3. Cocokkan dengan kamus ICD-X bawaan
+  const low = raw.toLowerCase();
+  for (const [kw, code] of ICD_X_BUILTIN) {
+    if (low.includes(kw)) return code;
+  }
+  return '-';
+}
+
+function editCustomIcdX(dxName) {
+  const cur = lookupIcdX(dxName);
+  const val = prompt(`Masukkan Kode ICD-X untuk diagnosa:\n"${dxName}"`, cur === '-' ? '' : cur);
+  if (val === null) return;
+  if (!settings.icdMap) settings.icdMap = {};
+  const clean = val.trim().toUpperCase();
+  if (clean) settings.icdMap[dxName.toLowerCase()] = clean;
+  else delete settings.icdMap[dxName.toLowerCase()];
+  renderAlatAndStats();
+  triggerAutoPush();
+  toast(`Kode ICD-X untuk "${dxName}" diperbarui!`);
+}
+
+function openAlatModal(id) {
+  if (!canEditBed()) return;
+  const a = db.alat.find(x => x.id === id); if (!a) return;
+  document.getElementById('eaId').value = a.id;
+  document.getElementById('eaTgl').value = a.tgl || todayStr();
+  document.getElementById('eaShift').value = a.shift || 'P';
+  document.getElementById('eaJenis').value = a.jenis || 'MEDIS';
+  document.getElementById('eaNama').value = a.nama === '-' ? '' : (a.nama || '');
+  document.getElementById('eaBed').value = a.bed === '-' ? '' : (a.bed || '');
+  document.getElementById('eaUrgensi').value = a.urgensi || 'SEDANG';
+  document.getElementById('eaGejala').value = a.gejala === '-' ? '' : (a.gejala || '');
+  document.getElementById('eaPenyebab').value = a.penyebab === '-' ? '' : (a.penyebab || '');
+  document.getElementById('eaTujuan').value = a.tujuan === '-' ? '' : (a.tujuan || 'IPSRS');
+  document.getElementById('eaRtl').value = a.rtl === '-' ? '' : (a.rtl || '');
+  document.getElementById('eaStatus').value = a.status || 'BELUM';
+  document.getElementById('alatModal').classList.add('open');
+}
+function closeAlatModal() { document.getElementById('alatModal').classList.remove('open'); }
+function saveAlatModal() {
+  const id = Number(document.getElementById('eaId').value);
+  const a = db.alat.find(x => x.id === id); if (!a) return;
+  const nama = document.getElementById('eaNama').value.trim();
+  if (!nama) return toast('Nama alat / fasilitas wajib diisi.');
+  a.tgl = document.getElementById('eaTgl').value || a.tgl;
+  a.shift = document.getElementById('eaShift').value;
+  a.jenis = document.getElementById('eaJenis').value;
+  a.nama = nama;
+  a.bed = document.getElementById('eaBed').value.trim() || '-';
+  a.urgensi = document.getElementById('eaUrgensi').value;
+  a.gejala = document.getElementById('eaGejala').value.trim() || '-';
+  a.penyebab = document.getElementById('eaPenyebab').value.trim() || '-';
+  a.tujuan = document.getElementById('eaTujuan').value.trim() || 'IPSRS';
+  a.rtl = document.getElementById('eaRtl').value.trim() || '-';
+  a.status = document.getElementById('eaStatus').value;
+  closeAlatModal();
+  renderAll();
+  triggerAutoPush();
+  toast('Laporan kerusakan alat berhasil diperbarui!');
+}
+
+function printAlatReportDirect() {
+  if (!canPrint()) return toast('Mode Tamu tidak diizinkan mencetak laporan.');
+  const repSel = document.getElementById('reportType');
+  const pmEl = document.getElementById('reportPeriodMode');
+  if (repSel) repSel.value = 'alat';
+  if (pmEl) pmEl.value = 'bulanan';
+  onReportTypeChange();
+  printReport();
+}
+
+
+// ==================== v35: DROPDOWN PENGATURAN TERPADU (MINIMALIS) ====================
+function toggleSettingsDrop(key, forceOpen) {
+  const body = document.getElementById('setDropBody-' + key);
+  const arrow = document.getElementById('setDropArrow-' + key);
+  if (!body) return;
+  const open = (typeof forceOpen === 'boolean') ? forceOpen : (body.style.display === 'none');
+  body.style.display = open ? 'block' : 'none';
+  if (arrow) arrow.textContent = open ? '▴ Tutup' : '▾ Buka';
+  if (open && key === 'dataruang') initDataRuangTab();
+}
+
+function toggleAllSettingsDropdowns(open) {
+  ['dataruang', 'identitas', 'master', 'sync', 'superadmin'].forEach(k => toggleSettingsDrop(k, open));
+}
+
+function openSettingsDataRuang() {
+  switchTab('settings', document.getElementById('nav-settings'));
+  toggleSettingsDrop('dataruang', true);
 }
 
 // Preload voices for Web Speech API
