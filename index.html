@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v29 — Data Resmi STR, SIPP & DRH Lengkap Ruangan Manggis 3</title>
+<title>Desk Karu Ready v30 — Tombol 1-Klik Terapkan & Push Data Resmi Manggis 3</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -1232,6 +1232,7 @@
                     <input id="setDrhPassword" style="width:140px;" placeholder="Password DRH">
                     <button class="btn btn-sm btn-gold" onclick="saveDrhPassword()">💾 Simpan</button>
                     <button class="btn btn-sm btn-success" onclick="openNewEmployeeDrh()">➕ Tambah Pegawai Baru (DRH)</button>
+                    <button class="btn btn-sm btn-info" id="btnApplyOfficialM3" onclick="forceApplyAndPushOfficialRoomData()" title="Timpa data lama dengan data resmi PDF terbaru lalu langsung Push ke Google Sheets (Data Pasien & Foto tetap aman)">⚡ Terapkan &amp; Push Data Resmi</button>
                   </div>
                 </div>
               </div>
@@ -1533,6 +1534,7 @@
               <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                 <select id="drRoomPicker" onchange="loadDataRuangTab(this.value)" style="width:auto; min-width:190px; border-color:var(--gold); font-weight:700;"></select>
                 <button type="button" class="btn btn-sm btn-gold" onclick="syncCurrentRoomFromSheet()">🔄 Sinkronisasi</button>
+                <button type="button" class="btn btn-sm btn-info" id="btnDrApplyOfficial" onclick="forceApplyAndPushOfficialRoomData()" title="Timpa data lama ruangan ini dengan data resmi terbaru lalu langsung Push ke Google Sheets">⚡ Terapkan &amp; Push Data Resmi</button>
                 <button type="button" class="btn btn-sm btn-info" id="btnDrNewRoom" onclick="resetDataRuangTabForNew()">➕ Ruangan Baru</button>
                 <button type="button" class="btn btn-sm btn-success" id="btnDrCleanDup" onclick="runCleanAllRoomsAndStaff()">🧹 Bersihkan Duplikat</button>
               </div>
@@ -7386,6 +7388,109 @@ function applyManggis3OfficialStrSippV29() {
 }
 
 applyManggis3OfficialStrSippV29();
+
+
+// ==================== v30: TOMBOL 1-KLIK TERAPKAN & PUSH DATA RESMI (ANTI-TIMPA AUTO-PULL) ====================
+function findMatchingOldBio(oldList, newName) {
+  if (!Array.isArray(oldList) || !newName) return null;
+  const clean = s => String(s || '').toLowerCase()
+    .replace(/^(ns\.|bd\.|h\.|hj\.)\s*/i, '')
+    .split(',')[0].replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const target = clean(newName);
+  const tWords = target.split(' ').filter(w => w.length >= 3);
+  let found = oldList.find(b => clean(b.name) === target);
+  if (found) return found;
+  if (tWords.length >= 2) {
+    found = oldList.find(b => {
+      const c = clean(b.name);
+      return tWords.slice(0, 2).every(w => c.includes(w));
+    });
+  }
+  return found || null;
+}
+
+async function forceApplyAndPushOfficialRoomData() {
+  if (!canKaruEdit()) return toast('Hanya Admin/Karu atau Superadmin yang dapat menjalankan fitur ini.');
+  const targetRoom = currentRoom || 'MANGGIS3';
+  const defCfg = getDefaultSettingsForRoom(targetRoom);
+  const jmlStaff = (defCfg.biodata || []).length;
+
+  const ok = confirm(
+    `⚡ TERAPKAN & PUSH DATA RESMI — RUANG ${defCfg.ruangan}\n\n` +
+    `Tindakan ini akan:\n` +
+    `1. Memperbarui ${jmlStaff} data pegawai (Nama, Jabatan, STR, SIPP, TTL, Alamat & DRH resmi dari lampiran).\n` +
+    `2. Mempertahankan Foto Pegawai, No. HP, NIK, dan seluruh DATA PASIEN yang sudah ada.\n` +
+    `3. Langsung mengirim (Push) ke Google Sheets agar tidak tertimpa data lama saat login berikutnya.\n\n` +
+    `Lanjutkan sekarang?`
+  );
+  if (!ok) return;
+
+  const oldBio = Array.isArray(settings.biodata) ? settings.biodata : [];
+  const oldUsers = Array.isArray(settings.users) ? settings.users : [];
+
+  // Gabungkan data resmi baru dengan foto & isian DRH tambahan yang sudah pernah diisi user
+  const mergedBio = defCfg.biodata.map(nb => {
+    const ob = findMatchingOldBio(oldBio, nb.name);
+    if (!ob) return nb;
+    const od = ob.drh || {};
+    const nd = nb.drh || {};
+    const mergedDrh = Object.assign({}, od, nd, {
+      foto: od.foto || nd.foto || '',
+      nik: od.nik || nd.nik || '',
+      kartuBerobat: od.kartuBerobat || nd.kartuBerobat || '',
+      hp: od.hp || nd.hp || '',
+      email: od.email || nd.email || '',
+      tinggi: od.tinggi || nd.tinggi || '',
+      berat: od.berat || nd.berat || '',
+      pendFormal: (Array.isArray(od.pendFormal) && od.pendFormal.length) ? od.pendFormal : (nd.pendFormal || []),
+      pendLatih: (Array.isArray(od.pendLatih) && od.pendLatih.length) ? od.pendLatih : (nd.pendLatih || []),
+      riwayatKerja: (Array.isArray(od.riwayatKerja) && od.riwayatKerja.length) ? od.riwayatKerja : (nd.riwayatKerja || []),
+      penghargaan: (Array.isArray(od.penghargaan) && od.penghargaan.length) ? od.penghargaan : (nd.penghargaan || []),
+      kelPasangan: (Array.isArray(od.kelPasangan) && od.kelPasangan.length) ? od.kelPasangan : (nd.kelPasangan || []),
+      kelAnak: (Array.isArray(od.kelAnak) && od.kelAnak.length) ? od.kelAnak : (nd.kelAnak || []),
+      kelOrtu: (Array.isArray(od.kelOrtu) && od.kelOrtu.length) ? od.kelOrtu : (nd.kelOrtu || []),
+      kelMertua: (Array.isArray(od.kelMertua) && od.kelMertua.length) ? od.kelMertua : (nd.kelMertua || []),
+      kelSaudara: (Array.isArray(od.kelSaudara) && od.kelSaudara.length) ? od.kelSaudara : (nd.kelSaudara || []),
+      strSipp: nd.strSipp || od.strSipp || []
+    });
+    return Object.assign({}, ob, nb, {
+      ktp: (ob.ktp && ob.ktp !== '-') ? ob.ktp : (nb.ktp || '-'),
+      drh: mergedDrh
+    });
+  });
+
+  // Pertahankan password lama jika user pernah mengganti passwordnya
+  const mergedUsers = defCfg.users.map(nu => {
+    const ou = findMatchingOldBio(oldUsers, nu.name);
+    return ou ? Object.assign({}, nu, { pass: ou.pass || nu.pass, role: nu.role }) : nu;
+  });
+
+  settings.karu = defCfg.karu;
+  settings.nip = defCfg.nip;
+  settings.sipp = defCfg.sipp;
+  settings.biodata = mergedBio;
+  settings.users = mergedUsers;
+
+  saveLocalRoomData();
+  applyRoleUI();
+  fillSettingsForm();
+  renderAll();
+  if (document.getElementById('tab-dataruang').classList.contains('active')) initDataRuangTab();
+
+  // Langsung Push ke Google Sheets
+  if (!getGlobalSheetsUrl()) {
+    toast('✅ Data resmi diterapkan di lokal! (Isi URL Sheets di Pengaturan untuk Push ke server)');
+    return;
+  }
+  toast('⏳ Mengirim data resmi ke Google Sheets...');
+  const pushed = await syncToSheets(false);
+  if (pushed) {
+    if (currentRole === 'superadmin') await pushGlobalRegistryToMaster();
+    toast(`✅ SUKSES! ${mergedBio.length} data resmi Ruang ${settings.ruangan} telah masuk ke Google Sheets!`);
+  } else {
+    toast('⚠️ Data sudah tampil di aplikasi, tapi gagal Push ke server. Klik ☁️ Push lagi saat koneksi stabil.');
+  }
+}
 
 // Preload voices for Web Speech API
 if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); }
