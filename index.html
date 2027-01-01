@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v24 — Anti-Kontaminasi Ruangan, Sinkron Karyawan Unik & Pasien Heropname</title>
+<title>Desk Karu Ready v25 — Menu Sederhana, Nama Karyawan Unik & Sistem Warning Sinkronisasi</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -769,7 +769,7 @@
         <button class="tab-btn" id="nav-alat" onclick="switchTab('alat', this)">🔧 Kerusakan Alat</button>
         <button class="tab-btn" id="nav-karu" onclick="switchTab('karu', this)">📋 Karu Ready</button>
         <button class="tab-btn" id="nav-laporan" onclick="switchTab('laporan', this)">🖨️ Laporan Cetak</button>
-        <button class="tab-btn" id="nav-superadmin" onclick="switchTab('superadmin', this)" style="display:none;">🏛️ SDM (SMF & Petugas)</button>
+        <button class="tab-btn" id="nav-superadmin" onclick="switchTab('superadmin', this)" style="display:none;">👑 Superadmin (SMF & Supervisor)</button>
         <button class="tab-btn" id="nav-dataruang" onclick="switchTab('dataruang', this)" style="display:none;">🏥 Data Ruangan & SDM</button>
         <button class="tab-btn" id="nav-settings" onclick="switchTab('settings', this)">⚙️ Pengaturan</button>
         <button class="tab-btn" id="nav-supervisor" onclick="switchTab('supervisor', this)" style="display:none;">🛡️ Monitoring & Laporan Supervisor</button>
@@ -801,6 +801,21 @@
       </header>
 
       <main>
+        <!-- SYSTEM SYNC WARNING BANNER -->
+        <div id="syncWarningBanner" class="no-print" style="display:none; background:rgba(239,68,68,0.14); border:1.5px solid #ef4444; border-radius:10px; padding:11px 14px; margin-bottom:14px; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:220px;">
+            <span style="font-size:20px;">⚠️</span>
+            <div>
+              <b id="syncWarnTitle" style="color:#fca5a5; font-size:13.5px;">Peringatan Sinkronisasi Data!</b>
+              <div id="syncWarnMsg" style="font-size:12px; color:#fecaca;">Sebagian data belum tersinkron dengan server Google Sheets.</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-gold" onclick="forceFullSyncCheck()">🔄 Sinkronkan Sekarang</button>
+            <button class="btn btn-xs" onclick="document.getElementById('syncWarningBanner').style.display='none'">Tutup</button>
+          </div>
+        </div>
+
         <!-- ==================== TAB 1: INPUT DATA ==================== -->
         <section id="tab-input" class="tab-panel active">
           <div class="grid-4" id="kpiBar"></div>
@@ -1394,16 +1409,19 @@
           <div class="grid-4" id="clusterKpiBar"></div>
           <div class="card" style="border-color:var(--gold);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-              <h2 style="margin:0;">👑 Panel Superadmin — Master Ruangan, Supervisor & SDM</h2>
+              <div>
+                <h2 style="margin:0;">👑 Panel Superadmin — SMF, Petugas &amp; User Supervisor</h2>
+                <small style="color:var(--muted);">Untuk tambah/edit ruangan &amp; pegawai per-kolom, gunakan menu <b>🏥 Data Ruangan &amp; SDM</b> agar tidak membingungkan.</small>
+              </div>
               <div class="sub-tabs" style="margin:0;">
-                <button class="sub-tab active" onclick="switchSaSub('rooms', this)">🏥 Master Ruangan & Bed</button>
+                <button class="sub-tab active" onclick="switchSaSub('sdm', this)">🏛️ Rekap SDM per SMF</button>
                 <button class="sub-tab" onclick="switchSaSub('supervisors', this)">🛡️ User Supervisor</button>
-                <button class="sub-tab" onclick="switchSaSub('sdm', this)">🏛️ SDM (SMF & Petugas)</button>
+                <button class="btn btn-sm btn-gold" onclick="switchTab('dataruang', document.getElementById('nav-dataruang'))">🏥 Buka Data Ruangan &amp; SDM</button>
               </div>
             </div>
 
             <!-- SUB 1: MASTER RUANGAN, CLUSTER, KARU, STAFF, KAPASITAS & PENAMAAN BED -->
-            <div id="sa-rooms" class="sa-pane">
+            <div id="sa-rooms" class="sa-pane" style="display:none;">
               <div style="background:#0d1017; border:1px solid var(--border); border-radius:9px; padding:14px; margin-bottom:16px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                   <h3 id="saRoomFormTitle" style="margin:0; color:var(--gold);">➕ Tambah / Edit Master Ruangan Baru</h3>
@@ -1488,7 +1506,7 @@
             </div>
 
             <!-- SUB 3: SDM (CLUSTER & SEMUA PETUGAS) -->
-            <div id="sa-sdm" class="sa-pane" style="display:none;">
+            <div id="sa-sdm" class="sa-pane">
               <div class="toolbar">
                 <div><label>Filter SMF</label><select id="saFilterCluster" onchange="renderSuperadminCluster()"><option value="">Semua SMF</option></select></div>
                 <div><label>Filter Ruangan</label><select id="saFilterRoom" onchange="renderSuperadminCluster()"><option value="">Semua Ruangan</option></select></div>
@@ -1579,7 +1597,14 @@
         <!-- ==================== TAB 8: PENGATURAN (AKUN USERNAME TERPISAH DARI BIODATA) ==================== -->
         <section id="tab-settings" class="tab-panel">
           <!-- FORM KHUSUS PENGISIAN DATA RUANGAN BARU (SETARA FITUR MANGGIS 3) -->
-          <div class="card" id="settingsNewRoomCard" style="border-color:#38bdf8;">
+          <div class="card" style="border-color:#38bdf8; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 16px;">
+            <div>
+              <b style="color:#7dd3fc; font-size:13.5px;">🏥 Tambah / Edit Ruangan &amp; Pegawai Per-Kolom</b>
+              <div style="font-size:12px; color:var(--muted);">Fitur pengelolaan ruangan dan pegawai telah disatukan di tab khusus agar lebih ringkas.</div>
+            </div>
+            <button class="btn btn-sm btn-gold" onclick="switchTab('dataruang', document.getElementById('nav-dataruang'))">🏥 Buka Tab Data Ruangan &amp; SDM</button>
+          </div>
+          <div class="card" id="settingsNewRoomCard" style="display:none !important;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
               <div>
                 <h2 id="setNrFormTitle" style="margin:0; color:#7dd3fc;">🏥 Form Pengisian Data Ruangan Baru (Setara Manggis 3)</h2>
@@ -2789,6 +2814,14 @@ function getDefaultSettingsForRoom(roomId) {
       perawat: ['NS. RAKA PRATAMA, S.Kep','NS. AULIA RAHMA, S.Kep., Ners','NS. FARHAN HAKIM, S.Kep','NS. NADIRA PUTRI, S.Kep., Ners','NS. KEVIN SAPUTRA, S.Kep','NS. MUTIA ZAHRA, S.Kep., Ners'],
       admin: 'TASYA KAMILA, S.E', pramubakti: 'DODI PERMANA',
       beds: ['VIP 01','VIP 02','VIP 03','VIP 04','VIP 05','VIP 06','VIP 07','VIP 08','VIP 09','VIP 10','VVIP 01','VVIP 02']
+    },
+    ALPUKAT: {
+      ruangan: 'ALPUKAT', cluster: 'SMF Anak', kelas: 'I, II, III', tt: 14, awal: 5,
+      karu: 'NS. RATNA KOMALA, S.Kep., Ners', nip: '19800514 200604 2 019', sipp: '503/901/SIPP/DPMPTSP/2023',
+      katim1: 'NS. HENDRIK PRASETYA, S.Kep., Ners', katim2: 'NS. WULANDARI PUTRI, S.Kep., Ners',
+      perawat: ['NS. BAGAS PRAMONO, A.Md.Kep','NS. LILIANI KUSUMA, S.Kep','NS. TEGUH SANTOSO, A.Md.Kep','NS. NIRMALA DEWI, S.Kep., Ners','NS. YUDHA MAHENDRA, A.Md.Kep','NS. KARTIKA SARI, S.Kep','NS. PRADIPTA WIJAYA, A.Md.Kep','NS. SEKAR ARUM, S.Kep., Ners','NS. BINTANG SAPUTRA, A.Md.Kep','NS. AMELIA ZAHRA, S.Kep'],
+      admin: 'RAHMADANI PUTRA, A.Md', pramubakti: 'SUPARMAN HADI',
+      beds: ['Kamar 1 Bed A','Kamar 1 Bed B','Kamar 2 Bed A','Kamar 2 Bed B','Kamar 3 Bed A','Kamar 3 Bed B','Kamar 4 Bed A','Kamar 4 Bed B','Kamar 5 Bed A','Kamar 5 Bed B','Anak 01','Anak 02','Anak 03','Anak 04']
     }
   };
 
@@ -2982,32 +3015,35 @@ async function fetchRoomFromServer(roomId, localSet) {
   if (!url) return { payload: null, onlineOk: false };
   const primaryPin = (localSet && localSet.serverPin) || SERVER_ROOM_PINS[roomId] || '3333';
   const pinsToTry = Array.from(new Set([primaryPin, SERVER_ROOM_PINS[roomId] || '3333', '3333', '1111']));
-  for (const pinTry of pinsToTry) {
-    try {
-      const res = await fetch(`${url}?action=pull&roomId=${encodeURIComponent(roomId)}&pin=${encodeURIComponent(pinTry)}&_t=${Date.now()}`, {
-        method: 'GET', redirect: 'follow', cache: 'no-store'
-      });
-      const json = JSON.parse(await res.text());
-      if (json && json.status === 'empty') return { payload: null, onlineOk: true };
-      if (json && json.db) {
-        // PROTEKSI ANTI-KONTAMINASI: Pastikan payload server benar-benar milik roomId ini!
-        const reqCode = String(roomId || '').toUpperCase().replace(/[^A-Z0-9_]/g, '');
-        const respCode = String(json.roomId || (json.settings && json.settings.roomCode) || (json.settings && json.settings.ruangan) || '').toUpperCase().replace(/[^A-Z0-9_]/g, '');
-        const respKaru = String((json.settings && json.settings.karu) || '').toLowerCase();
-        if (reqCode && reqCode !== 'MANGGIS3') {
-          if (respCode && respCode !== reqCode) {
-            return { payload: null, onlineOk: true, mismatch: true };
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    for (const pinTry of pinsToTry) {
+      try {
+        const res = await fetch(`${url}?action=pull&roomId=${encodeURIComponent(roomId)}&pin=${encodeURIComponent(pinTry)}&_t=${Date.now()}`, {
+          method: 'GET', redirect: 'follow', cache: 'no-store'
+        });
+        const json = JSON.parse(await res.text());
+        if (json && json.status === 'empty') return { payload: null, onlineOk: true };
+        if (json && json.db) {
+          // PROTEKSI ANTI-KONTAMINASI: Pastikan payload server benar-benar milik roomId ini!
+          const reqCode = String(roomId || '').toUpperCase().replace(/[^A-Z0-9_]/g, '');
+          const respCode = String(json.roomId || (json.settings && json.settings.roomCode) || (json.settings && json.settings.ruangan) || '').toUpperCase().replace(/[^A-Z0-9_]/g, '');
+          const respKaru = String((json.settings && json.settings.karu) || '').toLowerCase();
+          if (reqCode && reqCode !== 'MANGGIS3') {
+            if (respCode && respCode !== reqCode) {
+              return { payload: null, onlineOk: true, mismatch: true };
+            }
+            if (respKaru.includes('indra permadi')) {
+              return { payload: null, onlineOk: true, mismatch: true };
+            }
           }
-          if (respKaru.includes('indra permadi')) {
-            return { payload: null, onlineOk: true, mismatch: true };
-          }
+          return { payload: json, onlineOk: true };
         }
-        return { payload: json, onlineOk: true };
+        if (json && json.status === 'unauthorized') continue;
+      } catch {
+        // retry on next attempt
       }
-      if (json && json.status === 'unauthorized') continue;
-    } catch {
-      return { payload: null, onlineOk: false };
     }
+    if (attempt === 1) await new Promise(r => setTimeout(r, 350));
   }
   return { payload: null, onlineOk: false };
 }
@@ -7121,6 +7157,121 @@ function checkHeropnameHistory() {
 
 // Jalankan pembersihan otomatis ringan saat halaman dibuka pertama kali
 cleanAllRoomsAndStaffSilent();
+
+
+// ==================== v25: RANDOM NAMA UNIK (NON-MANGGIS 3) & SISTEM WARNING SINKRONISASI ====================
+let _hasUnsyncedLocal = false;
+let _lastSyncFailedRooms = [];
+
+const RAND_FIRST = ['ADI','AGUS','ANDI','ANISA','ARIF','AYU','BAGUS','BAYU','BIMA','CITRA','DANI','DEWI','DIAN','DINI','EKA','EKO','FAJAR','FARAH','FITRI','GALIH','GITA','HADI','HANA','HENDRA','ILHAM','INDAH','INTAN','IRFAN','JOKO','KARTIKA','KEVIN','LESTARI','LINA','MAYA','MEGA','NANDA','NIA','NOVI','NUR','PUTRA','PUTRI','RAFI','RAHMA','RAMA','RANI','RATNA','REZA','RINA','RISKA','RIZKI','SARI','SINTA','SITI','SURYA','TANTI','TARI','TEGUH','TIARA','WAHYU','WIDA','YOGI','YULI','YUNI','ZAKI'];
+const RAND_LAST = ['PRATAMA','SAPUTRA','WIJAYA','KUSUMA','LESTARI','HIDAYAT','SETIAWAN','NUGRAHA','PERMANA','RAMADHAN','MAULANA','RAHMAWATI','ANGGRAENI','PUSPITA','HANDAYANI','SANTOSO','KARTIKA','UTAMI','MARLINA','SURYANI','HERMAWAN','GUNAWAN','KURNIAWAN','HARTATI','KOMALASARI','ROHAETI','SAEPUDIN','FADHILAH','AMALIA','ZAHRA','PRAMONO','MAHENDRA'];
+
+function generateUniqueRandomName(usedSet, suffix = ', A.Md.Kep') {
+  for (let tries = 0; tries < 200; tries++) {
+    const f = RAND_FIRST[Math.floor(Math.random() * RAND_FIRST.length)];
+    const l = RAND_LAST[Math.floor(Math.random() * RAND_LAST.length)];
+    if (f === l) continue;
+    const candidate = `${f} ${l}${suffix}`;
+    if (!usedSet.has(candidate.toLowerCase())) {
+      usedSet.add(candidate.toLowerCase());
+      return candidate;
+    }
+  }
+  const fallback = `STAF ${Math.floor(1000 + Math.random() * 9000)}${suffix}`;
+  usedSet.add(fallback.toLowerCase());
+  return fallback;
+}
+
+function showSyncWarning(title, msg) {
+  const b = document.getElementById('syncWarningBanner');
+  if (!b) return;
+  document.getElementById('syncWarnTitle').textContent = title || '⚠️ Peringatan Sinkronisasi Data!';
+  document.getElementById('syncWarnMsg').textContent = msg || 'Data belum tersinkron penuh dengan server Google Sheets.';
+  b.style.display = 'flex';
+}
+
+function hideSyncWarning() {
+  const b = document.getElementById('syncWarningBanner');
+  if (b) b.style.display = 'none';
+}
+
+async function forceFullSyncCheck() {
+  if (!getGlobalSheetsUrl()) {
+    showSyncWarning('⚠️ URL Server Belum Diatur', 'Masukkan URL Google Apps Script di menu Pengaturan agar data bisa disinkronkan.');
+    return;
+  }
+  setSyncPill('busy', '🟡 Cek & Sinkron...');
+  let failed = [];
+  if (canInput() && _hasUnsyncedLocal) {
+    const okPush = await syncToSheets(true);
+    if (!okPush) failed.push(currentRoom + ' (Gagal Push)');
+    else _hasUnsyncedLocal = false;
+  }
+  if (currentRole === 'supervisor' || currentRole === 'superadmin') {
+    const rooms = getKnownRooms();
+    await Promise.all(rooms.map(async rid => {
+      const { payload, onlineOk } = await fetchRoomFromServer(rid, getRoomSettingsCached(rid));
+      if (!onlineOk) { failed.push(rid); return; }
+      if (payload && payload.settings) {
+        const merged = deepMergeSettings(getDefaultSettingsForRoom(rid), payload.settings, rid);
+        if (rid === 'MANGGIS3') syncRegistryFromMasterSettings(merged);
+        safeSet(`sim_sensus_set_${rid}`, JSON.stringify(merged));
+      }
+      if (payload && payload.db) {
+        safeSet(`sim_sensus_db_${rid}`, JSON.stringify(normalizeDB(payload.db)));
+      }
+    }));
+  } else {
+    const { payload, onlineOk } = await fetchRoomFromServer(currentRoom, settings);
+    if (!onlineOk) failed.push(currentRoom);
+    else if (payload && payload.db) {
+      db = normalizeDB(payload.db);
+      if (payload.settings) settings = deepMergeSettings(getDefaultSettingsForRoom(currentRoom), payload.settings, currentRoom);
+      saveLocalRoomData();
+    }
+  }
+  _lastSyncFailedRooms = failed;
+  if (failed.length) {
+    setSyncPill('err', '🔴 Belum Sinkron');
+    showSyncWarning('⚠️ Sinkronisasi Belum Lengkap!', `Ruangan gagal terhubung ke server: ${failed.join(', ')}. Periksa koneksi internet lalu klik Sinkronkan Sekarang.`);
+    toast('⚠️ Sebagian ruangan gagal sinkron!');
+  } else {
+    setSyncPill('ok', '🟢 Semua Tersinkron');
+    hideSyncWarning();
+    if (currentRole === 'supervisor') renderSupervisorDashboard();
+    else renderAll();
+    toast('✅ Semua data ruangan, karyawan & pasien sudah tersinkron!');
+  }
+}
+
+// Wrap triggerAutoPush & syncToSheets to track unsynced local changes and trigger warning on failure
+const _origTriggerAutoPush = triggerAutoPush;
+triggerAutoPush = function() {
+  _hasUnsyncedLocal = true;
+  _origTriggerAutoPush();
+};
+const _origSyncToSheets = syncToSheets;
+syncToSheets = async function(silent = false) {
+  const ok = await _origSyncToSheets(silent);
+  if (ok) {
+    _hasUnsyncedLocal = false;
+    if (!_lastSyncFailedRooms.length) hideSyncWarning();
+  } else {
+    showSyncWarning('⚠️ Gagal Mengirim Data ke Server!', 'Perubahan terbaru baru tersimpan di perangkat ini (lokal) dan belum masuk ke Google Sheets. Klik Sinkronkan Sekarang saat internet stabil.');
+  }
+  return ok;
+};
+
+// Override enterSession check to show warning if login pull was offline
+const _origEnterSession = enterSession;
+enterSession = function(roomId, userName, role, roomSettings, serverPayload, onlineOk) {
+  _origEnterSession(roomId, userName, role, roomSettings, serverPayload, onlineOk);
+  if (!onlineOk) {
+    showSyncWarning('⚠️ Mode Offline — Data Belum Tersinkron!', 'Saat login, koneksi ke server Google Sheets gagal. Data yang tampil adalah cache lokal terakhir. Klik Sinkronkan Sekarang jika internet sudah terhubung.');
+  } else {
+    hideSyncWarning();
+  }
+};
 
 // Preload voices for Web Speech API
 if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); }
