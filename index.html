@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v26 — Menu Rapi Tanpa Tumpang Tindih, Sinkron Ruangan Instan & Tab DATA KARYAWAN</title>
+<title>Desk Karu Ready v28 — 6 Ruangan Fokus, Penamaan Bed Dinamis & Sinkron Sheet Pasien/Karyawan</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -788,6 +788,7 @@
           <button class="btn btn-sm menu-toggle" onclick="toggleSidebar()">☰ Menu</button>
           <span id="hdrTitle" style="font-weight:700; color:var(--gold); font-size:15px;">Ruang Manggis 3</span>
           <select id="saTopRoomSwitcher" onchange="switchSuperadminRoom(this.value)" style="display:none; width:auto; padding:4px 8px; font-size:12px; border-color:var(--gold); color:var(--gold); font-weight:700;"></select>
+          <button class="btn btn-sm btn-gold" id="btnTopSyncNow" onclick="syncCurrentRoomFromSheet()" title="Tarik data terbaru dari Google Sheets (Anti-Duplikat)">🔄 Sinkronisasi</button>
           <span id="rolePill" class="pill pill-role">👑 SUPERADMIN</span>
           <span id="syncPill" class="pill">⚪ Lokal</span>
         </div>
@@ -1178,6 +1179,7 @@
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
               <span style="font-weight:700; color:#7dd3fc; font-size:14px;">👁️ Mode Supervisi</span>
               <select id="guestRoomSwitcher" onchange="switchGuestRoom(this.value)" style="width:auto; min-width:210px; padding:6px 10px;"></select>
+              <button class="btn btn-sm btn-gold" onclick="syncCurrentRoomFromSheet()">🔄 Sinkronisasi</button>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-sm btn-gold" id="btnGuestDrhStatus" onclick="openGuestDrhAuth()">🔐 Buka Akses DRH</button>
@@ -1522,20 +1524,15 @@
         
         <!-- ==================== TAB BARU: DATA RUANGAN & SDM (PER-KOLOM SINKRON KARU READY) ==================== -->
         <section id="tab-dataruang" class="tab-panel">
-          <div class="sub-tabs" style="margin-bottom:12px;">
-            <button class="sub-tab active" id="drSubBtnRoom" onclick="switchDrSub('room', this)">🏥 Data Ruangan &amp; Pegawai (Per-Kolom)</button>
-            <button class="sub-tab" id="drSubBtnAkun" onclick="switchDrSub('akun', this)">🔑 Manajemen Akun Login &amp; Akses</button>
-          </div>
-
-          <div id="dr-pane-room" class="dr-pane">
-            <div class="card" style="border-color:var(--gold);">
+          <div class="card" style="border-color:var(--gold);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
               <div>
-                <h2 style="margin:0;">🏥 Data Ruangan &amp; Pegawai (Per-Kolom → Sinkron ke Karu Ready)</h2>
-                <small style="color:var(--muted);">Nama Ruangan otomatis disinkronkan dengan Kode Ruangan (misal ARBEN2 → ARBEN 2). Tidak boleh ada nama ruangan atau karyawan yang duplikat.</small>
+                <h2 style="margin:0;">🏥 Data Ruangan, Pegawai &amp; Akun Login — <span id="userRoomBadge">MANGGIS 3</span></h2>
+                <small style="color:var(--muted);">Satu tempat ringkas untuk konfigurasi ruangan dan akun login. <b>Edit Nama, Jabatan &amp; Biodata hanya dilakukan melalui DRH Pegawai</b> agar data tidak bentrok/duplikat.</small>
               </div>
               <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                 <select id="drRoomPicker" onchange="loadDataRuangTab(this.value)" style="width:auto; min-width:190px; border-color:var(--gold); font-weight:700;"></select>
+                <button type="button" class="btn btn-sm btn-gold" onclick="syncCurrentRoomFromSheet()">🔄 Sinkronisasi</button>
                 <button type="button" class="btn btn-sm btn-info" id="btnDrNewRoom" onclick="resetDataRuangTabForNew()">➕ Ruangan Baru</button>
                 <button type="button" class="btn btn-sm btn-success" id="btnDrCleanDup" onclick="runCleanAllRoomsAndStaff()">🧹 Bersihkan Duplikat</button>
               </div>
@@ -1564,29 +1561,44 @@
                 </select>
               </div>
               <div><label>Kelas Perawatan</label><input id="drKelas" value="I, II, III / Titipan"></div>
-              <div><label>Kapasitas TT</label><input type="number" id="drTT" min="1" max="100" value="20"></div>
+              <div><label>Kapasitas TT</label><input type="number" id="drTT" min="1" max="100" value="20" oninput="generateDrBedPreview()"></div>
+              <div>
+                <label>Format Penamaan Bed (Otomatis / Pesanan)</label>
+                <select id="drBedPattern" onchange="generateDrBedPreview()">
+                  <option value="CUSTOM">✏️ Custom (Edit Manual di Bawah)</option>
+                  <option value="ISOLASI_AB">Kamar 1 (ISOLASI), Kamar 2 Bed A/B, ...</option>
+                  <option value="KAMAR_AB">Kamar 1 Bed A, Kamar 1 Bed B, ...</option>
+                  <option value="AB">1A, 1B, 2A, 2B, ...</option>
+                  <option value="VIP">VIP 01, VIP 02, ...</option>
+                  <option value="ANGKA">Bed 1, Bed 2, Bed 3, ...</option>
+                </select>
+              </div>
+              <div><label>Jumlah Bed Isolasi</label><input type="number" id="drIsoCount" min="0" max="20" value="1" oninput="generateDrBedPreview()"></div>
               <div><label>NIP Kepala Ruangan</label><input id="drKaruNip" placeholder="NIP Karu"></div>
               <div><label>SIPP Kepala Ruangan</label><input id="drKaruSipp" placeholder="No. SIPP Karu"></div>
-              <div style="grid-column: span 2;">
-                <label>Daftar Penamaan Bed (1 baris = 1 bed)</label>
-                <textarea id="drBedList" style="min-height:68px;" placeholder="Kamar 1 (ISOLASI)&#10;Kamar 2 Bed A"></textarea>
+              <div style="grid-column: 1 / -1;">
+                <label>Daftar Penamaan Bed (1 baris = 1 bed — otomatis berubah saat pilih format, atau ketik manual sesuai pesanan)</label>
+                <textarea id="drBedList" style="min-height:84px;" placeholder="Kamar 1 (ISOLASI)&#10;Kamar 2 Bed A&#10;Kamar 2 Bed B"></textarea>
               </div>
             </div>
 
             <div class="drh-sec-bar" style="margin-top:14px;">
-              <h3>👥 Daftar Pegawai Ruangan (Per-Kolom — Wajib Ada Kepala Ruangan &amp; Tidak Boleh Duplikat)</h3>
-              <button type="button" class="btn btn-xs btn-gold" onclick="addDrStaffRow()">➕ Tambah Baris Pegawai</button>
+              <h3>👥 Daftar Pegawai &amp; Akun Login (Nama &amp; Jabatan Terkunci — Edit via DRH)</h3>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <input id="drStaffSearch" oninput="filterDrStaffTable()" placeholder="🔍 Cari nama pegawai..." style="width:180px; padding:4px 8px; font-size:12px;">
+                <button type="button" class="btn btn-xs btn-success" onclick="openNewEmployeeDrh()">➕ Tambah Pegawai (via DRH)</button>
+              </div>
             </div>
             <div class="table-wrap">
               <table class="drh-dyn-table">
                 <thead>
                   <tr>
-                    <th style="width:42px;">No</th>
-                    <th>Nama Lengkap &amp; Gelar</th>
-                    <th style="width:200px;">Jabatan</th>
-                    <th style="width:130px;">Password Login</th>
-                    <th style="width:140px;">Hak Akses</th>
-                    <th style="width:46px;">✕</th>
+                    <th style="width:38px;">No</th>
+                    <th>Nama Lengkap &amp; Gelar (Edit di DRH)</th>
+                    <th style="width:185px;">Jabatan (Edit di DRH)</th>
+                    <th style="width:125px;">Password Login</th>
+                    <th style="width:140px;">Hak Akses / Level</th>
+                    <th style="width:115px;">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="drStaffTbody"></tbody>
@@ -1594,63 +1606,9 @@
             </div>
 
             <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <button class="btn btn-gold" onclick="saveDataRuangTab()">💾 Simpan Data Ruangan &amp; Sinkron ke Karu Ready</button>
-              <small style="color:var(--muted);">Otomatis memperbarui Biodata Karyawan, DRH Pegawai, Akun Login, dan Google Sheets.</small>
+              <button class="btn btn-gold" onclick="saveDataRuangTab()">💾 Simpan Data Ruangan &amp; Akun Login</button>
+              <small style="color:var(--muted);">Otomatis tersimpan ke Google Sheets (tab <b>DATA KARYAWAN</b>) tanpa duplikat.</small>
             </div>
-          </div>
-          </div>
-
-          <div id="dr-pane-akun" class="dr-pane" style="display:none;">
-            <div class="card" style="border-color:var(--gold);">
-            <h2>🔑 Manajemen Akun Login & Akses — <span id="userRoomBadge">MANGGIS 3</span></h2>
-            <p style="font-size:12px; color:var(--muted); margin-top:0;">
-              Pendaftaran akun baru hanya untuk <b>Superadmin & Admin</b>. Fitur <b>Edit Akun</b> khusus <b>Superadmin</b>. Level <b>Katim</b> dapat mencetak seluruh dokumen laporan.
-            </p>
-            <div class="grid-4" style="align-items:end; margin-bottom:12px;">
-              <div><label>Username / Nama Login</label><input id="newUserName" list="dlBiodataNames" placeholder="Ketik atau pilih dari DRH"></div>
-              <div><label>Password</label><input id="newUserPass" placeholder="Password login"></div>
-              <div><label>Hak Akses / Level</label>
-                <select id="newUserRole">
-                  <option value="user">User / Staf (Input, Edit Bed, 3 Laporan)</option>
-                  <option value="katim">Katim (Bisa Cetak Semua Dokumen)</option>
-                  <option value="admin">Admin / Karu (Karu Ready, Akun & Semua Laporan)</option>
-                  <option value="supervisor" id="optRoleSupervisor">Supervisor (Pantau Bed Semua Ruang & Laporan Jaga)</option>
-                  <option value="superadmin" id="optRoleSuperadmin">Superadmin (Akses Penuh & Edit Akun)</option>
-                </select>
-              </div>
-              <div><button class="btn btn-gold btn-full" onclick="addUserAccount()">➕ Daftarkan Akun Login</button></div>
-            </div>
-
-            <!-- FILTER MANAJEMEN AKSES (RUANGAN, NAMA, LEVEL) -->
-            <div class="toolbar" style="background:#0d1017; padding:10px; border-radius:8px; border:1px solid var(--border); margin-bottom:12px;">
-              <div id="filterUserRoomWrap" style="display:none; min-width:170px;">
-                <label>Filter Ruangan (Superadmin)</label>
-                <select id="filterUserRoom" onchange="renderUserTable()"></select>
-              </div>
-              <div style="flex:1; min-width:180px;">
-                <label>Cari Nama / Username</label>
-                <input id="filterUserSearch" oninput="renderUserTable()" placeholder="Ketik nama yang dicari...">
-              </div>
-              <div style="min-width:150px;">
-                <label>Filter Level Akses</label>
-                <select id="filterUserRole" onchange="renderUserTable()">
-                  <option value="">Semua Level</option>
-                  <option value="superadmin">Superadmin</option>
-                  <option value="admin">Admin / Karu</option>
-                  <option value="katim">Katim</option>
-                  <option value="user">User / Staf</option>
-                  <option value="supervisor">Supervisor</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>No</th><th>Ruangan</th><th>Username Terdaftar</th><th>Password</th><th>Hak Akses / Level</th><th>Aksi</th></tr></thead>
-                <tbody id="userTbody"></tbody>
-              </table>
-            </div>
-          </div>
           </div>
         </section>
 
@@ -1967,10 +1925,8 @@
 <datalist id="dlSupervisors"></datalist>
 <datalist id="dlRuang">
   <option value="IGD"><option value="ICU"><option value="HCU">
-  <option value="MANGGIS 1"><option value="MANGGIS 2"><option value="MANGGIS 3"><option value="ALPUKAT">
-  <option value="ARBEN 1"><option value="ARBEN 2"><option value="ARBEN 3">
-  <option value="SAMOLO 1"><option value="SAMOLO 2"><option value="SAMOLO 3">
-  <option value="AROMANIS 1"><option value="AROMANIS 2"><option value="ANGGUR">
+  <option value="MANGGIS 1"><option value="MANGGIS 2"><option value="MANGGIS 3">
+  <option value="ANGGUR"><option value="ARBEN 1"><option value="AROMANIS 1">
 </datalist>
 
 
@@ -2371,10 +2327,8 @@ const GLOBAL_URL_KEY = 'sim_sensus_global_sheets_url';
 const KNOWN_ROOMS_KEY = 'desk_karu_known_rooms';
 const DELETED_ROOMS_KEY = 'desk_karu_deleted_rooms';
 const DEFAULT_BASE_ROOMS = [
-  'MANGGIS3', 'MANGGIS1', 'MANGGIS2', 'ALPUKAT',
-  'ARBEN1', 'ARBEN2', 'ARBEN3',
-  'SAMOLO1', 'SAMOLO2', 'SAMOLO3',
-  'AROMANIS1', 'AROMANIS2', 'ANGGUR'
+  'MANGGIS3', 'MANGGIS1', 'MANGGIS2',
+  'ANGGUR', 'ARBEN1', 'AROMANIS1'
 ];
 const SERVER_ROOM_PINS = {
   MANGGIS3: '3333', MANGGIS1: '1111', MANGGIS2: '2222', ALPUKAT: '4444',
@@ -2896,9 +2850,14 @@ function deepMergeSettings(def, saved, explicitRoomId) {
   return m;
 }
 
+const PATIENT_CUTOFF_DATE = '2026-12-30';
+function filterValidSensusDate(list) {
+  return (list || []).filter(r => !r || !r.tgl || String(r.tgl) >= PATIENT_CUTOFF_DATE);
+}
 function normalizeDB(d) {
   return {
-    sensus: (d && d.sensus) || [], jatuh: (d && d.jatuh) || [], idpasien: (d && d.idpasien) || [],
+    sensus: filterValidSensusDate((d && d.sensus) || []),
+    jatuh: (d && d.jatuh) || [], idpasien: (d && d.idpasien) || [],
     alat: (d && d.alat) || [], disiplin: (d && d.disiplin) || [], mutu: (d && d.mutu) || [],
     risiko: (d && d.risiko) || [], supervisi: (d && d.supervisi) || []
   };
@@ -3399,7 +3358,7 @@ function applyRoleUI() {
 
   document.getElementById('superadminPanel').style.display = currentRole === 'superadmin' ? 'block' : 'none';
   const snCard = document.getElementById('settingsNewRoomCard'); if (snCard) snCard.style.display = canSettings() ? 'block' : 'none';
-  document.getElementById('optRoleSuperadmin').style.display = currentRole === 'superadmin' ? 'block' : 'none';
+  const optSa = document.getElementById('optRoleSuperadmin'); if (optSa) optSa.style.display = currentRole === 'superadmin' ? 'block' : 'none';
   const optSup = document.getElementById('optRoleSupervisor'); if (optSup) optSup.style.display = currentRole === 'superadmin' ? 'block' : 'none';
   const fRoomWrap = document.getElementById('filterUserRoomWrap'); if (fRoomWrap) fRoomWrap.style.display = currentRole === 'superadmin' ? 'block' : 'none';
   document.getElementById('btnResetAll').style.display = currentRole === 'superadmin' ? 'inline-flex' : 'none';
@@ -3689,7 +3648,8 @@ function renderUserTable() {
     });
   });
 
-  document.getElementById('userTbody').innerHTML = rows.length ? rows.map((row, i) => {
+  const uTb = document.getElementById('userTbody'); if (!uTb) return;
+  uTb.innerHTML = rows.length ? rows.map((row, i) => {
     const { rid, ruangan, u, idx } = row;
     const isSelf = (rid === currentRoom && u.name === currentUser);
     const canDelUser = (isSA && !isSelf) || (currentRole === 'admin' && u.role !== 'superadmin' && u.role !== 'supervisor' && !isSelf);
@@ -6696,15 +6656,16 @@ function syncDrNameToCode() {
   document.getElementById('drCode').value = codeFromRoomName(nm);
 }
 
-function addDrStaffRow(name = '', jabatan = 'Perawat Pelaksana', pass = '1234', role = 'user') {
+function addDrStaffRow(name = '', jabatan = 'Perawat Pelaksana', pass = '1234', role = 'user', bioIdx = -1, isNewRoom = false) {
   const tb = document.getElementById('drStaffTbody'); if (!tb) return;
   const idx = tb.querySelectorAll('tr').length + 1;
+  const locked = !isNewRoom && !!name;
   const tr = document.createElement('tr');
   tr.innerHTML = `
     <td style="text-align:center;" class="dr-row-no">${idx}</td>
-    <td><input class="dr-s-name" value="${String(name).replace(/"/g,'&quot;')}" placeholder="Nama Lengkap & Gelar"></td>
+    <td><input class="dr-s-name" value="${String(name).replace(/"/g,'&quot;')}" placeholder="Nama Lengkap & Gelar" ${locked ? 'readonly style="opacity:0.85;cursor:not-allowed;background:#111622;" title="Edit nama hanya melalui DRH Pegawai"' : ''}></td>
     <td>
-      <select class="dr-s-jab" onchange="onDrStaffJabChange(this)">
+      <select class="dr-s-jab" onchange="onDrStaffJabChange(this)" ${locked ? 'disabled style="opacity:0.85;cursor:not-allowed;" title="Edit jabatan hanya melalui DRH Pegawai"' : ''}>
         <option value="Kepala Ruangan (Karu)" ${jabatan.includes('Kepala Ruangan')?'selected':''}>Kepala Ruangan (Karu)</option>
         <option value="Katim 1" ${jabatan==='Katim 1'?'selected':''}>Katim 1</option>
         <option value="Katim 2" ${jabatan==='Katim 2'?'selected':''}>Katim 2</option>
@@ -6722,7 +6683,12 @@ function addDrStaffRow(name = '', jabatan = 'Perawat Pelaksana', pass = '1234', 
         <option value="none" ${role==='none'?'selected':''}>Tanpa Login</option>
       </select>
     </td>
-    <td style="text-align:center;"><button type="button" class="btn btn-xs btn-danger" onclick="this.closest('tr').remove(); renumberDrStaffRows();">✕</button></td>`;
+    <td style="text-align:center;">
+      <div style="display:flex; gap:4px; justify-content:center;">
+        ${bioIdx >= 0 ? `<button type="button" class="btn btn-xs btn-gold" onclick="openDrhFromDataRuang(${bioIdx})" title="Edit Nama & Biodata di DRH">📄 DRH</button>` : ''}
+        <button type="button" class="btn btn-xs btn-danger" onclick="this.closest('tr').remove(); renumberDrStaffRows();" title="Hapus Baris">✕</button>
+      </div>
+    </td>`;
   tb.appendChild(tr);
 }
 
@@ -6755,15 +6721,16 @@ function loadDataRuangTab(rid) {
   document.getElementById('drTT').value = cfg.tt || 20;
   document.getElementById('drKaruNip').value = cfg.nip && cfg.nip !== '-' ? cfg.nip : '';
   document.getElementById('drKaruSipp').value = cfg.sipp && cfg.sipp !== '-' ? cfg.sipp : '';
+  const bpEl = document.getElementById('drBedPattern'); if (bpEl) bpEl.value = 'CUSTOM';
   document.getElementById('drBedList').value = getRoomBedListFor(rid, cfg).join('\n');
 
   const tb = document.getElementById('drStaffTbody'); tb.innerHTML = '';
   const userMap = new Map((cfg.users || []).map(u => [u.name.toLowerCase(), u]));
-  (cfg.biodata || []).forEach(b => {
+  (cfg.biodata || []).forEach((b, bIdx) => {
     const u = userMap.get((b.name || '').toLowerCase());
     const role = u ? u.role : ((b.jabatan || '').includes('Pramubakti') ? 'none' : 'user');
     const pass = u ? u.pass : (role === 'none' ? '-' : '1234');
-    addDrStaffRow(b.name, b.jabatan || 'Perawat Pelaksana', pass, role);
+    addDrStaffRow(b.name, b.jabatan || 'Perawat Pelaksana', pass, role, bIdx, false);
   });
   if (!(cfg.biodata || []).length) addDrStaffRow(cfg.karu || '', 'Kepala Ruangan (Karu)', '3333', 'admin');
 }
@@ -6775,11 +6742,14 @@ function resetDataRuangTabForNew() {
   ['drCode','drName','drKaruNip','drKaruSipp','drBedList'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('drKelas').value = 'I, II, III / Titipan';
   document.getElementById('drTT').value = '20';
+  const bpNew = document.getElementById('drBedPattern'); if (bpNew) bpNew.value = 'ISOLASI_AB';
+  const isoNew = document.getElementById('drIsoCount'); if (isoNew) isoNew.value = '1';
+  generateDrBedPreview();
   document.getElementById('drStaffTbody').innerHTML = '';
-  addDrStaffRow('', 'Kepala Ruangan (Karu)', '3333', 'admin');
-  addDrStaffRow('', 'Katim 1', '3333', 'katim');
-  addDrStaffRow('', 'Katim 2', '3333', 'katim');
-  addDrStaffRow('', 'Perawat Pelaksana', '1234', 'user');
+  addDrStaffRow('', 'Kepala Ruangan (Karu)', '3333', 'admin', -1, true);
+  addDrStaffRow('', 'Katim 1', '3333', 'katim', -1, true);
+  addDrStaffRow('', 'Katim 2', '3333', 'katim', -1, true);
+  addDrStaffRow('', 'Perawat Pelaksana', '1234', 'user', -1, true);
 }
 
 async function saveDataRuangTab() {
@@ -7234,6 +7204,127 @@ function switchDrSub(sub, btn) {
   if (sub === 'room') initDataRuangTab();
   if (sub === 'akun') renderUserTable();
 }
+
+
+// ==================== v27: SINKRONISASI 1-KLIK (SOURCE OF TRUTH), FILTER PEGAWAI & HAPUS PASIEN <30 DES 2026 ====================
+function purgeOldPatientsAllRooms() {
+  getKnownRooms().forEach(rid => {
+    try {
+      const raw = safeGet(`sim_sensus_db_${rid}`);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.sensus)) {
+        const before = parsed.sensus.length;
+        parsed.sensus = filterValidSensusDate(parsed.sensus);
+        if (parsed.sensus.length !== before) {
+          safeSet(`sim_sensus_db_${rid}`, JSON.stringify(parsed));
+        }
+      }
+    } catch {}
+  });
+}
+
+async function syncCurrentRoomFromSheet() {
+  if (!getGlobalSheetsUrl()) {
+    return showSyncWarning('⚠️ URL Google Sheets Belum Diatur', 'Isi URL Google Apps Script di menu Pengaturan.');
+  }
+  const targetRoom = currentRoom || 'MANGGIS3';
+  setSyncPill('busy', '🟡 Sinkronisasi...');
+  toast(`Menarik data terbaru Ruang ${targetRoom} dari Google Sheets...`);
+  const { payload, onlineOk } = await fetchRoomFromServer(targetRoom, settings);
+  if (!onlineOk) {
+    setSyncPill('err', '🔴 Gagal Sinkron');
+    showSyncWarning('⚠️ Gagal Terhubung ke Google Sheets', 'Periksa koneksi internet Anda lalu klik tombol 🔄 Sinkronisasi lagi.');
+    return toast('❌ Gagal menarik data dari Google Sheets.');
+  }
+  if (payload) {
+    if (payload.settings) {
+      settings = deepMergeSettings(getDefaultSettingsForRoom(targetRoom), payload.settings, targetRoom);
+      if (targetRoom === 'MANGGIS3') syncRegistryFromMasterSettings(settings);
+    }
+    if (payload.db) {
+      db = normalizeDB(payload.db);
+    }
+    saveLocalRoomData();
+  }
+  applyRoleUI();
+  fillSettingsForm();
+  renderAll();
+  if (document.getElementById('tab-dataruang').classList.contains('active')) initDataRuangTab();
+  if (document.getElementById('tab-laporan').classList.contains('active')) renderReport();
+  hideSyncWarning();
+  setSyncPill('ok', '🟢 Tersinkron');
+  toast(`✅ Ruang ${settings.ruangan} berhasil disinkronkan dari Google Sheets!`);
+}
+
+function filterDrStaffTable() {
+  const q = (document.getElementById('drStaffSearch') ? document.getElementById('drStaffSearch').value : '').trim().toLowerCase();
+  document.querySelectorAll('#drStaffTbody tr').forEach(tr => {
+    const nm = (tr.querySelector('.dr-s-name') ? tr.querySelector('.dr-s-name').value : '').toLowerCase();
+    const jb = (tr.querySelector('.dr-s-jab') ? tr.querySelector('.dr-s-jab').value : '').toLowerCase();
+    tr.style.display = (!q || nm.includes(q) || jb.includes(q)) ? '' : 'none';
+  });
+}
+
+function openDrhFromDataRuang(bioIdx) {
+  const picker = document.getElementById('drRoomPicker');
+  const pickedRoom = picker ? picker.value : currentRoom;
+  if (pickedRoom && pickedRoom !== currentRoom && currentRole === 'superadmin') {
+    switchSuperadminRoom(pickedRoom).then(() => openEmployeeDrh(bioIdx));
+  } else {
+    openEmployeeDrh(bioIdx);
+  }
+}
+
+// Bersihkan otomatis data pasien sebelum 30 Desember 2026 di seluruh cache lokal
+purgeOldPatientsAllRooms();
+
+
+// ==================== v28: 6 RUANGAN FOKUS & GENERATOR PENAMAAN BED DINAMIS ====================
+function generateDrBedPreview() {
+  const patEl = document.getElementById('drBedPattern');
+  if (!patEl || patEl.value === 'CUSTOM') return;
+  const pat = patEl.value;
+  const tt = Math.max(1, parseInt(document.getElementById('drTT').value, 10) || 10);
+  const isoCount = Math.max(0, Math.min(tt, parseInt(document.getElementById('drIsoCount').value, 10) || 0));
+  const beds = [];
+  if (pat === 'ANGKA') {
+    for (let i = 1; i <= isoCount; i++) beds.push(`Isolasi ${i}`);
+    for (let i = isoCount + 1; i <= tt; i++) beds.push(`Bed ${i}`);
+  } else if (pat === 'VIP') {
+    for (let i = 1; i <= tt; i++) beds.push('VIP ' + String(i).padStart(2, '0'));
+  } else if (pat === 'AB') {
+    for (let i = 1; i <= isoCount; i++) beds.push(`Isolasi ${i}`);
+    for (let i = 0; i < (tt - isoCount); i++) beds.push(`${Math.floor(i / 2) + 1}${i % 2 === 0 ? 'A' : 'B'}`);
+  } else if (pat === 'KAMAR_AB') {
+    for (let i = 1; i <= isoCount; i++) beds.push(`Kamar ${i} (ISOLASI)`);
+    for (let i = 0; i < (tt - isoCount); i++) beds.push(`Kamar ${Math.floor(i / 2) + 1 + isoCount} Bed ${i % 2 === 0 ? 'A' : 'B'}`);
+  } else if (pat === 'ISOLASI_AB') {
+    const iso = Math.max(1, isoCount);
+    for (let i = 1; i <= iso; i++) beds.push(`Kamar ${i} (ISOLASI)`);
+    for (let i = 0; i < Math.max(0, tt - iso); i++) beds.push(`Kamar ${Math.floor(i / 2) + 1 + iso} Bed ${i % 2 === 0 ? 'A' : 'B'}`);
+  }
+  const ta = document.getElementById('drBedList');
+  if (ta) ta.value = beds.join('\n');
+}
+
+function enforceInitialSixRoomsV28() {
+  if (safeGet('desk_karu_v28_six_rooms_applied') === '1') return;
+  const keepSet = new Set(DEFAULT_BASE_ROOMS);
+  const oldExtras = ['ALPUKAT', 'ARBEN2', 'ARBEN3', 'SAMOLO1', 'SAMOLO2', 'SAMOLO3', 'AROMANIS2'];
+  safeSet(KNOWN_ROOMS_KEY, JSON.stringify([...DEFAULT_BASE_ROOMS]));
+  const del = Array.from(new Set([...getDeletedRooms(), ...oldExtras.filter(r => !keepSet.has(r))]));
+  safeSet(DELETED_ROOMS_KEY, JSON.stringify(del));
+  oldExtras.forEach(rid => {
+    try {
+      localStorage.removeItem(`sim_sensus_set_${rid}`);
+      localStorage.removeItem(`sim_sensus_db_${rid}`);
+    } catch {}
+  });
+  safeSet('desk_karu_v28_six_rooms_applied', '1');
+}
+
+enforceInitialSixRoomsV28();
 
 // Preload voices for Web Speech API
 if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); }
