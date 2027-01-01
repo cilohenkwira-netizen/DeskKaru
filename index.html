@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desk Karu Ready v28 — 6 Ruangan Fokus, Penamaan Bed Dinamis & Sinkron Sheet Pasien/Karyawan</title>
+<title>Desk Karu Ready v29 — Data Resmi STR, SIPP & DRH Lengkap Ruangan Manggis 3</title>
 <style>
   :root {
     --bg: #0b0d11;
@@ -2494,22 +2494,51 @@ function getDefaultSettingsForRoom(roomId) {
   const baseRbac = { adminPerms: { bedEdit: true, deleteData: true, settings: true, print: true } };
 
   if (roomId === 'MANGGIS3') {
+    const mkM3 = (name, jabatan, strNo, sippNo, sippExp, profesi, jk, tmpLahir, tglLahir, jalan, desa, kec, kab, pelatihan) => {
+      const strFull = `${strNo} (Seumur Hidup)`;
+      const sippFull = `${sippNo} (s/d ${sippExp})`;
+      return makeBio(name, jabatan, {
+        str: strFull,
+        sipp: sippFull,
+        pelatihan: pelatihan || 'BTCLS',
+        mutasi: 'Manggis 3 (Aktif)',
+        drh: {
+          statusPeg: 'PEGAWAI NEGERI SIPIL (PNS)',
+          nama: name,
+          tmpLahir: tmpLahir || '',
+          tglLahir: tglLahir || '',
+          ttl: tmpLahir && tglLahir ? `${tmpLahir}, ${tglLahir}` : '',
+          jk: jk || 'Wanita',
+          agama: 'Islam',
+          jalan: jalan || '',
+          desa: desa || '',
+          kec: kec || '',
+          kab: kab || 'Cianjur',
+          prov: 'Jawa Barat',
+          strSipp: [
+            ['STR', profesi || 'Perawat', strNo, 'Seumur Hidup', 'RSUD Sayang Cianjur', 'KKI / KTKI', 'Aktif'],
+            ['SIPP', profesi || 'Perawat', sippNo, `s/d ${sippExp}`, 'RSUD Sayang Cianjur', 'DPMPTSP Cianjur', 'Aktif']
+          ]
+        }
+      });
+    };
+
     const bio = [
-      makeBio('INDRA PERMADI SASTRANEGARA, S.Kep., Ners', 'Kepala Ruangan (Karu)', { sipp: '503/630/SIPP/DPMPTSP/2022', pelatihan: 'BTCLS, Manajemen Bangsal', mutasi: 'Manggis 3 (Aktif)' }),
-      makeBio('LILIS ROHANAH, S.Kep., Ners', 'Katim 1', { pelatihan: 'BTCLS', mutasi: 'Manggis 3 (Aktif)' }),
-      makeBio('NENENG NURAENI, S.Kep., Ners', 'Katim 2', { pelatihan: 'BTCLS', mutasi: 'Manggis 3 (Aktif)' }),
-      makeBio('NENG SUSI TRI, Amd.Kep', 'Perawat Pelaksana'),
-      makeBio('TANTI RAHMAWATI, S.Kep., Ners', 'Perawat Pelaksana'),
-      makeBio('M. RIZAL, S.Kep', 'Perawat Pelaksana'),
-      makeBio('MARISEU DINIATI, S.Kep', 'Perawat Pelaksana'),
-      makeBio('SIGIT DWIANTORO, A.Md.Kep', 'Perawat Pelaksana'),
-      makeBio('ISMI APRILIANI, S.Kep., Ners', 'Perawat Pelaksana'),
-      makeBio('RIMA PHITRIANI, S.Kep., Ners', 'Perawat Pelaksana'),
-      makeBio('M. ABDUL AZIS HERMAWAN T, S.Kep', 'Perawat Pelaksana'),
-      makeBio('SILVIA ANDRIANI, Amd.Kep', 'Perawat Pelaksana'),
-      makeBio('NANDA INTAN, S.Kep., Ners', 'Perawat Pelaksana'),
-      makeBio('TINA RAHAYU, S.Kep., Ners', 'Perawat Pelaksana'),
-      makeBio('ENENG AJENG DHEA, A.Md.Kep', 'Perawat Pelaksana'),
+      mkM3('INDRA PERMADI SASTRANEGARA, S.Kep., Ners', 'Kepala Ruangan (Karu)', 'PT00000915159003', 'NR32032507004924', '05/12/2030', 'Ners', 'Pria', 'Cianjur', '1977-12-04', 'Jl. Aria Wiratanudatar Komplek Arwinda Asri Blok D2 RT. 007 RW. 006', 'Sukataris', 'Karangtengah', 'Cianjur', 'BTCLS, Manajemen Bangsal'),
+      mkM3('LILIS ROHANAH, S.Kep., Ners', 'Katim 1', '1301722 22-4501007', '503/516/SIPP/DPMPTSP/2023', '12/10/2027', 'Ners', 'Wanita', 'Cianjur', '1977-10-12', 'Kp. Margaluyu RT. 003 RW. 021', 'Muka', 'Cianjur', 'Cianjur', 'BTCLS'),
+      mkM3('NENENG NURAENI, S.Kep., Ners', 'Katim 2', 'ZO00001554998083', 'NR32032609013335', '30/09/2031', 'Ners', 'Wanita', 'Cianjur', '1979-09-29', 'Kp. Babakan Imbangan RT. 001 RW. 003', 'Cibulakan', 'Cugenang', 'Cianjur', 'BTCLS'),
+      mkM3('NENG SUSI TRI, A.Md.Kep', 'Perawat Pelaksana', 'WR00001000456545', '500.16.7.2/3145/SIPP/DPMPTSP/2024', '20/01/2027', 'Perawat Vokasi', 'Wanita', '', '', '', '', '', 'Cianjur', 'BTCLS'),
+      mkM3('TANTI RAHMAWATI, S.Kep., Ners', 'Perawat Pelaksana', 'MG00001112492974', 'NR32032508016473', '06/07/2029', 'Ners', 'Wanita', 'Cianjur', '1979-07-06', 'Kp. Pamegarsari RT. 002 RW. 016', 'Pamoyanan', 'Cianjur', 'Cianjur', 'BTCLS'),
+      mkM3('MUHAMAD RIZAL, S.Kep., Ners', 'Perawat Pelaksana', '1301512 22-4225434', '503/573/SIPP/DPMPTSP/2023', '30/06/2027', 'Ners', 'Pria', 'Cianjur', '1992-06-30', 'Graha Pasir Hayam Blok B No. 9 RT. 001 RW. 013', 'Sirnagalih', 'Cilaku', 'Cianjur', 'BTCLS'),
+      mkM3('MARISYEU DINIATI LESTARI, S.Kep., Ners', 'Perawat Pelaksana', '1301522 22-4266093', '503/1716/SIPP/DPMPTSP/2022', '22/03/2027', 'Ners', 'Wanita', 'Magelang', '1994-03-22', 'BTN Gunteng Blok C No. 8 RT. 01 RW. 07', 'Bojong', 'Karangtengah', 'Cianjur', 'BTCLS'),
+      mkM3('SIGIT DWIANTORO, A.Md.Kep', 'Perawat Pelaksana', 'KX00001305784778', 'NR32032510016149', '02/03/2031', 'Perawat Vokasi', 'Pria', 'Cianjur', '1995-03-01', 'Perum Puncak Manis Blok E No. 19 RT. 005 RW. 003', 'Tanjungsari', 'Sukaluyu', 'Cianjur', 'BTCLS'),
+      mkM3('Ns. ISMI APRILIYANI, S.Kep.', 'Perawat Pelaksana', 'LD00000314130224', '500.16.7.2/3033/SIPP/DPMPTSP/2024', '08/08/2029', 'Ners', 'Wanita', 'Cianjur', '1999-04-25', 'Kp. Lembur Sawah RT. 001 RW. 001', 'Sukasirna', 'Sukaluyu', 'Cianjur', 'BTCLS'),
+      mkM3('RIMA PHYTRIYANI, S.Kep., Ners', 'Perawat Pelaksana', 'QZ00001005411206', 'NR32032510014014', '17/11/2028', 'Ners', 'Wanita', 'Cianjur', '1984-11-17', 'Perum Bumi Asri Sukamaju Blok B No. 42 RT. 004 RW. 011', 'Sukamaju', 'Cianjur', 'Cianjur', 'BTCLS'),
+      mkM3('M. ABDUL AZIS HERMAWAN YUSUF ALI AKBAR, S.Kep., Ners', 'Perawat Pelaksana', 'JY00000970227748', 'NR32032509001450', '01/01/2030', 'Ners', 'Pria', 'Cianjur', '1991-07-13', 'Kp. Jangari RT. 001 RW. 010', 'Bobojong', 'Mande', 'Cianjur', 'BTCLS'),
+      mkM3('SILVIA ANDRIANI, A.Md.Kep', 'Perawat Pelaksana', 'FK00001955658936', 'NR32032609010684', '12/09/2031', 'Perawat Vokasi Level 5', 'Wanita', 'Cianjur', '1994-09-12', 'Kp. Ankola RT. 021 RW. 005', 'Sukajadi', 'Cibinong', 'Cianjur', 'BTCLS'),
+      mkM3('Ns. NANDA INTAN LIANA, S.Kep.', 'Perawat Pelaksana', 'UN00000952328934', '503/518/SIPP/DPMPTSP/2023', '15/06/2027', 'Ners', 'Wanita', 'Sukabumi', '1997-06-15', 'Jl. Pasir Gede Barat RT. 001 RW. 022', 'Bojongherang', 'Cianjur', 'Cianjur', 'BTCLS'),
+      mkM3('Ns. TINA RAHAYU, S.Kep.', 'Perawat Pelaksana', 'LV00000964560081', '500.16.7.2/3441/SIPP/DPMPTSP/2024', '09/09/2029', 'Ners', 'Wanita', 'Cianjur', '1999-03-12', 'Kp. Parigi RT. 01 RW. 01', 'Sindangsari', 'Leles', 'Cianjur', 'BTCLS'),
+      mkM3('ENENG AJENG DHEYANA SYIFAUZAKIYAH, A.Md.Kep.', 'Perawat Pelaksana', 'AE00001001698415', '500.16.7.2/2852/SIPP/DPMPTSP/2024', '05/03/2027', 'Perawat Vokasi', 'Wanita', 'Cianjur', '2001-03-05', 'Kp. Sukadana RT. 003 RW. 004', 'Sukajaya', 'Bojongpicung', 'Cianjur', 'BTCLS'),
       makeBio('Petugas Pramubakti Manggis 3', 'Pramubakti')
     ];
     const users = [
@@ -2521,7 +2550,7 @@ function getDefaultSettingsForRoom(roomId) {
     return {
       rs: 'RSUD SAYANG KABUPATEN CIANJUR', ruangan: 'MANGGIS 3', cluster: 'SMF Internist',
       kelas: 'I, II, III / Titipan', tt: 21, pasienAwal: 11, kota: 'Cianjur',
-      karu: 'INDRA PERMADI SASTRANEGARA, S.Kep., Ners', nip: '19771204 200701 1 007', sipp: '503/630/SIPP/DPMPTSP/2022',
+      karu: 'INDRA PERMADI SASTRANEGARA, S.Kep., Ners', nip: '19771204 200701 1 007', sipp: 'NR32032507004924',
       customBeds: [...MANGGIS3_BEDS],
       autoSync: true, serverPin: '3333', users, biodata: bio,
       diklat: ['BTCLS | Sudah ada yang expired dan belum memiliki pelatihan tersebut'],
@@ -7325,6 +7354,38 @@ function enforceInitialSixRoomsV28() {
 }
 
 enforceInitialSixRoomsV28();
+
+
+// ==================== v29: AUTO-UPDATE DATA RESMI STR, SIPP & DRH MANGGIS 3 ====================
+function applyManggis3OfficialStrSippV29() {
+  if (safeGet('desk_karu_v29_m3_sipp_applied') === '1') return;
+  try {
+    const defM3 = getDefaultSettingsForRoom('MANGGIS3');
+    const savedRaw = safeGet('sim_sensus_set_MANGGIS3');
+    if (savedRaw) {
+      const saved = JSON.parse(savedRaw);
+      const oldPhotoMap = new Map();
+      (saved.biodata || []).forEach(b => {
+        if (b && b.name && b.drh && b.drh.foto) {
+          oldPhotoMap.set(b.name.split(',')[0].trim().toLowerCase(), b.drh.foto);
+        }
+      });
+      defM3.biodata.forEach(nb => {
+        const key = nb.name.split(',')[0].trim().toLowerCase();
+        if (oldPhotoMap.has(key) && nb.drh) nb.drh.foto = oldPhotoMap.get(key);
+      });
+      saved.sipp = defM3.sipp;
+      saved.biodata = defM3.biodata;
+      saved.users = defM3.users;
+      safeSet('sim_sensus_set_MANGGIS3', JSON.stringify(saved));
+    } else {
+      safeSet('sim_sensus_set_MANGGIS3', JSON.stringify(defM3));
+    }
+    safeSet('desk_karu_v29_m3_sipp_applied', '1');
+  } catch {}
+}
+
+applyManggis3OfficialStrSippV29();
 
 // Preload voices for Web Speech API
 if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); }
